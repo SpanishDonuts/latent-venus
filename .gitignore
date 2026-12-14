@@ -23,3 +23,6 @@ _removed_20261214/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ---- 忽略：本地分发压缩包（用 zip 脚本重建，不入库）----
+dist/
