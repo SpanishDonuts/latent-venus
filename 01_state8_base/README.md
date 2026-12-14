@@ -1,26 +1,26 @@
 # 01_state8_base（State 8 Flash 持久化底座 · 完整独立副本）
 
-本目录完整复制备份了 DC-S9 FW 0210 **State 8 Flash 持久化底座** 所需的全部工作文件与实现路径，不依赖上游仓库，可直接单独用于离线校验、真机探针、State 8 安装与 State 0 完整回滚（也可通过项目根目录的 [S9_一键刷入工具.bat](file:///D:/DSH/work/lumix%20s9%20sd%20mod/S9_%E4%B8%80%E9%94%AE%E5%88%B7%E5%85%A5%E5%B7%A5%E5%85%B7.bat) 交互调用）。
+本目录完整复制备份了 DC-S9 FW 0210 **State 8 Flash 持久化底座** 所需的全部工作文件与实现路径，不依赖上游仓库，可直接单独用于离线校验、真机探针、State 8 安装与 State 0 完整回滚（也可通过项目根目录的 [S9_一键刷入工具.bat](../S9_一键刷入工具.bat) 交互调用）。
 
 ## 目录结构
 
 | 路径 | 职责与内容 |
 | --- | --- |
-| [archive/state8/](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/archive/state8/README.md) | 纯离线 State 8 封存归档（24 个文件：扇区镜像、状态表、实测证据、`plan.py`、`verify_archive.py` 270 项自证；`docs/` 三篇摘录已移出） |
-| [archive/legacy-reference/card/](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/archive/legacy-reference/card/fw21-loader.bin) | 原厂/参考 `fw21-loader.bin` (944 B) 与 `fw21-wrapper.bin` (136 B)，供 `chain` / `hookcheck` / `bootrehearsal` 只读加载 |
-| [res/card/](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/res/card/fw21-loader.bin) | `fw21-loader.bin` (944 B) 与 `fw21-wrapper.bin` (136 B) |
+| [archive/state8/](archive/state8/README.md) | 纯离线 State 8 封存归档（24 个文件：扇区镜像、状态表、实测证据、`plan.py`、`verify_archive.py` 270 项自证；`docs/` 三篇摘录已移出） |
+| [archive/legacy-reference/card/](archive/legacy-reference/card/fw21-loader.bin) | 原厂/参考 `fw21-loader.bin` (944 B) 与 `fw21-wrapper.bin` (136 B)，供 `chain` / `hookcheck` / `bootrehearsal` 只读加载 |
+| [res/card/](res/card/fw21-loader.bin) | `fw21-loader.bin` (944 B) 与 `fw21-wrapper.bin` (136 B) |
 | `res/blobs/` | 16 个 `fw21-persistent-*.bin`（`install-1..7`、`update-1`、`revert-1`、`restore-1..7`）；`block_verify` / `storage_probe` 两个 helper 镜像已移出 |
-| [data/flash_layout.json](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/data/flash_layout.json) | 扇区白名单、16 个步骤镜像参数与 `survey.state_table`；`helpers` 段仍留着两个已移出 helper 镜像的文件名，属历史元数据，无代码读取 |
+| [data/flash_layout.json](data/flash_layout.json) | 扇区白名单、16 个步骤镜像参数与 `survey.state_table`；`helpers` 段仍留着两个已移出 helper 镜像的文件名，属历史元数据，无代码读取 |
 | `build/card/S9PERS.BIN` | 机内持久化刷写卡模块（1112 B） |
-| [build/install_backup/](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/build/install_backup/manifest.json) | 真机首次抓回的 State 0 原厂七扇区 512 B 备份 + `manifest.json`（相对路径） |
-| [build/_install.py](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/build/_install.py) | 8 步 install / uninstall 驱动：含 `sess.assert_firmware()`、`--probe-state`、写前实时起始态护栏、`--offline`/`--port`/`--out` 及 `try/finally` 清理暂存 RAM 与释放串口 |
-| [build/_flashprobe.py](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/build/_flashprobe.py) | Flash 写探针与会话连接辅助（已改为相对 `ROOT` 与可配置 `port`） |
-| [build/_fnv8.py](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/build/_fnv8.py) | `S9FREAD` 三块 128 KiB 整块 FNV 只读复核（避开正常区控制块） |
+| [build/install_backup/](build/install_backup/manifest.json) | 真机首次抓回的 State 0 原厂七扇区 512 B 备份 + `manifest.json`（相对路径） |
+| [build/_install.py](build/_install.py) | 8 步 install / uninstall 驱动：含 `sess.assert_firmware()`、`--probe-state`、写前实时起始态护栏、`--offline`/`--port`/`--out` 及 `try/finally` 清理暂存 RAM 与释放串口 |
+| [build/_flashprobe.py](build/_flashprobe.py) | Flash 写探针与会话连接辅助（已改为相对 `ROOT` 与可配置 `port`） |
+| [build/_fnv8.py](build/_fnv8.py) | `S9FREAD` 三块 128 KiB 整块 FNV 只读复核（避开正常区控制块） |
 | `kit/` | 核心 `kit.s9mod` 运行与 ARM64 仿真库（33 个模块，含 `arm` 注册表源码 `codex_boot` / `codex_persist` / `codex_tramp` / `codex_mover` / `codex_patch` 与 `codex_fread`） |
-| [tools/s9_tool.py](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/tools/s9_tool.py) | [S9_一键刷入工具.bat](file:///D:/DSH/work/lumix%20s9%20sd%20mod/S9_%E4%B8%80%E9%94%AE%E5%88%B7%E5%85%A5%E5%B7%A5%E5%85%B7.bat) 的中文菜单主程序（`--selftest` / `--deploy-sd PATH` / `--port COMx` / 交互菜单 `[0-8]`） |
-| [tools/selftest_base.py](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/tools/selftest_base.py) | 底座独立性离线自检脚本（62 项判据） |
-| [tools/exit_service.py](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/tools/exit_service.py) | 服务模式收尾工具（USB 选择子 `0x9340` 归零与回读） |
-| [s9.py](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/s9.py) | CLI 入口（精简版：只保留 `hookcheck` 只读存活校验；历史子命令原文见 `_removed_20261214/01_state8_base/s9.py`） |
+| [tools/s9_tool.py](tools/s9_tool.py) | [S9_一键刷入工具.bat](../S9_一键刷入工具.bat) 的中文菜单主程序（`--selftest` / `--deploy-sd PATH` / `--port COMx` / 交互菜单 `[0-8]`） |
+| [tools/selftest_base.py](tools/selftest_base.py) | 底座独立性离线自检脚本（62 项判据） |
+| [tools/exit_service.py](tools/exit_service.py) | 服务模式收尾工具（USB 选择子 `0x9340` 归零与回读） |
+| [s9.py](s9.py) | CLI 入口（精简版：只保留 `hookcheck` 只读存活校验；历史子命令原文见 `_removed_20261214/01_state8_base/s9.py`） |
 
 > 注：本底座只保留 State 8 持久化与仿真真正依赖的文件。`data/` 只剩 `flash_layout.json`；`address_map.json`、`res/emb/*.json`、两个 helper 镜像、`archive/state8/docs/*.md` 与 19 个无调用方的历史模块（含 legacy 机内 GUI 菜单引擎）已移出到项目根目录的 `_removed_20261214/`，按原相对路径存放，可随时原样放回。
 

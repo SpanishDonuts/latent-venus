@@ -1,6 +1,11 @@
 # lumix s9 sd mod（DC-S9 FW 0210 · State 8 持久化底座 + SD 卡自启功能包）
 
-本目录是一个**完全独立**的三级结构工程：把「Flash State 8 常态化引导底座」与「SD 卡双文件自启功能包」彻底封装在同一目录下，不依赖外部仓库运行时路径，并附带 Windows 批处理一键刷入与运维入口 [S9_一键刷入工具.bat](file:///D:/DSH/work/lumix%20s9%20sd%20mod/S9_%E4%B8%80%E9%94%AE%E5%88%B7%E5%85%A5%E5%B7%A5%E5%85%B7.bat)。
+## 可移植性约定
+
+仓库内**不含任何绝对路径**。所有文档链接、命令示例、构建入口均以**仓库根目录**为基准，clone 到任意位置（Windows / macOS / Linux，任意盘符与目录名）后按原样执行即可。
+若你的环境需要显式工作目录，先 `cd` 到仓库根，再运行下文命令。
+
+本目录是一个**完全独立**的三级结构工程：把「Flash State 8 常态化引导底座」与「SD 卡双文件自启功能包」彻底封装在同一目录下，不依赖外部仓库运行时路径，并附带 Windows 批处理一键刷入与运维入口 [S9_一键刷入工具.bat](S9_一键刷入工具.bat)。
 
 ## 三级目录结构
 
@@ -32,10 +37,10 @@ lumix s9 sd mod/                           [一级：总项目根目录]
 
 ## 分层设计
 
-1. **Flash 持久层（[01_state8_base/README.md](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/README.md)）**
+1. **Flash 持久层（[01_state8_base/README.md](01_state8_base/README.md)）**
    只做一次 8 步 Flash 写入（`install-1..7` + `update-1`，state 0 → state 8），在正常开机链挂接 `HOOK 0x11CA5E4C4` → `WRAPPER 0x11E5AA900` → `LOADER 0x11E5AA400`。写入前会自动核验 `DC-S9 / FW 0210` 指纹并实时探测当前 Flash 状态（防重刷或中间态撕裂），并在 `finally` 中清零暂存 RAM 与释放串口。
-2. **SD 功能自启包（[02_sd_autostart_packs/README.md](file:///D:/DSH/work/lumix%20s9%20sd%20mod/02_sd_autostart_packs/README.md)）**
-   功能补丁留在 SD 卡根目录，随插随用、随拔失效，无需反复擦写 Flash。以 [prores_alli](file:///D:/DSH/work/lumix%20s9%20sd%20mod/02_sd_autostart_packs/prores_alli/README.md) 为例，采用 `S9AUTO.BIN`（引导体，1520 B）+ `S9PRMR.DAT`（数据与站点载荷，2928 B）双文件架构，通过固件 `ALLOC(0x11CA5EEE0)` 动态申请 `0x1000` 字节堆内存，避开服务模式实测非空的 `0x11E5B4000..0x11E5B6000` 区间及原厂控制块 `0x11E5AAA00`。
+2. **SD 功能自启包（[02_sd_autostart_packs/README.md](02_sd_autostart_packs/README.md)）**
+   功能补丁留在 SD 卡根目录，随插随用、随拔失效，无需反复擦写 Flash。以 [prores_alli](02_sd_autostart_packs/prores_alli/README.md) 为例，采用 `S9AUTO.BIN`（引导体，1520 B）+ `S9PRMR.DAT`（数据与站点载荷，2928 B）双文件架构，通过固件 `ALLOC(0x11CA5EEE0)` 动态申请 `0x1000` 字节堆内存，避开服务模式实测非空的 `0x11E5B4000..0x11E5B6000` 区间及原厂控制块 `0x11E5AAA00`。
 
 ## 快速开始
 
@@ -44,27 +49,27 @@ lumix s9 sd mod/                           [一级：总项目根目录]
 双击运行或终端执行：
 
 ```bat
-"D:\DSH\work\lumix s9 sd mod\S9_一键刷入工具.bat"
+"./S9_一键刷入工具.bat"
 ```
 
 非交互命令行模式（可用于自动检验或脚本部署）：
 
 ```bat
-"D:\DSH\work\lumix s9 sd mod\S9_一键刷入工具.bat" --selftest
-"D:\DSH\work\lumix s9 sd mod\S9_一键刷入工具.bat" --deploy-sd E:\
+"./S9_一键刷入工具.bat" --selftest
+"./S9_一键刷入工具.bat" --deploy-sd E:\
 ```
 
 菜单支持：`[1]` 离线全套自检（270 + 62 + 11）、`[2]` 串口只读状态探测（`hookcheck` + `--probe-state`）、`[3]` 刷入 State 8 底座（需输入 `YES` 确认，含起始态护栏与逐块 FNV 验证）、`[4]` SD 卡双文件部署及 SHA-256 核验、`[5]` 清除 `0x9340` 退出服务模式、`[6]` 完整卸载回 State 0（需输入 `UNINSTALL`）、`[7]` 串口扫描切换、`[8]` 重建严格/可选 `prores_alli` 包。
 
-> **实现说明**：`.bat` 只是**纯 ASCII 瘦启动器**（`chcp 65001` + 探测 Python + 转发 `%*`）；全部中文菜单与交互逻辑在 [01_state8_base/tools/s9_tool.py](file:///D:/DSH/work/lumix%20s9%20sd%20mod/01_state8_base/tools/s9_tool.py)。这是因为 cmd.exe 解析含 UTF-8 多字节中文行的批处理文件时会错位切行，导致菜单条目被静默吞掉（曾只显示 `1/2/6/0` 并报 `'[8]' is not recognized as an internal or external command`）。菜单渲染与全部动作已改为 Python 后 9 个选项完整显示、`stderr` 为空。
+> **实现说明**：`.bat` 只是**纯 ASCII 瘦启动器**（`chcp 65001` + 探测 Python + 转发 `%*`）；全部中文菜单与交互逻辑在 [01_state8_base/tools/s9_tool.py](01_state8_base/tools/s9_tool.py)。这是因为 cmd.exe 解析含 UTF-8 多字节中文行的批处理文件时会错位切行，导致菜单条目被静默吞掉（曾只显示 `1/2/6/0` 并报 `'[8]' is not recognized as an internal or external command`）。菜单渲染与全部动作已改为 Python 后 9 个选项完整显示、`stderr` 为空。
 
 ### 2. 手工离线自检（零串口接触）
 
 ```powershell
-python -X utf8 "D:\DSH\work\lumix s9 sd mod\01_state8_base\archive\state8\tools\verify_archive.py" --quiet
-python -X utf8 "D:\DSH\work\lumix s9 sd mod\01_state8_base\tools\selftest_base.py"
-python -X utf8 "D:\DSH\work\lumix s9 sd mod\02_sd_autostart_packs\prores_alli\src\build_pack.py"
-python -X utf8 "D:\DSH\work\lumix s9 sd mod\02_sd_autostart_packs\prores_alli\tests\test_prores_alli_pack.py"
+python -X utf8 "./01_state8_base/archive/state8/tools/verify_archive.py" --quiet
+python -X utf8 "./01_state8_base/tools/selftest_base.py"
+python -X utf8 "./02_sd_autostart_packs/prores_alli/src/build_pack.py"
+python -X utf8 "./02_sd_autostart_packs/prores_alli/tests/test_prores_alli_pack.py"
 ```
 
 ### 3. 让补丁生效：拆卸电池 30 秒彻底断电后重启（必读）
@@ -82,7 +87,7 @@ Flash 刷到 State 8、并已用菜单 `[5]` 把选择子 `0x9340` 归零之后�
 ## 回滚方案
 
 - **瞬时停用功能（推荐第一步）**：关机 → 拔出 SD 卡（或删去卡根目录 `S9AUTO.BIN` / `S9PRMR.DAT`）→ **拆下电池静置 30 秒彻底断电** → 装回电池正常开机。所有内存补丁自动消失，相机完全回到原厂行为。
-- **彻底还原 Flash 到原厂 State 0**：使用 [S9_一键刷入工具.bat](file:///D:/DSH/work/lumix%20s9%20sd%20mod/S9_%E4%B8%80%E9%94%AE%E5%88%B7%E5%85%A5%E5%B7%A5%E5%85%B7.bat) 选 `[6]`，或在 `01_state8_base/` 下运行 `python -X utf8 build/_install.py --chain uninstall --from-state 8 --verify --port COM3`，随后执行 `tools/exit_service.py --port COM3`。
+- **彻底还原 Flash 到原厂 State 0**：使用 [S9_一键刷入工具.bat](S9_一键刷入工具.bat) 选 `[6]`，或在 `01_state8_base/` 下运行 `python -X utf8 build/_install.py --chain uninstall --from-state 8 --verify --port COM3`，随后执行 `tools/exit_service.py --port COM3`。
 
 ## 安全红线
 

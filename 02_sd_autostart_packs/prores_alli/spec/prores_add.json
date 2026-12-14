@@ -14,7 +14,8 @@
     "pointers"
   ],
   "provenance": {
-    "source": "D:/DSH/work/lumix-s9-bse/plugins/registry.json",
+    "source": "<开发主线仓库>/lumix-s9-bse/plugins/registry.json",
+    "source_note": "出处说明字段，不参与构建；build_pack.py 仅透传到 build_manifest.json。开发主线为外部分支，未随本仓库分发。",
     "selector": "plugins[].id == 'prores_add'",
     "extracted_by": "prores_menu_ram/extract_from_bse.py",
     "field_names": "qwords/blobs 沿用 BSE registry；name/desc/part/semantics/provenance 为本模块补充",

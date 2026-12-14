@@ -70,9 +70,9 @@ STATUS_NAMES: Dict[int, str] = {
 }
 
 EXPECTED_SPEC_SHA256: Dict[str, str] = {
-    "prores_add.json": "c23f4a51f33d311e421180d69944bdca468f039dcb1b6c5bf2fc724efec8ac49",
+    "prores_add.json": "4e0392b25f2502bffca4fcf494a23ade6b6f6b57a0cf0f6ca4587fb711de858f",
     "prores_add_blob.bin": "60f46d019c5ab86580a152d9f0746ee15b074cadd3d7e468655d7f8759a3fa34",
-    "alli_add.json": "8b6f0abe6633ce036dfc523ba98cb04a4a6515d2b659f17e60284f471fd2cae5",
+    "alli_add.json": "c1e39276099712f58b102f7c2dc0ea40e0124609add2f53bae5a6c22faff10f4",
     "alli_menu_table.bin": "eb0502439b3b96712116731b8a52e376db80674a82779aa37b09e98e52639eb8",
 }
 

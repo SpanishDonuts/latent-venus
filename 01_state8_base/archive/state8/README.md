@@ -4,7 +4,8 @@
 主线代码独立读懂、独立复核、独立复现的封存件（仅包含纯离线工具，不依赖 `kit`）。
 
 - 归档日期：2026-12-13
-- 来源仓库：`D:/DSH/work/lumix-s9-end`（本目录是它的子目录，但**不被主线导入**）
+- 来源：从开发主线 `lumix-s9-end` 中切出，**不被主线导入**；本目录自身可独立运行
+- 定位基准：下文所有命令都以**项目根目录**为当前工作目录（即 clone 下来的 `lumix-s9-sd-mod/`），与 clone 路径无关
 - 机型 / 固件：Panasonic LUMIX DC-S9 / FW 0210
 - 归档时的相机状态：**state 8**（三块整块 FNV = `96B33CE6 / 2ACB7521 / AC4B8B05`）
 - 真机结论：八步 install（0→8）与**八步** uninstall（8→0，含前置 `revert-1`）
@@ -75,14 +76,14 @@ archive/state8/
 ## 4. 怎么用
 
 ```bash
-cd D:/DSH/work/lumix-s9-end
+# 以下命令均在项目根目录下执行（cd 到 clone 目录即可，无绝对路径依赖）
 
 # ① 归档自证（不连相机、不碰 flash、零 kit 依赖，纯离线）
-python -X utf8 archive/state8/tools/verify_archive.py
+python -X utf8 01_state8_base/archive/state8/tools/verify_archive.py
 
 # ② 打印八步装机计划 / 八步回滚计划（零副作用）
-python -X utf8 archive/state8/tools/plan.py --chain install
-python -X utf8 archive/state8/tools/plan.py --chain rollback
+python -X utf8 01_state8_base/archive/state8/tools/plan.py --chain install
+python -X utf8 01_state8_base/archive/state8/tools/plan.py --chain rollback
 #    只想断开机链、不求回到原厂：加 --minimal（五步，落到 state 3）
 python -X utf8 archive/state8/tools/plan.py --chain rollback --minimal
 ```
