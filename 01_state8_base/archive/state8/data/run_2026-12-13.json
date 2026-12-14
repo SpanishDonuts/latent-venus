@@ -1,0 +1,60 @@
+{
+ "schema": "state8/run/1",
+ "date": "2026-12-13T20:08:00+08:00",
+ "source": "data/evidence/2026-12-13_node5_blockfnv_state8/",
+ "mode": "真机服务模式 / COM3 / 纯只读（S9FREAD 读块 + FNV）",
+ "module": {
+  "name": "S9FREAD",
+  "load": "0x11F503000",
+  "length": 312,
+  "sha256": "3a3a5b8a053e1d79a40166d9bc8060f0571881850420a8b4b60274511fed0fa0"
+ },
+ "identify": "DC-S9 / 0210",
+ "chunk": "0x4000",
+ "blocks": [
+  {
+   "block": 0,
+   "base": "0x2CC0000",
+   "fnv": "0x96B33CE6",
+   "expect": "0x96B33CE6",
+   "match": true,
+   "complete": true,
+   "chunks": 8,
+   "verdicts": [
+    "executed-ok"
+   ],
+   "all_restored": true,
+   "pointer_after": "0x11C758BE0"
+  },
+  {
+   "block": 1,
+   "base": "0x3080000",
+   "fnv": "0x2ACB7521",
+   "expect": "0x2ACB7521",
+   "match": true,
+   "complete": true,
+   "chunks": 8,
+   "verdicts": [
+    "executed-ok"
+   ],
+   "all_restored": true,
+   "pointer_after": "0x11C758BE0"
+  },
+  {
+   "block": 2,
+   "base": "0x3AA0000",
+   "fnv": "0xAC4B8B05",
+   "expect": "0xAC4B8B05",
+   "match": true,
+   "complete": true,
+   "chunks": 8,
+   "verdicts": [
+    "executed-ok"
+   ],
+   "all_restored": true,
+   "pointer_after": "0x11C758BE0"
+  }
+ ],
+ "verdict": "state 8 confirmed",
+ "cross_check": "同一时刻 hookcheck 三处判据 patch-live（钩子 0f316d94 + loader sha256 + wrapper sha256）"
+}

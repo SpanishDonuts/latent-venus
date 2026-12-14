@@ -1,0 +1,4384 @@
+{
+  "base": 4804224000,
+  "record": 4804225536,
+  "fnv": {
+    "offset": 2166136261,
+    "prime": 16777619,
+    "width": 32
+  },
+  "sector_list": [
+    46923776,
+    50912256,
+    61583872,
+    61584384,
+    61584896,
+    61585408,
+    61585920
+  ],
+  "block_bases_from_helper": [
+    46923776,
+    50855936,
+    61472768
+  ],
+  "block_bases_from_profile": [
+    46923776,
+    50855936,
+    61472768
+  ],
+  "block_fnv_from_helper": [
+    2528328934,
+    717976865,
+    2890631941
+  ],
+  "blobs": [
+    {
+      "file": "fw21-persistent-install-1.bin",
+      "kind": "install",
+      "bytes": 1152,
+      "sha256": "99a1d6b7732b3a02d61e1240e621fea18beb850bedd9963ea44082cc27a35267",
+      "number": 1,
+      "stepID": 256,
+      "target": 61583872,
+      "before": [
+        459541414,
+        4145710462,
+        2858585016,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "from": null,
+      "to": null,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            459541414,
+            4145710462,
+            2858585016,
+            503183301,
+            503183301,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224640,
+          "target_off": 640,
+          "words7": [
+            3745791991,
+            2920020061,
+            1564163668,
+            4026535936,
+            1162800909,
+            3397265482,
+            3386598719
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804224608,
+          "target_off": 608,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            503183301,
+            503183301,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804224580,
+          "target_off": 580,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61583872,
+        "length": 512,
+        "source_off": 640
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 608,
+        "mirror_off": 640
+      },
+      "sector_table_pattern_hits": [
+        580
+      ],
+      "sector_table_referenced_by_adr": [
+        580
+      ],
+      "mirror": {
+        "off": 640,
+        "fnv": 224798627,
+        "sha256": "a20118030b498b4b09a7efef3a768698ff0ca34a7dc659786a09238531e750b9",
+        "first16": "f73f44df5df80bae543e3b5d001000f0"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 640,
+        "after_off": 608,
+        "sector_off": 580,
+        "family": "A_install1"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14660096,
+      "net_vs_stock": {
+        "bytes": 91,
+        "words": 24,
+        "runs": [
+          [
+            "0x19e",
+            "0x1a0"
+          ],
+          [
+            "0x1a8",
+            "0x1ff"
+          ]
+        ],
+        "same": false
+      },
+      "stock_mirror_sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427",
+      "stock_mirror_fnv": 2858585016,
+      "stock_mirror_file": "fw21-persistent-restore-7.bin",
+      "stock_mirror_off": 584,
+      "stock_mirror_kind": "restore_mirror",
+      "net_vs_stock_mirror": {
+        "bytes": 91,
+        "words": 24,
+        "runs": [
+          [
+            "0x19e",
+            "0x1a0"
+          ],
+          [
+            "0x1a8",
+            "0x1ff"
+          ]
+        ],
+        "same": false
+      },
+      "state_pins": {
+        "0": 2858585016,
+        "1": 224798627,
+        "2": 224798627,
+        "3": 224798627,
+        "4": 224798627,
+        "5": 224798627,
+        "6": 224798627,
+        "7": 224798627,
+        "8": 224798627
+      }
+    },
+    {
+      "file": "fw21-persistent-install-2.bin",
+      "kind": "install",
+      "bytes": 1152,
+      "sha256": "c45241ad5d9e6e74f330e73f865f0459ab28f69908c92ccc684fb21c113d9885",
+      "number": 2,
+      "stepID": 257,
+      "target": 61584384,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "from": null,
+      "to": null,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            503183301,
+            503183301,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            503183301,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61584384,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 3878124794,
+        "sha256": "5e378cbd936b9c19fc424e067d5e3ab6e62db14b70850e913c3039cec71c4d09",
+        "first16": "00000000000000000000000000000000"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14660608,
+      "net_vs_stock": {
+        "bytes": 508,
+        "words": 128,
+        "runs": [
+          [
+            "0x0",
+            "0xd4"
+          ],
+          [
+            "0xd6",
+            "0x145"
+          ],
+          [
+            "0x148",
+            "0x160"
+          ],
+          [
+            "0x162",
+            "0x1ff"
+          ]
+        ],
+        "same": false
+      },
+      "stock_mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+      "stock_mirror_fnv": 503183301,
+      "stock_mirror_kind": "cp_flat",
+      "net_vs_stock_mirror": {
+        "bytes": 508,
+        "words": 128,
+        "runs": [
+          [
+            "0x0",
+            "0xd4"
+          ],
+          [
+            "0xd6",
+            "0x145"
+          ],
+          [
+            "0x148",
+            "0x160"
+          ],
+          [
+            "0x162",
+            "0x1ff"
+          ]
+        ],
+        "same": false
+      },
+      "state_pins": {
+        "0": 503183301,
+        "1": 503183301,
+        "2": 3878124794,
+        "3": 3878124794,
+        "4": 3878124794,
+        "5": 3878124794,
+        "6": 3878124794,
+        "7": 3878124794,
+        "8": 3739097530
+      }
+    },
+    {
+      "file": "fw21-persistent-install-3.bin",
+      "kind": "install",
+      "bytes": 1152,
+      "sha256": "f415e75e9c08a5c21423e6e53a5e9ec5d6d86c2ca0fcba06cc26f015e0031b27",
+      "number": 3,
+      "stepID": 258,
+      "target": 61584896,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        503183301,
+        503183301
+      ],
+      "from": null,
+      "to": null,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            503183301,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            1074686036,
+            138485689,
+            377201,
+            1074165332,
+            2148341689,
+            444434,
+            528293713
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61584896,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 2566488410,
+        "sha256": "7deec80026fcb43fe5678ab42ee3dc7a4609d7c5ea9d06ca107ce6c9d742112e",
+        "first16": "54680e40b91f410871c1050054760640"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14661120,
+      "net_vs_stock": {
+        "bytes": 500,
+        "words": 128,
+        "runs": [
+          [
+            "0x0",
+            "0x65"
+          ],
+          [
+            "0x68",
+            "0xf1"
+          ],
+          [
+            "0xf4",
+            "0x129"
+          ],
+          [
+            "0x12c",
+            "0x155"
+          ],
+          [
+            "0x158",
+            "0x18d"
+          ],
+          [
+            "0x190",
+            "0x1b9"
+          ],
+          [
+            "0x1bc",
+            "0x1ff"
+          ]
+        ],
+        "same": false
+      },
+      "stock_mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+      "stock_mirror_fnv": 503183301,
+      "stock_mirror_kind": "cp_flat",
+      "net_vs_stock_mirror": {
+        "bytes": 500,
+        "words": 128,
+        "runs": [
+          [
+            "0x0",
+            "0x65"
+          ],
+          [
+            "0x68",
+            "0xf1"
+          ],
+          [
+            "0xf4",
+            "0x129"
+          ],
+          [
+            "0x12c",
+            "0x155"
+          ],
+          [
+            "0x158",
+            "0x18d"
+          ],
+          [
+            "0x190",
+            "0x1b9"
+          ],
+          [
+            "0x1bc",
+            "0x1ff"
+          ]
+        ],
+        "same": false
+      },
+      "state_pins": {
+        "0": 503183301,
+        "1": 503183301,
+        "2": 503183301,
+        "3": 2566488410,
+        "4": 2566488410,
+        "5": 2566488410,
+        "6": 2566488410,
+        "7": 2566488410,
+        "8": 2566488410
+      }
+    },
+    {
+      "file": "fw21-persistent-install-4.bin",
+      "kind": "install",
+      "bytes": 1152,
+      "sha256": "e1d585082be0877e07a9ac450f0b608d672affbc372c31081ca4060ba0ba6cb7",
+      "number": 4,
+      "stepID": 259,
+      "target": 61585408,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        503183301
+      ],
+      "from": null,
+      "to": null,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            1818326560,
+            1952539753,
+            544108393,
+            1936941424,
+            168649829,
+            1278825216,
+            1633886266
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61585408,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 550261908,
+        "sha256": "bc3846f3cea0f1758883fee0dcf39f4e56ebd691aa317593447a34910100d8b7",
+        "first16": "2076616c69646174696f6e2070617373"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14661632,
+      "net_vs_stock": {
+        "bytes": 512,
+        "words": 128,
+        "runs": [
+          [
+            "0x0",
+            "0x1ff"
+          ]
+        ],
+        "same": false
+      },
+      "stock_mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+      "stock_mirror_fnv": 503183301,
+      "stock_mirror_kind": "cp_flat",
+      "net_vs_stock_mirror": {
+        "bytes": 512,
+        "words": 128,
+        "runs": [
+          [
+            "0x0",
+            "0x1ff"
+          ]
+        ],
+        "same": false
+      },
+      "state_pins": {
+        "0": 503183301,
+        "1": 503183301,
+        "2": 503183301,
+        "3": 503183301,
+        "4": 550261908,
+        "5": 550261908,
+        "6": 550261908,
+        "7": 550261908,
+        "8": 550261908
+      }
+    },
+    {
+      "file": "fw21-persistent-install-5.bin",
+      "kind": "install",
+      "bytes": 1152,
+      "sha256": "5c4509592daf7d836c95bf38b07e55c974e6cecff4b56ae02ce4b353f4e9fa32",
+      "number": 5,
+      "stepID": 260,
+      "target": 61585920,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "from": null,
+      "to": null,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            2748011960,
+            261618,
+            163729,
+            3221239225,
+            425970,
+            682169,
+            403859641
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61585920,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 158095946,
+        "sha256": "04fe34b1a51ec494c4c2922d66c6a2a3895a4a778c1cd889855df65e2f935edc",
+        "first16": "b855cba3f2fd0300917f0200b93500c0"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14662144,
+      "net_vs_stock": {
+        "bytes": 277,
+        "words": 70,
+        "runs": [
+          [
+            "0x0",
+            "0x114"
+          ]
+        ],
+        "same": false
+      },
+      "stock_mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+      "stock_mirror_fnv": 503183301,
+      "stock_mirror_kind": "cp_flat",
+      "net_vs_stock_mirror": {
+        "bytes": 277,
+        "words": 70,
+        "runs": [
+          [
+            "0x0",
+            "0x114"
+          ]
+        ],
+        "same": false
+      },
+      "state_pins": {
+        "0": 503183301,
+        "1": 503183301,
+        "2": 503183301,
+        "3": 503183301,
+        "4": 503183301,
+        "5": 158095946,
+        "6": 158095946,
+        "7": 158095946,
+        "8": 158095946
+      }
+    },
+    {
+      "file": "fw21-persistent-install-6.bin",
+      "kind": "install",
+      "bytes": 1144,
+      "sha256": "903a6380b3053e8b6aad3995bcee2d23fc054c5f96a4061092c232bc68ee9f66",
+      "number": 6,
+      "stepID": 261,
+      "target": 46923776,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        1090165873,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "from": null,
+      "to": null,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224544,
+          "target_off": 544,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224132,
+          "off": 132,
+          "target": 4804224632,
+          "target_off": 632,
+          "words7": [
+            36129344,
+            14660373,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ins": 4804224172,
+          "off": 172,
+          "target": 4804224600,
+          "target_off": 600,
+          "words7": [
+            1090165873,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224320,
+          "off": 320,
+          "target": 4804224572,
+          "target_off": 572,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224160,
+          "off": 160,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224360,
+          "off": 360,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        160,
+        360
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 46923776,
+        "length": 512,
+        "source_off": 632
+      },
+      "data_roles": {
+        "before_off": 544,
+        "after_off": 600,
+        "mirror_off": 632
+      },
+      "sector_table_pattern_hits": [
+        572
+      ],
+      "sector_table_referenced_by_adr": [
+        572
+      ],
+      "mirror": {
+        "off": 632,
+        "fnv": 1090165873,
+        "sha256": "420bd5d1012ad2f7d3c970d83eb507215946b65b44113b10481ef45d0b06e0f3",
+        "first16": "404a270215b3df000000000000000000"
+      },
+      "layout": {
+        "before_off": 544,
+        "mirror_off": 632,
+        "after_off": 600,
+        "sector_off": 572,
+        "family": "C_short"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 0,
+      "net_vs_stock": {
+        "bytes": 4,
+        "words": 2,
+        "runs": [
+          [
+            "0x0",
+            "0x1"
+          ],
+          [
+            "0x4",
+            "0x5"
+          ]
+        ],
+        "same": false
+      },
+      "stock_mirror_sha256": "66aa5c092c8ce5c1b9053f9c74f8d177c5a7c8d786face7a29b396d8de965fe5",
+      "stock_mirror_fnv": 459541414,
+      "stock_mirror_file": "fw21-persistent-restore-2.bin",
+      "stock_mirror_off": 632,
+      "stock_mirror_kind": "restore_mirror",
+      "net_vs_stock_mirror": {
+        "bytes": 4,
+        "words": 2,
+        "runs": [
+          [
+            "0x0",
+            "0x1"
+          ],
+          [
+            "0x4",
+            "0x5"
+          ]
+        ],
+        "same": false
+      },
+      "state_pins": {
+        "0": 459541414,
+        "1": 459541414,
+        "2": 459541414,
+        "3": 459541414,
+        "4": 459541414,
+        "5": 459541414,
+        "6": 1090165873,
+        "7": 1090165873,
+        "8": 1090165873
+      }
+    },
+    {
+      "file": "fw21-persistent-install-7.bin",
+      "kind": "install",
+      "bytes": 1152,
+      "sha256": "c424fc657c955627f822f841bd8efedf6f7a7a06436f6214351802eb4df8512d",
+      "number": 7,
+      "stepID": 262,
+      "target": 50912256,
+      "before": [
+        1090165873,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        1090165873,
+        1577843735,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "from": null,
+      "to": null,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            1090165873,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            1409293316,
+            2550134174,
+            436214850,
+            1409300672,
+            2550134167,
+            436214843,
+            3539999932
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            1090165873,
+            1577843735,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 50912256,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 1577843735,
+        "sha256": "46f7ae45365e6cc64f00c157a56ca1dd4f91b2234d09a083f3bc783c6e4eb1ed",
+        "first16": "041c00549ef5ff97421c001ac0380054"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 3988480,
+      "net_vs_stock": {
+        "bytes": 4,
+        "words": 2,
+        "runs": [
+          [
+            "0x117",
+            "0x11a"
+          ]
+        ],
+        "same": false
+      },
+      "stock_mirror_sha256": "6c2f5739d2b4666646ad2affe974d515e89a2c03c46bcb2d9f4769c0d3468f46",
+      "stock_mirror_fnv": 4145710462,
+      "stock_mirror_file": "fw21-persistent-restore-1.bin",
+      "stock_mirror_off": 584,
+      "stock_mirror_kind": "restore_mirror",
+      "net_vs_stock_mirror": {
+        "bytes": 4,
+        "words": 2,
+        "runs": [
+          [
+            "0x117",
+            "0x11a"
+          ]
+        ],
+        "same": false
+      },
+      "state_pins": {
+        "0": 4145710462,
+        "1": 4145710462,
+        "2": 4145710462,
+        "3": 4145710462,
+        "4": 4145710462,
+        "5": 4145710462,
+        "6": 4145710462,
+        "7": 1577843735,
+        "8": 1577843735
+      }
+    },
+    {
+      "file": "fw21-persistent-update-1.bin",
+      "kind": "install",
+      "bytes": 1152,
+      "sha256": "a5b55adfd05f82e3964899e61f66e5bb5db0de0fc84d6b8aadef116c2a6ead51",
+      "number": 8,
+      "stepID": 768,
+      "target": 61584384,
+      "before": [
+        1090165873,
+        1577843735,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        1090165873,
+        1577843735,
+        224798627,
+        3739097530,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "from": null,
+      "to": null,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            1090165873,
+            1577843735,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            1090165873,
+            1577843735,
+            224798627,
+            3739097530,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61584384,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 3739097530,
+        "sha256": "bff4ca483f7a862195f254856a8164413427e6f33de185ec4c863372f6f3a6fe",
+        "first16": "00000000000000000000000000000000"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14660608,
+      "net_vs_stock": {
+        "bytes": 510,
+        "words": 128,
+        "runs": [
+          [
+            "0x0",
+            "0x11a"
+          ],
+          [
+            "0x11c",
+            "0x132"
+          ],
+          [
+            "0x134",
+            "0x1ff"
+          ]
+        ],
+        "same": false
+      },
+      "stock_mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+      "stock_mirror_fnv": 503183301,
+      "stock_mirror_file": "fw21-persistent-revert-1.bin",
+      "stock_mirror_off": 584,
+      "stock_mirror_kind": "restore_mirror",
+      "net_vs_stock_mirror": {
+        "bytes": 140,
+        "words": 38,
+        "runs": [
+          [
+            "0xd5",
+            "0xe0"
+          ],
+          [
+            "0xe2",
+            "0xe9"
+          ],
+          [
+            "0xeb",
+            "0x101"
+          ],
+          [
+            "0x103",
+            "0x112"
+          ],
+          [
+            "0x114",
+            "0x11d"
+          ],
+          [
+            "0x11f",
+            "0x12a"
+          ],
+          [
+            "0x12c",
+            "0x14a"
+          ],
+          [
+            "0x14c",
+            "0x151"
+          ],
+          [
+            "0x153",
+            "0x168"
+          ]
+        ],
+        "same": false
+      },
+      "state_pins": {
+        "0": 503183301,
+        "1": 503183301,
+        "2": 3878124794,
+        "3": 3878124794,
+        "4": 3878124794,
+        "5": 3878124794,
+        "6": 3878124794,
+        "7": 3878124794,
+        "8": 3739097530
+      }
+    },
+    {
+      "file": "fw21-persistent-revert-1.bin",
+      "kind": "removal",
+      "bytes": 1152,
+      "sha256": "4f36f0edb3ba376a62fc8f3b9c802d23501100940b7630e964c61fb25f2103d4",
+      "number": null,
+      "stepID": 1024,
+      "target": 61584384,
+      "before": [
+        1090165873,
+        1577843735,
+        224798627,
+        3739097530,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        1090165873,
+        1577843735,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "from": 8,
+      "to": 7,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            1090165873,
+            1577843735,
+            224798627,
+            3739097530,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            1090165873,
+            1577843735,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61584384,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 3878124794,
+        "sha256": "5e378cbd936b9c19fc424e067d5e3ab6e62db14b70850e913c3039cec71c4d09",
+        "first16": "00000000000000000000000000000000"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14660608,
+      "net_vs_stock": {
+        "bytes": 508,
+        "words": 128,
+        "runs": [
+          [
+            "0x0",
+            "0xd4"
+          ],
+          [
+            "0xd6",
+            "0x145"
+          ],
+          [
+            "0x148",
+            "0x160"
+          ],
+          [
+            "0x162",
+            "0x1ff"
+          ]
+        ],
+        "same": false
+      },
+      "stock_mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+      "stock_mirror_fnv": 503183301,
+      "state_pins": {
+        "0": 503183301,
+        "1": 503183301,
+        "2": 3878124794,
+        "3": 3878124794,
+        "4": 3878124794,
+        "5": 3878124794,
+        "6": 3878124794,
+        "7": 3878124794,
+        "8": 3739097530
+      }
+    },
+    {
+      "file": "fw21-persistent-restore-1.bin",
+      "kind": "removal",
+      "bytes": 1152,
+      "sha256": "8c28b923024418b0f1e248ca33c96b05b05b95c56aa3b335f746ec39ea51b7b8",
+      "number": null,
+      "stepID": 512,
+      "target": 50912256,
+      "before": [
+        1090165873,
+        1577843735,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        1090165873,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "from": 7,
+      "to": 6,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            1090165873,
+            1577843735,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            1409293316,
+            2550134174,
+            436214850,
+            1409300672,
+            2550134167,
+            436214843,
+            3539999932
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            1090165873,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 50912256,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 4145710462,
+        "sha256": "6c2f5739d2b4666646ad2affe974d515e89a2c03c46bcb2d9f4769c0d3468f46",
+        "first16": "041c00549ef5ff97421c001ac0380054"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 3988480,
+      "net_vs_stock": {
+        "bytes": 0,
+        "words": 0,
+        "runs": [],
+        "same": true
+      },
+      "stock_mirror_sha256": "6c2f5739d2b4666646ad2affe974d515e89a2c03c46bcb2d9f4769c0d3468f46",
+      "stock_mirror_fnv": 4145710462,
+      "state_pins": {
+        "0": 4145710462,
+        "1": 4145710462,
+        "2": 4145710462,
+        "3": 4145710462,
+        "4": 4145710462,
+        "5": 4145710462,
+        "6": 4145710462,
+        "7": 1577843735,
+        "8": 1577843735
+      }
+    },
+    {
+      "file": "fw21-persistent-restore-2.bin",
+      "kind": "removal",
+      "bytes": 1144,
+      "sha256": "bfced7b342981ad40b8dcfa74864eb85c470061491161b9bd395965f6070e127",
+      "number": null,
+      "stepID": 513,
+      "target": 46923776,
+      "before": [
+        1090165873,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "from": 6,
+      "to": 5,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224544,
+          "target_off": 544,
+          "words7": [
+            1090165873,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224132,
+          "off": 132,
+          "target": 4804224632,
+          "target_off": 632,
+          "words7": [
+            36127440,
+            14658462,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ins": 4804224172,
+          "off": 172,
+          "target": 4804224600,
+          "target_off": 600,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224320,
+          "off": 320,
+          "target": 4804224572,
+          "target_off": 572,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224160,
+          "off": 160,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224360,
+          "off": 360,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        160,
+        360
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 46923776,
+        "length": 512,
+        "source_off": 632
+      },
+      "data_roles": {
+        "before_off": 544,
+        "after_off": 600,
+        "mirror_off": 632
+      },
+      "sector_table_pattern_hits": [
+        572
+      ],
+      "sector_table_referenced_by_adr": [
+        572
+      ],
+      "mirror": {
+        "off": 632,
+        "fnv": 459541414,
+        "sha256": "66aa5c092c8ce5c1b9053f9c74f8d177c5a7c8d786face7a29b396d8de965fe5",
+        "first16": "d04227029eabdf000000000000000000"
+      },
+      "layout": {
+        "before_off": 544,
+        "mirror_off": 632,
+        "after_off": 600,
+        "sector_off": 572,
+        "family": "C_short"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 0,
+      "net_vs_stock": {
+        "bytes": 0,
+        "words": 0,
+        "runs": [],
+        "same": true
+      },
+      "stock_mirror_sha256": "66aa5c092c8ce5c1b9053f9c74f8d177c5a7c8d786face7a29b396d8de965fe5",
+      "stock_mirror_fnv": 459541414,
+      "state_pins": {
+        "0": 459541414,
+        "1": 459541414,
+        "2": 459541414,
+        "3": 459541414,
+        "4": 459541414,
+        "5": 459541414,
+        "6": 1090165873,
+        "7": 1090165873,
+        "8": 1090165873
+      }
+    },
+    {
+      "file": "fw21-persistent-restore-3.bin",
+      "kind": "removal",
+      "bytes": 1152,
+      "sha256": "b282469c696dbd9489fbbf92a9289988fa1c43e870aef53fb05516234ae146c9",
+      "number": null,
+      "stepID": 514,
+      "target": 61585920,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        503183301
+      ],
+      "from": 5,
+      "to": 4,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            158095946
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61585920,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 503183301,
+        "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+        "first16": "ffffffffffffffffffffffffffffffff"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14662144,
+      "net_vs_stock": {
+        "bytes": 0,
+        "words": 0,
+        "runs": [],
+        "same": true
+      },
+      "stock_mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+      "stock_mirror_fnv": 503183301,
+      "state_pins": {
+        "0": 503183301,
+        "1": 503183301,
+        "2": 503183301,
+        "3": 503183301,
+        "4": 503183301,
+        "5": 158095946,
+        "6": 158095946,
+        "7": 158095946,
+        "8": 158095946
+      }
+    },
+    {
+      "file": "fw21-persistent-restore-4.bin",
+      "kind": "removal",
+      "bytes": 1152,
+      "sha256": "3e9dc3e06866e1d33e247ec63fcaaee30b366836a5e324741056ea9c4241274b",
+      "number": null,
+      "stepID": 515,
+      "target": 61585408,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        503183301,
+        503183301
+      ],
+      "from": 4,
+      "to": 3,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            550261908,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61585408,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 503183301,
+        "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+        "first16": "ffffffffffffffffffffffffffffffff"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14661632,
+      "net_vs_stock": {
+        "bytes": 0,
+        "words": 0,
+        "runs": [],
+        "same": true
+      },
+      "stock_mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+      "stock_mirror_fnv": 503183301,
+      "state_pins": {
+        "0": 503183301,
+        "1": 503183301,
+        "2": 503183301,
+        "3": 503183301,
+        "4": 550261908,
+        "5": 550261908,
+        "6": 550261908,
+        "7": 550261908,
+        "8": 550261908
+      }
+    },
+    {
+      "file": "fw21-persistent-restore-5.bin",
+      "kind": "removal",
+      "bytes": 1152,
+      "sha256": "c11abe9dfa716f93e14f518f43d13c48812b1f36a37907eacf2e2b54bf65a19d",
+      "number": null,
+      "stepID": 516,
+      "target": 61584896,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "from": 3,
+      "to": 2,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            2566488410,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            503183301,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61584896,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 503183301,
+        "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+        "first16": "ffffffffffffffffffffffffffffffff"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14661120,
+      "net_vs_stock": {
+        "bytes": 0,
+        "words": 0,
+        "runs": [],
+        "same": true
+      },
+      "stock_mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+      "stock_mirror_fnv": 503183301,
+      "state_pins": {
+        "0": 503183301,
+        "1": 503183301,
+        "2": 503183301,
+        "3": 2566488410,
+        "4": 2566488410,
+        "5": 2566488410,
+        "6": 2566488410,
+        "7": 2566488410,
+        "8": 2566488410
+      }
+    },
+    {
+      "file": "fw21-persistent-restore-6.bin",
+      "kind": "removal",
+      "bytes": 1152,
+      "sha256": "3fa5beb18076ecffc0f9118010125cdea3708b1011049220a255c00dcb403d26",
+      "number": null,
+      "stepID": 517,
+      "target": 61584384,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "from": 2,
+      "to": 1,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            3878124794,
+            503183301,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295,
+            4294967295
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            503183301,
+            503183301,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61584384,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 503183301,
+        "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+        "first16": "ffffffffffffffffffffffffffffffff"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14660608,
+      "net_vs_stock": {
+        "bytes": 0,
+        "words": 0,
+        "runs": [],
+        "same": true
+      },
+      "stock_mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+      "stock_mirror_fnv": 503183301,
+      "state_pins": {
+        "0": 503183301,
+        "1": 503183301,
+        "2": 3878124794,
+        "3": 3878124794,
+        "4": 3878124794,
+        "5": 3878124794,
+        "6": 3878124794,
+        "7": 3878124794,
+        "8": 3739097530
+      }
+    },
+    {
+      "file": "fw21-persistent-restore-7.bin",
+      "kind": "removal",
+      "bytes": 1152,
+      "sha256": "2b0371850eb3e72c324e564fb22be1eaddfbb67f776051f84811b162ca016898",
+      "number": null,
+      "stepID": 518,
+      "target": 61583872,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        2858585016,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "from": 1,
+      "to": 0,
+      "adr": [
+        {
+          "ins": 4804224088,
+          "off": 88,
+          "target": 4804224552,
+          "target_off": 552,
+          "words7": [
+            459541414,
+            4145710462,
+            224798627,
+            503183301,
+            503183301,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224136,
+          "off": 136,
+          "target": 4804224584,
+          "target_off": 584,
+          "words7": [
+            3745791991,
+            2920020061,
+            1564163668,
+            4026535936,
+            1162800909,
+            3397265482,
+            3386598719
+          ]
+        },
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804225124,
+          "target_off": 1124,
+          "words7": [
+            459541414,
+            4145710462,
+            2858585016,
+            503183301,
+            503183301,
+            503183301,
+            503183301
+          ]
+        },
+        {
+          "ins": 4804224324,
+          "off": 324,
+          "target": 4804225096,
+          "target_off": 1096,
+          "words7": [
+            46923776,
+            50912256,
+            61583872,
+            61584384,
+            61584896,
+            61585408,
+            61585920
+          ]
+        }
+      ],
+      "store_count": 22,
+      "store_mnemonics": [
+        "stp",
+        "str",
+        "stur"
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224164,
+          "off": 164,
+          "text": "blr x8"
+        },
+        {
+          "ins": 4804224364,
+          "off": 364,
+          "text": "blr x25"
+        }
+      ],
+      "blr_offsets": [
+        164,
+        364
+      ],
+      "write": {
+        "fn": 4776546400,
+        "target": 61583872,
+        "length": 512,
+        "source_off": 584
+      },
+      "data_roles": {
+        "before_off": 552,
+        "after_off": 1124,
+        "mirror_off": 584
+      },
+      "sector_table_pattern_hits": [
+        1096
+      ],
+      "sector_table_referenced_by_adr": [
+        1096
+      ],
+      "mirror": {
+        "off": 584,
+        "fnv": 2858585016,
+        "sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427",
+        "first16": "f73f44df5df80bae543e3b5d001000f0"
+      },
+      "layout": {
+        "before_off": 552,
+        "mirror_off": 584,
+        "after_off": 1124,
+        "sector_off": 1096,
+        "family": "B_regular"
+      },
+      "stock_source": "cp_file",
+      "cp_crop_offset": 14660096,
+      "net_vs_stock": {
+        "bytes": 0,
+        "words": 0,
+        "runs": [],
+        "same": true
+      },
+      "stock_mirror_sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427",
+      "stock_mirror_fnv": 2858585016,
+      "state_pins": {
+        "0": 2858585016,
+        "1": 224798627,
+        "2": 224798627,
+        "3": 224798627,
+        "4": 224798627,
+        "5": 224798627,
+        "6": 224798627,
+        "7": 224798627,
+        "8": 224798627
+      }
+    }
+  ],
+  "helpers": {
+    "storage_probe": {
+      "file": "fw21-persistent-storage_probe.bin",
+      "bytes": 424,
+      "sha256": "775f9015e6aa279364f08eb6fe9a2ffeea90b0263381b422f3c909a4ad794d3d",
+      "adr": [
+        {
+          "ins": 4804224108,
+          "off": 108,
+          "target": 4804224364,
+          "target_off": 364
+        },
+        {
+          "ins": 4804224116,
+          "off": 116,
+          "target": 4804224392,
+          "target_off": 392
+        }
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224160,
+          "off": 160,
+          "text": "blr x25"
+        }
+      ],
+      "store_count": 14,
+      "writes_flash": false,
+      "synth": {
+        "x20": [
+          {
+            "off": "0x2c",
+            "value": "0x1e5aaa0c",
+            "ins": [
+              "0x24",
+              "0x2c"
+            ]
+          },
+          {
+            "off": "0x30",
+            "value": "0x11e5aaa0c",
+            "ins": [
+              "0x24",
+              "0x2c",
+              "0x30"
+            ]
+          }
+        ],
+        "x25": [
+          {
+            "off": "0x5c",
+            "value": "0x1cb45340",
+            "ins": [
+              "0x50",
+              "0x5c"
+            ]
+          },
+          {
+            "off": "0x70",
+            "value": "0x11cb45340",
+            "ins": [
+              "0x50",
+              "0x5c",
+              "0x70"
+            ]
+          }
+        ]
+      },
+      "references_write_api": false,
+      "references_read_api": true,
+      "indirect_targets": [
+        "0x11cb45340",
+        "0x11e5aaa0c",
+        "0x1cb45340",
+        "0x1e5aaa0c"
+      ]
+    },
+    "block_verify": {
+      "file": "fw21-persistent-block_verify.bin",
+      "bytes": 432,
+      "sha256": "4d78c775ad5627620fb731cebec85e8cc4b7c52329c9c023340b5e63302ab00a",
+      "adr": [
+        {
+          "ins": 4804224176,
+          "off": 176,
+          "target": 4804224404,
+          "target_off": 404
+        },
+        {
+          "ins": 4804224304,
+          "off": 304,
+          "target": 4804224416,
+          "target_off": 416
+        }
+      ],
+      "indirect_calls": [
+        {
+          "ins": 4804224228,
+          "off": 228,
+          "text": "blr x27"
+        }
+      ],
+      "store_count": 13,
+      "writes_flash": false,
+      "synth": {
+        "x21": [
+          {
+            "off": "0x68",
+            "value": "0x1e5aaa00",
+            "ins": [
+              "0x60",
+              "0x68"
+            ]
+          },
+          {
+            "off": "0x6c",
+            "value": "0x11e5aaa00",
+            "ins": [
+              "0x60",
+              "0x68",
+              "0x6c"
+            ]
+          }
+        ],
+        "x27": [
+          {
+            "off": "0x98",
+            "value": "0x1cb45340",
+            "ins": [
+              "0x88",
+              "0x98"
+            ]
+          },
+          {
+            "off": "0xb4",
+            "value": "0x11cb45340",
+            "ins": [
+              "0x88",
+              "0x98",
+              "0xb4"
+            ]
+          }
+        ]
+      },
+      "references_write_api": false,
+      "references_read_api": true,
+      "indirect_targets": [
+        "0x11cb45340",
+        "0x11e5aaa00",
+        "0x1cb45340",
+        "0x1e5aaa00"
+      ]
+    }
+  },
+  "checks": [],
+  "layout_families": {
+    "A_install1": {
+      "before_off": 552,
+      "mirror_off": 640,
+      "after_off": 608,
+      "sector_off": 580
+    },
+    "B_regular": {
+      "before_off": 552,
+      "mirror_off": 584,
+      "after_off": 1124,
+      "sector_off": 1096
+    },
+    "C_short": {
+      "before_off": 544,
+      "mirror_off": 632,
+      "after_off": 600,
+      "sector_off": 572
+    }
+  },
+  "layout_by_file": {
+    "fw21-persistent-install-1.bin": "A_install1",
+    "fw21-persistent-install-6.bin": "C_short",
+    "fw21-persistent-restore-2.bin": "C_short"
+  },
+  "pairwise": [
+    {
+      "label": "install-7 vs restore-1（同扇区 0x308DC00）",
+      "a": "fw21-persistent-install-7.bin",
+      "b": "fw21-persistent-restore-1.bin",
+      "diff": {
+        "bytes": 4,
+        "words": 2,
+        "runs": [
+          [
+            "0x117",
+            "0x11a"
+          ]
+        ],
+        "same": false
+      }
+    },
+    {
+      "label": "update-1 vs install-2（同扇区 0x3ABB400）",
+      "a": "fw21-persistent-update-1.bin",
+      "b": "fw21-persistent-install-2.bin",
+      "diff": {
+        "bytes": 140,
+        "words": 38,
+        "runs": [
+          [
+            "0xd5",
+            "0xe0"
+          ],
+          [
+            "0xe2",
+            "0xe9"
+          ],
+          [
+            "0xeb",
+            "0x101"
+          ],
+          [
+            "0x103",
+            "0x112"
+          ],
+          [
+            "0x114",
+            "0x11d"
+          ],
+          [
+            "0x11f",
+            "0x12a"
+          ],
+          [
+            "0x12c",
+            "0x14a"
+          ],
+          [
+            "0x14c",
+            "0x151"
+          ],
+          [
+            "0x153",
+            "0x168"
+          ]
+        ],
+        "same": false
+      }
+    },
+    {
+      "label": "revert-1 vs update-1（同扇区 0x3ABB400，8->7 互逆）",
+      "a": "fw21-persistent-revert-1.bin",
+      "b": "fw21-persistent-update-1.bin",
+      "diff": {
+        "bytes": 140,
+        "words": 38,
+        "runs": [
+          [
+            "0xd5",
+            "0xe0"
+          ],
+          [
+            "0xe2",
+            "0xe9"
+          ],
+          [
+            "0xeb",
+            "0x101"
+          ],
+          [
+            "0x103",
+            "0x112"
+          ],
+          [
+            "0x114",
+            "0x11d"
+          ],
+          [
+            "0x11f",
+            "0x12a"
+          ],
+          [
+            "0x12c",
+            "0x14a"
+          ],
+          [
+            "0x14c",
+            "0x151"
+          ],
+          [
+            "0x153",
+            "0x168"
+          ]
+        ],
+        "same": false
+      }
+    }
+  ],
+  "sector_table": [
+    {
+      "index": 0,
+      "address": 46923776,
+      "block": 0,
+      "block_base": 46923776,
+      "in_block_offset": 0,
+      "page_aligned": true,
+      "block_start": true
+    },
+    {
+      "index": 1,
+      "address": 50912256,
+      "block": 1,
+      "block_base": 50855936,
+      "in_block_offset": 56320,
+      "page_aligned": true,
+      "block_start": false
+    },
+    {
+      "index": 2,
+      "address": 61583872,
+      "block": 2,
+      "block_base": 61472768,
+      "in_block_offset": 111104,
+      "page_aligned": true,
+      "block_start": false
+    },
+    {
+      "index": 3,
+      "address": 61584384,
+      "block": 2,
+      "block_base": 61472768,
+      "in_block_offset": 111616,
+      "page_aligned": true,
+      "block_start": false
+    },
+    {
+      "index": 4,
+      "address": 61584896,
+      "block": 2,
+      "block_base": 61472768,
+      "in_block_offset": 112128,
+      "page_aligned": true,
+      "block_start": false
+    },
+    {
+      "index": 5,
+      "address": 61585408,
+      "block": 2,
+      "block_base": 61472768,
+      "in_block_offset": 112640,
+      "page_aligned": true,
+      "block_start": false
+    },
+    {
+      "index": 6,
+      "address": 61585920,
+      "block": 2,
+      "block_base": 61472768,
+      "in_block_offset": 113152,
+      "page_aligned": true,
+      "block_start": false
+    }
+  ],
+  "step_map": [
+    {
+      "kind": "install",
+      "number": 1,
+      "file": "fw21-persistent-install-1.bin",
+      "stepID": 256,
+      "target": 61583872,
+      "sector_index": 2,
+      "src_blob_offset": 640,
+      "bytes": 1152,
+      "before": [
+        459541414,
+        4145710462,
+        2858585016,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "layout": "A_install1"
+    },
+    {
+      "kind": "install",
+      "number": 2,
+      "file": "fw21-persistent-install-2.bin",
+      "stepID": 257,
+      "target": 61584384,
+      "sector_index": 3,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "install",
+      "number": 3,
+      "file": "fw21-persistent-install-3.bin",
+      "stepID": 258,
+      "target": 61584896,
+      "sector_index": 4,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        503183301,
+        503183301
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "install",
+      "number": 4,
+      "file": "fw21-persistent-install-4.bin",
+      "stepID": 259,
+      "target": 61585408,
+      "sector_index": 5,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        503183301
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "install",
+      "number": 5,
+      "file": "fw21-persistent-install-5.bin",
+      "stepID": 260,
+      "target": 61585920,
+      "sector_index": 6,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "install",
+      "number": 6,
+      "file": "fw21-persistent-install-6.bin",
+      "stepID": 261,
+      "target": 46923776,
+      "sector_index": 0,
+      "src_blob_offset": 632,
+      "bytes": 1144,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        1090165873,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "layout": "C_short"
+    },
+    {
+      "kind": "install",
+      "number": 7,
+      "file": "fw21-persistent-install-7.bin",
+      "stepID": 262,
+      "target": 50912256,
+      "sector_index": 1,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        1090165873,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        1090165873,
+        1577843735,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "install",
+      "number": 8,
+      "file": "fw21-persistent-update-1.bin",
+      "stepID": 768,
+      "target": 61584384,
+      "sector_index": 3,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        1090165873,
+        1577843735,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        1090165873,
+        1577843735,
+        224798627,
+        3739097530,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "removal",
+      "file": "fw21-persistent-revert-1.bin",
+      "stepID": 1024,
+      "target": 61584384,
+      "sector_index": 3,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        1090165873,
+        1577843735,
+        224798627,
+        3739097530,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        1090165873,
+        1577843735,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "transition": [
+        8,
+        7
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "removal",
+      "file": "fw21-persistent-restore-1.bin",
+      "stepID": 512,
+      "target": 50912256,
+      "sector_index": 1,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        1090165873,
+        1577843735,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        1090165873,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "transition": [
+        7,
+        6
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "removal",
+      "file": "fw21-persistent-restore-2.bin",
+      "stepID": 513,
+      "target": 46923776,
+      "sector_index": 0,
+      "src_blob_offset": 632,
+      "bytes": 1144,
+      "before": [
+        1090165873,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "transition": [
+        6,
+        5
+      ],
+      "layout": "C_short"
+    },
+    {
+      "kind": "removal",
+      "file": "fw21-persistent-restore-3.bin",
+      "stepID": 514,
+      "target": 61585920,
+      "sector_index": 6,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        158095946
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        503183301
+      ],
+      "transition": [
+        5,
+        4
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "removal",
+      "file": "fw21-persistent-restore-4.bin",
+      "stepID": 515,
+      "target": 61585408,
+      "sector_index": 5,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        550261908,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        503183301,
+        503183301
+      ],
+      "transition": [
+        4,
+        3
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "removal",
+      "file": "fw21-persistent-restore-5.bin",
+      "stepID": 516,
+      "target": 61584896,
+      "sector_index": 4,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        2566488410,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "transition": [
+        3,
+        2
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "removal",
+      "file": "fw21-persistent-restore-6.bin",
+      "stepID": 517,
+      "target": 61584384,
+      "sector_index": 3,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        3878124794,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        224798627,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "transition": [
+        2,
+        1
+      ],
+      "layout": "B_regular"
+    },
+    {
+      "kind": "removal",
+      "file": "fw21-persistent-restore-7.bin",
+      "stepID": 518,
+      "target": 61583872,
+      "sector_index": 2,
+      "src_blob_offset": 584,
+      "bytes": 1152,
+      "before": [
+        459541414,
+        4145710462,
+        224798627,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "after": [
+        459541414,
+        4145710462,
+        2858585016,
+        503183301,
+        503183301,
+        503183301,
+        503183301
+      ],
+      "transition": [
+        1,
+        0
+      ],
+      "layout": "B_regular"
+    }
+  ],
+  "state_rebuild": {
+    "all_ok": true,
+    "rows": [
+      {
+        "state": 0,
+        "fnv": [
+          597919437,
+          3539493632,
+          2175955632
+        ],
+        "expected": [
+          597919437,
+          3539493632,
+          2175955632
+        ],
+        "match": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "state": 1,
+        "fnv": [
+          597919437,
+          3539493632,
+          2827674699
+        ],
+        "expected": [
+          597919437,
+          3539493632,
+          2827674699
+        ],
+        "match": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "state": 2,
+        "fnv": [
+          597919437,
+          3539493632,
+          389800164
+        ],
+        "expected": [
+          597919437,
+          3539493632,
+          389800164
+        ],
+        "match": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "state": 3,
+        "fnv": [
+          597919437,
+          3539493632,
+          2362445763
+        ],
+        "expected": [
+          597919437,
+          3539493632,
+          2362445763
+        ],
+        "match": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "state": 4,
+        "fnv": [
+          597919437,
+          3539493632,
+          1871348214
+        ],
+        "expected": [
+          597919437,
+          3539493632,
+          1871348214
+        ],
+        "match": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "state": 5,
+        "fnv": [
+          597919437,
+          3539493632,
+          3273062889
+        ],
+        "expected": [
+          597919437,
+          3539493632,
+          3273062889
+        ],
+        "match": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "state": 6,
+        "fnv": [
+          2528328934,
+          3539493632,
+          3273062889
+        ],
+        "expected": [
+          2528328934,
+          3539493632,
+          3273062889
+        ],
+        "match": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "state": 7,
+        "fnv": [
+          2528328934,
+          717976865,
+          3273062889
+        ],
+        "expected": [
+          2528328934,
+          717976865,
+          3273062889
+        ],
+        "match": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "state": 8,
+        "fnv": [
+          2528328934,
+          717976865,
+          2890631941
+        ],
+        "expected": [
+          2528328934,
+          717976865,
+          2890631941
+        ],
+        "match": [
+          true,
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "record_layout": {
+    "words": 16,
+    "state_base": "0x11e5aaa00",
+    "write_side": {
+      "note": "写 blob 先把 STATE[0..15] 全清 0，再逐字段填；写 API 之后不再回写记录。",
+      "fields": [
+        {
+          "word": 0,
+          "value": "0x53394E57",
+          "name": "S9NW",
+          "ins": "+0x5C/+0x60"
+        },
+        {
+          "word": 1,
+          "value": "stepID",
+          "name": "步骤号",
+          "ins": "+0x64"
+        },
+        {
+          "word": 2,
+          "value": 2,
+          "name": "写入前",
+          "ins": "+0x8C"
+        },
+        {
+          "word": 2,
+          "value": 4,
+          "name": "写入后（成败均置 4）",
+          "ins": "+0xE4"
+        },
+        {
+          "word": 3,
+          "value": "失败返回码（-0x5A / -0x62 / 读/验错误码）",
+          "name": "错误码",
+          "ins": "+0x78/+0xC4"
+        },
+        {
+          "word": 4,
+          "value": "after[0]",
+          "name": "install-1 起",
+          "ins": "adr +0xB0 读表"
+        },
+        {
+          "word": 10,
+          "value": "after[6]",
+          "name": "",
+          "ins": ""
+        },
+        {
+          "word": 11,
+          "value": "0x11CB45060 返回码",
+          "name": "写 API 回码",
+          "ins": "+0xAC"
+        },
+        {
+          "word": 13,
+          "value": "0x53394E45",
+          "name": "S9NE",
+          "ins": "+0xE8"
+        }
+      ]
+    },
+    "read_side": {
+      "note": "helper 把结果写到 STATE，ramChecks 之后由主机用 dq 读 16 字。",
+      "storage_probe": [
+        {
+          "word": 0,
+          "value": "0x53394E52",
+          "name": "S9NR / 失败时 0x100|idx",
+          "ins": "+0x07C / +0x120"
+        },
+        {
+          "word": 1,
+          "value": "入参 w0",
+          "name": "分派值，期望 1",
+          "ins": "+0x080"
+        },
+        {
+          "word": 2,
+          "value": "读错误码",
+          "name": "失败时",
+          "ins": "+0x10C"
+        },
+        {
+          "word": 4,
+          "value": "FNV(扇区 i)",
+          "name": "i=0..6 依次",
+          "ins": "+0x0E0"
+        },
+        {
+          "word": 11,
+          "value": "已通过扇区数",
+          "name": "失败时写 x21",
+          "ins": "+0x0F4"
+        },
+        {
+          "word": 8,
+          "value": "0x53394E45",
+          "name": "S9NE（成功路径）",
+          "ins": "+0x100"
+        }
+      ],
+      "block_verify": [
+        {
+          "word": 0,
+          "value": "0x53394256",
+          "name": "S9BV",
+          "ins": "+0x0BC"
+        },
+        {
+          "word": 1,
+          "value": "块号 0..2",
+          "name": "",
+          "ins": "+0x0C0"
+        },
+        {
+          "word": 2,
+          "value": "已处理字节数",
+          "name": "0..0x20000 步长 0x200",
+          "ins": "+0x11C"
+        },
+        {
+          "word": 3,
+          "value": "整块 FNV",
+          "name": "",
+          "ins": "+0x128"
+        },
+        {
+          "word": 4,
+          "value": "读错误码",
+          "name": "失败时",
+          "ins": "+0x148"
+        },
+        {
+          "word": 5,
+          "value": "0x53394245",
+          "name": "S9BE",
+          "ins": "+0x12C"
+        }
+      ]
+    }
+  },
+  "fnv_params": {
+    "offset_basis": "0x811C9DC5",
+    "prime": "0x01000193",
+    "variant": "FNV-1a 32-bit（先 xor 后 mul，逐字节小端序）",
+    "zero_fill": "整块按相机实际内容计算；空块（全 0xFF）不特殊处理",
+    "block_bytes": 131072,
+    "sector_bytes": 512
+  },
+  "layout_matches": {
+    "source": "flash.py:151 layout_matches（只读参考）",
+    "reads": [
+      {
+        "address": "0x117AF7F10",
+        "bytes": 160,
+        "name": "storage table"
+      },
+      {
+        "address": "0x117B44510",
+        "bytes": 48,
+        "name": "geometry"
+      }
+    ],
+    "assertions": [
+      {
+        "expr": "len(table) >= 104",
+        "why": "表体至少覆盖到 table[100]"
+      },
+      {
+        "expr": "table[144] == 1",
+        "why": "字节偏移 144 处必须是 1"
+      },
+      {
+        "expr": "u32(table, 96) == 256",
+        "why": "扇区表条目数/页计数"
+      },
+      {
+        "expr": "u32(table, 100) == 491264",
+        "why": "0x77F00 存储区大小"
+      },
+      {
+        "expr": "u32(table, 76) == 256",
+        "why": "块内页数"
+      },
+      {
+        "expr": "u32(geometry, 0x14) == 64",
+        "why": "五元组 (64,256,4,2048,128)"
+      },
+      {
+        "expr": "u32(geometry, 0x18) == 256",
+        "why": ""
+      },
+      {
+        "expr": "u32(geometry, 0x1C) == 4",
+        "why": ""
+      },
+      {
+        "expr": "u32(geometry, 0x20) == 2048",
+        "why": ""
+      },
+      {
+        "expr": "u32(geometry, 0x24) == 128",
+        "why": ""
+      }
+    ],
+    "on_fail": "install 与 uninstall 都在写之前中止：Camera storage layout differs; no firmware write was sent"
+  },
+  "survey": {
+    "state_table": [
+      {
+        "state": 0,
+        "fnv": [
+          "23A386CD",
+          "D2F86300",
+          "81B272B0"
+        ],
+        "pins": [
+          "1B640BA6",
+          "F71A857E",
+          "AA628BB8",
+          "1DFDF7C5",
+          "1DFDF7C5",
+          "1DFDF7C5",
+          "1DFDF7C5"
+        ],
+        "meaning": "原厂 / 未安装"
+      },
+      {
+        "state": 1,
+        "fnv": [
+          "23A386CD",
+          "D2F86300",
+          "A88AE44B"
+        ],
+        "pins": [
+          "1B640BA6",
+          "F71A857E",
+          "0D6627A3",
+          "1DFDF7C5",
+          "1DFDF7C5",
+          "1DFDF7C5",
+          "1DFDF7C5"
+        ],
+        "meaning": "install-1 完成"
+      },
+      {
+        "state": 2,
+        "fnv": [
+          "23A386CD",
+          "D2F86300",
+          "173BE0E4"
+        ],
+        "pins": [
+          "1B640BA6",
+          "F71A857E",
+          "0D6627A3",
+          "E7277CFA",
+          "1DFDF7C5",
+          "1DFDF7C5",
+          "1DFDF7C5"
+        ],
+        "meaning": "install-2 完成"
+      },
+      {
+        "state": 3,
+        "fnv": [
+          "23A386CD",
+          "D2F86300",
+          "8CD00FC3"
+        ],
+        "pins": [
+          "1B640BA6",
+          "F71A857E",
+          "0D6627A3",
+          "E7277CFA",
+          "98F9815A",
+          "1DFDF7C5",
+          "1DFDF7C5"
+        ],
+        "meaning": "install-3 完成"
+      },
+      {
+        "state": 4,
+        "fnv": [
+          "23A386CD",
+          "D2F86300",
+          "6F8A81F6"
+        ],
+        "pins": [
+          "1B640BA6",
+          "F71A857E",
+          "0D6627A3",
+          "E7277CFA",
+          "98F9815A",
+          "20CC5494",
+          "1DFDF7C5"
+        ],
+        "meaning": "install-4 完成"
+      },
+      {
+        "state": 5,
+        "fnv": [
+          "23A386CD",
+          "D2F86300",
+          "C316F9E9"
+        ],
+        "pins": [
+          "1B640BA6",
+          "F71A857E",
+          "0D6627A3",
+          "E7277CFA",
+          "98F9815A",
+          "20CC5494",
+          "096C5A4A"
+        ],
+        "meaning": "install-5 完成"
+      },
+      {
+        "state": 6,
+        "fnv": [
+          "96B33CE6",
+          "D2F86300",
+          "C316F9E9"
+        ],
+        "pins": [
+          "40FA9C71",
+          "F71A857E",
+          "0D6627A3",
+          "E7277CFA",
+          "98F9815A",
+          "20CC5494",
+          "096C5A4A"
+        ],
+        "meaning": "install-6 完成"
+      },
+      {
+        "state": 7,
+        "fnv": [
+          "96B33CE6",
+          "2ACB7521",
+          "C316F9E9"
+        ],
+        "pins": [
+          "40FA9C71",
+          "5E0BFC17",
+          "0D6627A3",
+          "E7277CFA",
+          "98F9815A",
+          "20CC5494",
+          "096C5A4A"
+        ],
+        "meaning": "install-7 完成"
+      },
+      {
+        "state": 8,
+        "fnv": [
+          "96B33CE6",
+          "2ACB7521",
+          "AC4B8B05"
+        ],
+        "pins": [
+          "40FA9C71",
+          "5E0BFC17",
+          "0D6627A3",
+          "DEDE19BA",
+          "98F9815A",
+          "20CC5494",
+          "096C5A4A"
+        ],
+        "meaning": "update-1 完成"
+      }
+    ],
+    "unknown_state": "三块 FNV 不匹配任何状态 -> -1，表示写坏/撕裂/非本固件"
+  },
+  "report": {
+    "sector_count": 7,
+    "step_mapping_complete": true,
+    "step_count": 16,
+    "audit_doc_diff_count": 4,
+    "state_rebuild_all_ok": true,
+    "block_bytes": 131072,
+    "sector_bytes": 512,
+    "blocks": [
+      {
+        "index": 0,
+        "base": "0x02CC0000",
+        "bytes": 131072,
+        "installedFNV": "96B33CE6"
+      },
+      {
+        "index": 1,
+        "base": "0x03080000",
+        "bytes": 131072,
+        "installedFNV": "2ACB7521"
+      },
+      {
+        "index": 2,
+        "base": "0x03AA0000",
+        "bytes": 131072,
+        "installedFNV": "AC4B8B05"
+      }
+    ],
+    "net_change_install_bytes": [
+      91,
+      508,
+      500,
+      512,
+      277,
+      4,
+      4,
+      140
+    ],
+    "risk_countermeasures": [
+      "R1: 记录偏移与期望值外置到本文件，写前做固件指纹断言",
+      "R2: record[2]=2 提交标记 + survey -1 判撕裂 + restore 幂等重放",
+      "R3: 写前整块 128KB 备份并重读校验 FNV",
+      "R5: 用 7 扇区白名单 + 长度==0x200 取代死区间的 RAM_MIN/MAX"
+    ]
+  }
+}

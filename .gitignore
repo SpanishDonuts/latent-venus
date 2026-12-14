@@ -1,0 +1,25 @@
+# ---- 忽略：字节码与缓存 ----
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- 忽略：不在仓库内的移出归档（本地保留，不随仓库分发）----
+_removed_20261214/
+
+# ---- 忽略：真机运行时产物（每次连相机都会新增）----
+01_state8_base/build/_hc.json
+01_state8_base/build/_hc.err
+01_state8_base/build/_probe.json
+01_state8_base/build/_probe.err
+01_state8_base/build/runs/*.tmp
+*.log
+
+# ---- 忽略：编辑器与系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

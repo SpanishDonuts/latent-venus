@@ -1,0 +1,43 @@
+{
+ "schema": "state8/backup_state0/1",
+ "captured": "2026-12-13T05:20:00+08:00",
+ "note": "写任何字节之前对七条白名单扇区的整页备份；回滚源之一",
+ "verified_against_derived": true,
+ "sectors": [
+  {
+   "address": "0x02CC0000",
+   "status": "0x53394E50",
+   "sha256": "66aa5c092c8ce5c1b9053f9c74f8d177c5a7c8d786face7a29b396d8de965fe5"
+  },
+  {
+   "address": "0x0308DC00",
+   "status": "0x53394E50",
+   "sha256": "6c2f5739d2b4666646ad2affe974d515e89a2c03c46bcb2d9f4769c0d3468f46"
+  },
+  {
+   "address": "0x03ABB200",
+   "status": "0x53394E50",
+   "sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427"
+  },
+  {
+   "address": "0x03ABB400",
+   "status": "0x53394E50",
+   "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+  },
+  {
+   "address": "0x03ABB600",
+   "status": "0x53394E50",
+   "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+  },
+  {
+   "address": "0x03ABB800",
+   "status": "0x53394E50",
+   "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+  },
+  {
+   "address": "0x03ABBA00",
+   "status": "0x53394E50",
+   "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+  }
+ ]
+}

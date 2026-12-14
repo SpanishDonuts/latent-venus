@@ -1,0 +1,133 @@
+{
+ "schema": "state8/restore_plan/1",
+ "precondition": "相机处于 state 8（三块 FNV = 96B33CE6 / 2ACB7521 / AC4B8B05）",
+ "postcondition": "相机回到 state 0（三块 FNV = 23A386CD / D2F86300 / 81B272B0）",
+ "ordering": "先 revert-1（8→7，把 0x03ABB400 从 update-1 的内容退回 install-2 的内容），再 restore-1..7（7→0）。restore-k 与 install-k 的落点一一对立：restore-1↔install-7、restore-2↔install-6、restore-3↔install-5、restore-4↔install-4、restore-5↔install-3、restore-6↔install-2、restore-7↔install-1。整体顺序是「先断钩子，最后抹载荷」：中途中断不会留下开机走半截载荷的态。",
+ "steps": [
+  {
+   "ordinal": 1,
+   "name": "revert-1",
+   "target": "0x03ABB400",
+   "sector_index": 3,
+   "title": "blk2 扇区 3 退回 install-2 中间态",
+   "reason": "卸掉 update-1 覆盖层，把 0x03ABB400 从 0xDEDE19BA 退回 install-2 镜像 0xE7277CFA（state 7），使后续 restore-1..7 状态链闭合",
+   "mirror_pin": "0xE7277CFA",
+   "mirror_sha256": "5e378cbd936b9c19fc424e067d5e3ab6e62db14b70850e913c3039cec71c4d09",
+   "restores_pin": "0xE7277CFA",
+   "restores_bin": "bin/intermediate/sector_03ABB400.bin",
+   "state_before": 8,
+   "state_after": 7
+  },
+  {
+   "ordinal": 2,
+   "name": "restore-1",
+   "target": "0x0308DC00",
+   "sector_index": 1,
+   "title": "blk1 钩子扇区回原厂",
+   "reason": "install-7 写进去的 bl 钩子被还原，开机链断开",
+   "mirror_pin": "0xF71A857E",
+   "mirror_sha256": "6c2f5739d2b4666646ad2affe974d515e89a2c03c46bcb2d9f4769c0d3468f46",
+   "restores_pin": "0xF71A857E",
+   "restores_bin": "bin/state0_sectors/sector_0308DC00.bin",
+   "state_before": 7,
+   "state_after": 6
+  },
+  {
+   "ordinal": 3,
+   "name": "restore-2",
+   "target": "0x02CC0000",
+   "sector_index": 0,
+   "title": "blk0 头字段回原厂",
+   "reason": "install-6 改的两个 32 位字（+0x770 / +0x777）被还原",
+   "mirror_pin": "0x1B640BA6",
+   "mirror_sha256": "66aa5c092c8ce5c1b9053f9c74f8d177c5a7c8d786face7a29b396d8de965fe5",
+   "restores_pin": "0x1B640BA6",
+   "restores_bin": "bin/state0_sectors/sector_02CC0000.bin",
+   "state_before": 6,
+   "state_after": 5
+  },
+  {
+   "ordinal": 4,
+   "name": "restore-3",
+   "target": "0x03ABBA00",
+   "sector_index": 6,
+   "title": "blk2 扇区 6 擦回全 FF（原厂空页）",
+   "reason": "install-5 的载荷末页 → 512×0xFF",
+   "mirror_pin": "0x1DFDF7C5",
+   "mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+   "restores_pin": "0x1DFDF7C5",
+   "restores_bin": "bin/state0_sectors/sector_03ABBA00.bin",
+   "state_before": 5,
+   "state_after": 4
+  },
+  {
+   "ordinal": 5,
+   "name": "restore-4",
+   "target": "0x03ABB800",
+   "sector_index": 5,
+   "title": "blk2 扇区 5 擦回全 FF（原厂空页）",
+   "reason": "install-4 的载荷 → 512×0xFF",
+   "mirror_pin": "0x1DFDF7C5",
+   "mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+   "restores_pin": "0x1DFDF7C5",
+   "restores_bin": "bin/state0_sectors/sector_03ABB800.bin",
+   "state_before": 4,
+   "state_after": 3
+  },
+  {
+   "ordinal": 6,
+   "name": "restore-5",
+   "target": "0x03ABB600",
+   "sector_index": 4,
+   "title": "blk2 扇区 4 擦回全 FF（原厂空页）",
+   "reason": "install-3 的载荷 → 512×0xFF",
+   "mirror_pin": "0x1DFDF7C5",
+   "mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+   "restores_pin": "0x1DFDF7C5",
+   "restores_bin": "bin/state0_sectors/sector_03ABB600.bin",
+   "state_before": 3,
+   "state_after": 2
+  },
+  {
+   "ordinal": 7,
+   "name": "restore-6",
+   "target": "0x03ABB400",
+   "sector_index": 3,
+   "title": "blk2 扇区 3 擦回全 FF（原厂空页）",
+   "reason": "把已退回 install-2 的扇区 3 擦回原厂空页（512×0xFF）",
+   "mirror_pin": "0x1DFDF7C5",
+   "mirror_sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d",
+   "restores_pin": "0x1DFDF7C5",
+   "restores_bin": "bin/state0_sectors/sector_03ABB400.bin",
+   "state_before": 2,
+   "state_after": 1
+  },
+  {
+   "ordinal": 8,
+   "name": "restore-7",
+   "target": "0x03ABB200",
+   "sector_index": 2,
+   "title": "blk2 扇区 2 回原厂数据",
+   "reason": "把 install-1 修改过的扇区 2 写回原厂固件字节（非全 FF，pin 0xAA628BB8），落回 state 0 原厂态",
+   "mirror_pin": "0xAA628BB8",
+   "mirror_sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427",
+   "restores_pin": "0xAA628BB8",
+   "restores_bin": "bin/state0_sectors/sector_03ABB200.bin",
+   "state_before": 1,
+   "state_after": 0
+  }
+ ],
+ "minimal_chain": {
+  "what": "五步「断开开机链」：revert-1 卸掉 update-1 覆盖层，restore-1 还原 blk1 钩子，restore-2 还原 blk0 压缩头，restore-3/4 抹掉 blk2 扇区 6/5；做完下次开机不再走补丁镜像。",
+  "steps": [
+   "revert-1",
+   "restore-1",
+   "restore-2",
+   "restore-3",
+   "restore-4"
+  ],
+  "when": "只想让相机停止加载补丁、不追求三块 FNV 回到原厂时用。",
+  "caveat": "落到 state 3，不是原厂态：blk2 的扇区 2/3/4（0x03ABB200 / 0x03ABB400 / 0x03ABB600）仍留着 install-1/2/3 的内容；扇区 5/6 已由 restore-4/3 擦回原厂空页。要三块 FNV 回原厂必须走完八步（revert-1 + restore-1..7）。",
+  "resulting_state": 3
+ }
+}

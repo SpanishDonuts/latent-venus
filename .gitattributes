@@ -1,0 +1,6 @@
+* text=auto
+*.bat text eol=crlf
+*.bin binary
+*.BIN binary
+*.DAT binary
+*.pyc binary

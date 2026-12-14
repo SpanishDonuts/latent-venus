@@ -1,0 +1,179 @@
+{
+  "pack": "prores_alli",
+  "target_firmware": "DC-S9 MC8259 FW 0210",
+  "p09_optional": false,
+  "sd_root_files": {
+    "S9AUTO.BIN": {
+      "size": 1520,
+      "body_size": 1504,
+      "max_body_size": 2016,
+      "sha256": "6f7816d229c7c6306f1d87b52a9a748d891ac756c354c518e2d4e0715050ffeb",
+      "magic": "0x31433953",
+      "tag": "0x00000210",
+      "fnv1a32": "0xAED769E9",
+      "data_offset": 1392
+    },
+    "S9PRMR.DAT": {
+      "size": 2928,
+      "sha256": "f9f68fd0a0d56f47072c899a4bee78e5c261b68ce9f6ac85226aeac7a0a7a5a9",
+      "magic": "0x31524D50",
+      "fw_tag": "0x00000210",
+      "flags": 0,
+      "payload_len": 2912,
+      "payload_fnv": "0xA8D7F35C",
+      "gate_count": 5,
+      "ptr_count": 12,
+      "table0_off": 608,
+      "table0_len": 80,
+      "table1_off": 688,
+      "table1_len": 2240
+    }
+  },
+  "alloc": {
+    "api": "0x11CA5EEE0",
+    "free_api": "0x11CA5EF00",
+    "alloc_size": 4096,
+    "dat_max_read": 3840,
+    "persist_report_off": 3840
+  },
+  "gates": [
+    {
+      "name": "prores_sizegate_fmt9",
+      "part": "P06",
+      "va": "0x11C99E7D0",
+      "stock": "0x54FFFDA97100101F",
+      "patch": "0x54FFFDA97100201F",
+      "flags": 1
+    },
+    {
+      "name": "prores_sizegate_alt",
+      "part": "P06",
+      "va": "0x11C99E7F8",
+      "stock": "0x54FFFE097100101F",
+      "patch": "0x54FFFE097100201F",
+      "flags": 1
+    },
+    {
+      "name": "prores_bank7_4k",
+      "part": "P09",
+      "va": "0x11F0ED7F8",
+      "stock": "0x1A80002152A81801",
+      "patch": "0xD503201F52A81801",
+      "flags": 1
+    },
+    {
+      "name": "alli_rate_gate_1",
+      "part": "P06",
+      "va": "0x11C99E810",
+      "stock": "0x54FFFE28710C7C1F",
+      "patch": "0x54FFFE28713FFC1F",
+      "flags": 1
+    },
+    {
+      "name": "alli_rate_gate_2",
+      "part": "P06",
+      "va": "0x11C9A06E0",
+      "stock": "0x1A9F97E0710C7C1F",
+      "patch": "0x1A9F97E0713FFC1F",
+      "flags": 1
+    }
+  ],
+  "pointers": [
+    {
+      "name": "ptr",
+      "source": "prores",
+      "va": "0x10F9F09A8",
+      "stock": "0x000000010F9FEF20",
+      "table_off": "0x260",
+      "flags": 0
+    },
+    {
+      "name": "ptr",
+      "source": "prores",
+      "va": "0x10F9F2CC8",
+      "stock": "0x000000010F9FEF20",
+      "table_off": "0x260",
+      "flags": 0
+    },
+    {
+      "name": "ptr",
+      "source": "prores",
+      "va": "0x10FA077B0",
+      "stock": "0x000000010F9FEF20",
+      "table_off": "0x260",
+      "flags": 0
+    },
+    {
+      "name": "ptr",
+      "source": "prores",
+      "va": "0x11C44B840",
+      "stock": "0x000000010F9FEF20",
+      "table_off": "0x260",
+      "flags": 0
+    },
+    {
+      "name": "ptr",
+      "source": "prores",
+      "va": "0x11C4F16A8",
+      "stock": "0x000000010F9FEF20",
+      "table_off": "0x260",
+      "flags": 0
+    },
+    {
+      "name": "ptr",
+      "source": "prores",
+      "va": "0x11C52B8B8",
+      "stock": "0x000000010F9FEF20",
+      "table_off": "0x260",
+      "flags": 0
+    },
+    {
+      "name": "ptr",
+      "source": "prores",
+      "va": "0x11C58FA58",
+      "stock": "0x000000010F9FEF20",
+      "table_off": "0x260",
+      "flags": 0
+    },
+    {
+      "name": "ptr",
+      "source": "prores",
+      "va": "0x11C918898",
+      "stock": "0x000000010F9FEF20",
+      "table_off": "0x260",
+      "flags": 0
+    },
+    {
+      "name": "ptr",
+      "source": "prores",
+      "va": "0x11CBD9D58",
+      "stock": "0x000000010F9FEF20",
+      "table_off": "0x260",
+      "flags": 0
+    },
+    {
+      "name": "ptr",
+      "source": "prores",
+      "va": "0x11CBE41F0",
+      "stock": "0x000000010F9FEF20",
+      "table_off": "0x260",
+      "flags": 0
+    },
+    {
+      "name": "menu_ptr_builder",
+      "source": "alli",
+      "va": "0x11C44BA70",
+      "stock": "0x000000010FA00FB0",
+      "table_off": "0x2B0",
+      "flags": 1
+    },
+    {
+      "name": "menu_ptr_wl",
+      "source": "alli",
+      "va": "0x11C93F298",
+      "stock": "0x000000010FA00FB0",
+      "table_off": "0x2B0",
+      "flags": 1
+    }
+  ]
+}

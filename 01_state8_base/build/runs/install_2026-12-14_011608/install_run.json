@@ -1,0 +1,126 @@
+{
+  "steps": [
+    {
+      "name": "install-1",
+      "ok": true,
+      "problems": [],
+      "verify": {
+        "state": 1,
+        "ok": true,
+        "fnv": [
+          597919437,
+          3539493632,
+          2827674699
+        ]
+      }
+    },
+    {
+      "name": "install-2",
+      "ok": true,
+      "problems": [],
+      "verify": {
+        "state": 2,
+        "ok": true,
+        "fnv": [
+          597919437,
+          3539493632,
+          389800164
+        ]
+      }
+    },
+    {
+      "name": "install-3",
+      "ok": true,
+      "problems": [],
+      "verify": {
+        "state": 3,
+        "ok": true,
+        "fnv": [
+          597919437,
+          3539493632,
+          2362445763
+        ]
+      }
+    },
+    {
+      "name": "install-4",
+      "ok": true,
+      "problems": [],
+      "verify": {
+        "state": 4,
+        "ok": true,
+        "fnv": [
+          597919437,
+          3539493632,
+          1871348214
+        ]
+      }
+    },
+    {
+      "name": "install-5",
+      "ok": true,
+      "problems": [],
+      "verify": {
+        "state": 5,
+        "ok": true,
+        "fnv": [
+          597919437,
+          3539493632,
+          3273062889
+        ]
+      }
+    },
+    {
+      "name": "install-6",
+      "ok": true,
+      "problems": [],
+      "verify": {
+        "state": 6,
+        "ok": true,
+        "fnv": [
+          2528328934,
+          3539493632,
+          3273062889
+        ]
+      }
+    },
+    {
+      "name": "install-7",
+      "ok": true,
+      "problems": [],
+      "verify": {
+        "state": 7,
+        "ok": true,
+        "fnv": [
+          2528328934,
+          717976865,
+          3273062889
+        ]
+      }
+    },
+    {
+      "name": "update-1",
+      "ok": true,
+      "problems": [],
+      "verify": {
+        "state": 8,
+        "ok": true,
+        "fnv": [
+          2528328934,
+          717976865,
+          2890631941
+        ]
+      }
+    }
+  ],
+  "verify": {
+    "state": 8,
+    "ok": true,
+    "fnv": [
+      2528328934,
+      717976865,
+      2890631941
+    ]
+  },
+  "pointer_restored": true
+}

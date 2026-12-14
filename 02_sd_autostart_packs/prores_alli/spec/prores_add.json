@@ -1,0 +1,169 @@
+{
+  "id": "prores_add",
+  "name": "ProRes 菜单追加",
+  "note": "保留 MP4 Lite, 列表复制到 RAM",
+  "group": 2,
+  "risk": 1,
+  "flags": [
+    "needs_trigger"
+  ],
+  "firmware": "DC-S9 MC8259 FW 0210",
+  "order": [
+    "blob",
+    "gates",
+    "pointers"
+  ],
+  "provenance": {
+    "source": "D:/DSH/work/lumix-s9-bse/plugins/registry.json",
+    "selector": "plugins[].id == 'prores_add'",
+    "extracted_by": "prores_menu_ram/extract_from_bse.py",
+    "field_names": "qwords/blobs 沿用 BSE registry；name/desc/part/semantics/provenance 为本模块补充",
+    "verified_offline": "13 个 qword 的 stock 值与分区05/06/09 镜像逐字节一致（0 处不符）",
+    "on_camera": "BSE 台账第 10 轮：APPLY applied=10 skipped=3 errors=0；切一次录制格式后 MP4 Lite 与 ProRes 并存（实机确认）"
+  },
+  "semantics": {
+    "stock_table_va": "0x10F9FEF20",
+    "stock_table_part": "P05（文件偏移 0xD9120）",
+    "stock_table_entries": [
+      "0x0004000B",
+      "0x00040005",
+      "0x00040006",
+      "0x0000FFFF"
+    ],
+    "entry_layout": "16 B 一条；首 qword = 0x0004_00XX（XX = 格式 ID），后 8 B 为 0；0x0000FFFF = 结束项",
+    "format_ids": {
+      "0x000B": "MP4 Lite",
+      "0x0009": "ProRes"
+    },
+    "added_entry": "0x00040009（ProRes）追加为第 4 项，槽 0 仍是 MP4 Lite",
+    "mechanism": "整段格式表复制到 RAM scratch 0x11E5B5F00 并追加一项，再把 10 个指向原表的指针改指新表",
+    "vs_mlunlock": "mlunlock_s9 的 prores_fmt_slot 是原地替换（0x10F9FEF20 的 0x0004000B → 0x00040009，会顶掉 MP4 Lite）；本模块是追加。两者都决定格式表来源：apply 本模块后 fmt_slot 的效果被指针改指屏蔽，restore 后恢复。",
+    "gates_shared": "3 个闸门与 mlunlock_s9 的 prores_sizegate_fmt9 / prores_sizegate_alt / prores_bank7_4k 同址同值，可与 gates/daily 包叠加（apply 预检把已是 PATCHED 视为通过）",
+    "trigger": "needs_trigger：写完需要在相机菜单里切一次录制格式（或退出重进菜单）让 UI 重读格式表"
+  },
+  "qwords": [
+    {
+      "va": "0x11C99E7D0",
+      "stock": "0x54FFFDA97100101F",
+      "patch": "0x54FFFDA97100201F",
+      "flags": [
+        "code"
+      ],
+      "name": "prores_sizegate_fmt9",
+      "desc": "ProRes 尺寸门禁：cmp w0,#4 → cmp w0,#8（立即数字段 4→8）",
+      "part": "P06"
+    },
+    {
+      "va": "0x11C99E7F8",
+      "stock": "0x54FFFE097100101F",
+      "patch": "0x54FFFE097100201F",
+      "flags": [
+        "code"
+      ],
+      "name": "prores_sizegate_alt",
+      "desc": "备用尺寸门禁：同为 cmp w0,#4 → cmp w0,#8",
+      "part": "P06"
+    },
+    {
+      "va": "0x11F0ED7F8",
+      "stock": "0x1A80002152A81801",
+      "patch": "0xD503201F52A81801",
+      "flags": [
+        "code"
+      ],
+      "name": "prores_bank7_4k",
+      "desc": "Bank-7 4K 闸门：高 32 位（+4）的 csel(0x1A800021) 改 nop(0xD503201F)",
+      "part": "P09"
+    },
+    {
+      "va": "0x10F9F09A8",
+      "stock": "0x10F9FEF20",
+      "patch": "0x11E5B5F00",
+      "flags": [],
+      "name": "ptr",
+      "desc": "指针：原厂表 → RAM 新表 0x11E5B5F00"
+    },
+    {
+      "va": "0x10F9F2CC8",
+      "stock": "0x10F9FEF20",
+      "patch": "0x11E5B5F00",
+      "flags": [],
+      "name": "ptr",
+      "desc": "指针：原厂表 → RAM 新表 0x11E5B5F00"
+    },
+    {
+      "va": "0x10FA077B0",
+      "stock": "0x10F9FEF20",
+      "patch": "0x11E5B5F00",
+      "flags": [],
+      "name": "ptr",
+      "desc": "指针：原厂表 → RAM 新表 0x11E5B5F00"
+    },
+    {
+      "va": "0x11C44B840",
+      "stock": "0x10F9FEF20",
+      "patch": "0x11E5B5F00",
+      "flags": [],
+      "name": "ptr",
+      "desc": "指针：原厂表 → RAM 新表 0x11E5B5F00"
+    },
+    {
+      "va": "0x11C4F16A8",
+      "stock": "0x10F9FEF20",
+      "patch": "0x11E5B5F00",
+      "flags": [],
+      "name": "ptr",
+      "desc": "指针：原厂表 → RAM 新表 0x11E5B5F00"
+    },
+    {
+      "va": "0x11C52B8B8",
+      "stock": "0x10F9FEF20",
+      "patch": "0x11E5B5F00",
+      "flags": [],
+      "name": "ptr",
+      "desc": "指针：原厂表 → RAM 新表 0x11E5B5F00"
+    },
+    {
+      "va": "0x11C58FA58",
+      "stock": "0x10F9FEF20",
+      "patch": "0x11E5B5F00",
+      "flags": [],
+      "name": "ptr",
+      "desc": "指针：原厂表 → RAM 新表 0x11E5B5F00"
+    },
+    {
+      "va": "0x11C918898",
+      "stock": "0x10F9FEF20",
+      "patch": "0x11E5B5F00",
+      "flags": [],
+      "name": "ptr",
+      "desc": "指针：原厂表 → RAM 新表 0x11E5B5F00"
+    },
+    {
+      "va": "0x11CBD9D58",
+      "stock": "0x10F9FEF20",
+      "patch": "0x11E5B5F00",
+      "flags": [],
+      "name": "ptr",
+      "desc": "指针：原厂表 → RAM 新表 0x11E5B5F00"
+    },
+    {
+      "va": "0x11CBE41F0",
+      "stock": "0x10F9FEF20",
+      "patch": "0x11E5B5F00",
+      "flags": [],
+      "name": "ptr",
+      "desc": "指针：原厂表 → RAM 新表 0x11E5B5F00"
+    }
+  ],
+  "blobs": [
+    {
+      "va": "0x11E5B5F00",
+      "len": 80,
+      "sha256": "60f46d019c5ab86580a152d9f0746ee15b074cadd3d7e468655d7f8759a3fa34",
+      "data_hex": "0b000400000000000000000000000000050004000000000000000000000000000600040000000000000000000000000009000400000000000000000000000000ffff0000000000000000000000000000",
+      "name": "fmt_table_ram",
+      "desc": "新格式表：原厂 3 项 + ProRes(0x00040009) + 结束项 = 5 条 × 16 B = 80 B"
+    }
+  ]
+}
