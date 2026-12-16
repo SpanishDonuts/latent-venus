@@ -40,9 +40,15 @@ latent-venus/                              [根目录：总项目]
 │       ├── spec/                          pinned 上游规格与原始表二进制
 │       ├── src/                           format_spec.py / s9auto_prores_alli.py / build_pack.py
 │       └── tests/                         test_prores_alli_pack.py（11 组全链 ARM64 彩排验证）
-└── 03_osd_firmware_pack/                  [③ 最新 S9 扩展菜单（中文 OSD）固件包]
-    ├── README.md                          中英双语索引、SHA-256 记录与手动部署步骤
-    └── S9MOD_OSD_最新固件包.zip           上游原档 135,748 B（2026-12-16 19:53，未改包内字节）
+├── 03_osd_firmware_pack/                  [③ 最新 S9 扩展菜单（中文 OSD）固件包]
+│   ├── README.md                          中英双语索引、SHA-256 记录与手动部署步骤
+│   └── S9MOD_OSD_最新固件包.zip           上游原档 135,748 B（2026-12-16 19:53，未改包内字节）
+└── 04_osd_developer_docs/                 [④ OSD 开发者文档（中英双语手册 + SOP）]
+    ├── README.md                          文档索引、上游源码关系与阅读说明
+    ├── 101_OSD固件开发者手册.md           中文开发者手册：架构、代码地图、双渲染器、门禁与排障
+    ├── 101_OSD_Dev_Manual_EN.md           English developer manual
+    ├── 102_OSD功能开发模块验证SOP.md      中文功能开发与模块验证 SOP
+    └── 102_OSD_Dev_SOP_EN.md              English development and verification SOP
 ```
 
 ### 分层设计
@@ -52,7 +58,7 @@ latent-venus/                              [根目录：总项目]
 2. **SD 功能自启包（[02_sd_autostart_packs/README.md](02_sd_autostart_packs/README.md)）**
    功能补丁留在 SD 卡根目录，随插随用、随拔失效，无需反复擦写 Flash。以 [prores_alli](02_sd_autostart_packs/prores_alli/README.md) 为例，采用 `S9AUTO.BIN`（引导体，1520 B）+ `S9PRMR.DAT`（数据与站点载荷，2928 B）双文件架构，通过固件 `ALLOC(0x11CA5EEE0)` 动态申请 `0x1000` 字节堆内存，避开服务模式实测非空的 `0x11E5B4000..0x11E5B6000` 区间及原厂控制块 `0x11E5AAA00`。
 3. **中文 OSD 扩展菜单固件包（[03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md)）**
-   来自 `lumix-s9-end` 工程 2026-12-16 19:53 的最新原档。两套卡配置任选其一，把对应目录的 4 个文件（`S9AUTO.BIN` / `S9CORE.BIN` / `S9MOD.PKG` / `S9MOD.TXT`）复制到 SD 卡根目录：配置 A 默认热键 `Q` 唤醒，配置 B 菜单/覆盖层常驻。固件基线为 0210 的 Stage 1 纯离线镜像，**不写机身 Flash；目前仅完成离线门禁与彩排，尚未真机验证**。包内 SHA-256、预览与注意项详见该目录双语 README。该包请手动部署；一键工具 `[4]` 目前只部署 `prores_alli`，二者不要混用文件。
+   来自 `lumix-s9-end` 工程 2026-12-16 19:53 的最新原档。两套卡配置任选其一，把对应目录的 4 个文件（`S9AUTO.BIN` / `S9CORE.BIN` / `S9MOD.PKG` / `S9MOD.TXT`）复制到 SD 卡根目录：配置 A 默认热键 `Q` 唤醒，配置 B 菜单/覆盖层常驻。固件基线为 0210 的 Stage 1 镜像，**不写机身 Flash**。离线门禁与彩排全部通过；据 [102 SOP](04_osd_developer_docs/102_OSD功能开发模块验证SOP.md) 第 11 节，2026-12-16 真机验证已由机主确认完成（`--osd 1` 实机验收与运行时热插拔回卡记为已验证；现场报告 JSON / 证据 manifest 尚待上游补录）。包内 SHA-256、预览与注意项详见该目录双语 README。该包请手动部署；一键工具 `[4]` 目前只部署 `prores_alli`，二者不要混用文件。
 
 ### 最新 OSD 功能简介
 
@@ -62,7 +68,15 @@ latent-venus/                              [根目录：总项目]
 - **17 档 profile 目录**：14 个视频档 + 3 个增强档，全部通过离线 PLAN 检查。
 - **6 档菜单唤醒键**：`DISP+Q` / 长按 `Q` / 长按 `LUT` / `AF-ON+Q` / 长按 `DISP` / 回放+`DISP`。
 - **系统管理页**：一键还原原厂、关闭扩展菜单、目标固件版本 0210、已加载配置数、只读免责声明。
-- **两套 SD 卡配置**：配置 A 默认热键 `Q` 唤醒；配置 B 菜单/覆盖层常驻。固件基线 0210，Stage 1 纯离线镜像，不写机身 Flash；目前已通过离线门禁与彩排，尚未在真机验证。
+- **两套 SD 卡配置**：配置 A 默认热键 `Q` 唤醒；配置 B 菜单/覆盖层常驻。固件基线 0210，Stage 1 镜像，不写机身 Flash；离线门禁与彩排全部通过，2026-12-16 真机验证已由机主确认完成（`--osd 1` 实机验收与运行时热插拔回卡记为已验证；现场报告 JSON / 证据 manifest 尚待上游补录）。
+
+### 开发者文档
+
+[04_osd_developer_docs](04_osd_developer_docs/README.md) 同步收录 `lumix-s9-end` 工程 **2026-12-16** 维护基线的四份中英双语 OSD 开发文档，供后续开发者直接参考：
+
+- [101_OSD固件开发者手册.md](04_osd_developer_docs/101_OSD固件开发者手册.md) / [English](04_osd_developer_docs/101_OSD_Dev_Manual_EN.md)：项目定位与六条铁律、架构总览、代码地图、声明式 `data/osd_ui.json`、主机/机内双渲染器、状态机与持久化、Profile 与补丁数据、质量门、构建产物、排障手册与经验教训。
+- [102_OSD功能开发模块验证SOP.md](04_osd_developer_docs/102_OSD功能开发模块验证SOP.md) / [English](04_osd_developer_docs/102_OSD_Dev_SOP_EN.md)：L0–L3 三条开发路径、按改动级别执行的分级离线门禁、金标准与哈希纪律、收尾交付、真机验证流程、失败分流与当前验证边界。
+- 文档面向 `lumix-s9-end` 完整源码树；手册内的上游路径与未随本仓库分发的内部文档引用，请按 [开发者文档索引](04_osd_developer_docs/README.md) 的说明对照本地检出目录使用。
 
 ### 快速开始
 
@@ -103,7 +117,7 @@ python -X utf8 "./02_sd_autostart_packs/prores_alli/tests/test_prores_alli_pack.
 1. 解压 [03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip](03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip)。
 2. 在 `S9MOD_OSD/卡配置A_热键Q默认/` 与 `S9MOD_OSD/卡配置B_OSD开启/` 中任选一套。
 3. 将所选目录内 4 个文件 `S9AUTO.BIN`、`S9CORE.BIN`、`S9MOD.PKG`、`S9MOD.TXT` 复制到 SD 卡根目录；上机前清空旧第三方文件，勿与 `prores_alli` 混用。
-4. 详细双语说明、文件哈希与“尚未真机验证”清单见 [03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md)。
+4. 详细双语说明、文件哈希、真机验证状态与注意事项见 [03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md)。
 
 #### 4. 让 State 8 / SD 补丁生效：拆卸电池 30 秒彻底断电后重启（必读）
 
@@ -169,16 +183,22 @@ latent-venus/                              [Repository root]
 │       ├── spec/                          Pinned upstream specifications and raw table binaries
 │       ├── src/                           format_spec.py / s9auto_prores_alli.py / build_pack.py
 │       └── tests/                         test_prores_alli_pack.py (11 full-chain ARM64 rehearsal tests)
-└── 03_osd_firmware_pack/                  [3. Latest S9 extended-menu (Chinese OSD) firmware pack]
-    ├── README.md                          Bilingual index, SHA-256 records and manual deployment steps
-    └── S9MOD_OSD_最新固件包.zip           Original upstream archive, 135,748 B (2026-12-16 19:53, bytes unchanged)
+├── 03_osd_firmware_pack/                  [3. Latest S9 extended-menu (Chinese OSD) firmware pack]
+│   ├── README.md                          Bilingual index, SHA-256 records and manual deployment steps
+│   └── S9MOD_OSD_最新固件包.zip           Original upstream archive, 135,748 B (2026-12-16 19:53, bytes unchanged)
+└── 04_osd_developer_docs/                 [4. OSD developer documentation (bilingual manual + SOP)]
+    ├── README.md                          Document index, upstream source relationship and reading notes
+    ├── 101_OSD固件开发者手册.md           Chinese developer manual: architecture, code map, renderers, gates, troubleshooting
+    ├── 101_OSD_Dev_Manual_EN.md           English developer manual
+    ├── 102_OSD功能开发模块验证SOP.md      Chinese development and module verification SOP
+    └── 102_OSD_Dev_SOP_EN.md              English development and verification SOP
 ```
 
 ### Design overview
 
 1. **Persistent flash layer ([01_state8_base/README.md](01_state8_base/README.md))** — a one-time 8-step flash write (`install-1..7` + `update-1`, state 0 → state 8) hooks the normal boot chain `HOOK 0x11CA5E4C4` → `WRAPPER 0x11E5AA900` → `LOADER 0x11E5AA400`. Before writing it verifies the `DC-S9 / FW 0210` fingerprint and probes the current flash state read-only (preventing duplicate writes or recovery from torn intermediate states); a `finally` block wipes scratch RAM and releases the serial port.
 2. **SD-card autostart packs ([02_sd_autostart_packs/README.md](02_sd_autostart_packs/README.md))** — feature patches live in the SD card root: insert to enable, remove to disable, with no repeated flash writes. [prores_alli](02_sd_autostart_packs/prores_alli/README.md) uses two files, `S9AUTO.BIN` (loader, 1,520 B) + `S9PRMR.DAT` (data and site payloads, 2,928 B); it allocates `0x1000` bytes of heap through firmware `ALLOC(0x11CA5EEE0)`, avoiding the non-zero Service Mode range `0x11E5B4000..0x11E5B6000` and the stock control block `0x11E5AAA00`.
-3. **Chinese OSD extended-menu firmware pack ([03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md))** — the unmodified archive from `lumix-s9-end`, generated 2026-12-16 19:53. Choose one of two card configurations and copy its four files (`S9AUTO.BIN` / `S9CORE.BIN` / `S9MOD.PKG` / `S9MOD.TXT`) to the SD card root: config A wakes the extended menu with hotkey `Q` by default; config B keeps the menu/overlay always on. It is a Stage 1 pure-offline image for baseline 0210, **writes no camera flash, and has passed offline gates/rehearsals only — not yet verified on real hardware**. See that directory's bilingual README for checksums, previews and caveats. Deploy this pack manually; one-click menu `[4]` deploys only `prores_alli`, and the two packs' files must not be mixed.
+3. **Chinese OSD extended-menu firmware pack ([03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md))** — the unmodified archive from `lumix-s9-end`, generated 2026-12-16 19:53. Choose one of two card configurations and copy its four files (`S9AUTO.BIN` / `S9CORE.BIN` / `S9MOD.PKG` / `S9MOD.TXT`) to the SD card root: config A wakes the extended menu with hotkey `Q` by default; config B keeps the menu/overlay always on. It is a Stage 1 image for baseline 0210 that **writes no camera flash**. All offline gates and rehearsals pass; per section 11 of the [102 SOP](04_osd_developer_docs/102_OSD_Dev_SOP_EN.md), real-device verification on 2026-12-16 has been confirmed by the owner (`--osd 1` live acceptance and runtime hot-plug return-to-card are recorded as verified; a field report JSON / evidence manifest is still pending upstream). See that directory's bilingual README for checksums, previews and caveats. Deploy this pack manually; one-click menu `[4]` deploys only `prores_alli`, and the two packs' files must not be mixed.
 
 ### Latest OSD features
 
@@ -188,7 +208,15 @@ The latest Chinese OSD firmware pack in [03_osd_firmware_pack](03_osd_firmware_p
 - **17-entry profile catalog**: 14 video profiles + 3 enhanced profiles, all passing the offline PLAN checks.
 - **Six menu wake-key choices**: `DISP+Q` / hold `Q` / hold `LUT` / `AF-ON+Q` / hold `DISP` / Playback+`DISP`.
 - **System Management page**: restore factory settings, disable the extended menu, target firmware version 0210, loaded profile count, and a read-only disclaimer.
-- **Two SD-card configurations**: config A wakes on hotkey `Q` by default; config B keeps the menu/overlay always on. Baseline FW 0210, Stage 1 pure-offline image that writes no camera flash; offline gates and rehearsals pass, real-camera verification is still pending.
+- **Two SD-card configurations**: config A wakes on hotkey `Q` by default; config B keeps the menu/overlay always on. Baseline FW 0210, Stage 1 image that writes no camera flash; offline gates and rehearsals pass, and real-device verification on 2026-12-16 has been confirmed by the owner (`--osd 1` live acceptance and runtime hot-plug return-to-card recorded as verified; a field report JSON / evidence manifest is still pending upstream).
+
+### Developer documentation
+
+[04_osd_developer_docs](04_osd_developer_docs/README.md) mirrors four bilingual OSD developer documents from the `lumix-s9-end` project at its **2026-12-16** maintenance baseline for future developers:
+
+- [101_OSD_Dev_Manual_EN.md](04_osd_developer_docs/101_OSD_Dev_Manual_EN.md) / [中文](04_osd_developer_docs/101_OSD固件开发者手册.md): positioning and six hard rules, architecture overview, code map, declarative `data/osd_ui.json`, host/in-camera dual renderers, state machine and persistence, profiles and patch data, quality gates, build artifacts, troubleshooting and lessons learned.
+- [102_OSD_Dev_SOP_EN.md](04_osd_developer_docs/102_OSD_Dev_SOP_EN.md) / [中文](04_osd_developer_docs/102_OSD功能开发模块验证SOP.md): L0–L3 development paths, tiered offline gates by change level, golden references and hash discipline, closeout and delivery, real-device verification, failure triage and current verification boundaries.
+- The manuals address the full `lumix-s9-end` source tree; for upstream paths and internal documents not redistributed in this repository, follow the [developer documentation index](04_osd_developer_docs/README.md) and map them to your local checkout.
 
 ### Quick start
 
@@ -229,7 +257,7 @@ python -X utf8 "./02_sd_autostart_packs/prores_alli/tests/test_prores_alli_pack.
 1. Extract [03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip](03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip).
 2. Choose either `S9MOD_OSD/卡配置A_热键Q默认/` (config A, hotkey-Q wake by default) or `S9MOD_OSD/卡配置B_OSD开启/` (config B, OSD always on).
 3. Copy all four files from the chosen directory — `S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.TXT` — to the SD card root. Clear old third-party files before testing; do not mix with `prores_alli`.
-4. See [03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md) for full bilingual details, checksums and the not-yet-hardware-verified checklist.
+4. See [03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md) for full bilingual details, checksums, real-device verification status and caveats.
 
 #### 4. Make State 8 / SD patches take effect: remove the battery for 30 seconds (required)
 

@@ -10,7 +10,7 @@
 - 压缩包大小：`135,748` 字节
 - 压缩包 SHA-256：`93202c28d34550c3494d88a8bef77855f3359c6ffcadc68de99a126c161c482a`
 - 固件基线：S9 机身 **0210**，Stage 1 纯离线镜像（**不写机身 Flash**）
-- 当前状态：**仅完成离线门禁与彩排，尚未在真机验证**
+- 当前状态：**离线门禁与彩排全部通过；2026-12-16 真机验证已由机主确认完成**（`--osd 1` 实机验收与运行时热插拔回卡记为已验证；现场报告 JSON / 证据 manifest 尚待上游补录）
 
 ### 包内结构
 
@@ -60,10 +60,10 @@ S9MOD_OSD/
 - 17 档 profile 目录（14 视频档 + 3 增强档），离线 PLAN 全部通过。
 - 离线门禁：`test_osd_render` 370/0、`test_osd_studio` 51/0、`test_osd_budget` 32/0、`test_core` 25/25、`test_m3_state` 8/8、`test_bootrehearsal` 通过；`ready_check` 12 步 11 ok / 0 failed / 1 skipped（verdict `ready-for-camera`）。体积预算：`S9CORE` 43,588 / 49,152 B（软限），距 64 KB 硬限余 21,948 B。
 
-### 上机前必读（未真机验证项）
+### 验证状态与上机注意
 
-- 目前只做离线彩排，未接触机身 Flash / SD 卡；进真机前请先清空 SD 卡上的旧第三方文件。
-- 键码表 `0x116525C74`、OSD 帧缓冲 `960x640 ARGB8888`、图层钩子入口与三道硬门禁仍需真机确认。
+- 离线门禁与彩排全部通过；据 [102 OSD 功能开发与模块验证 SOP](../04_osd_developer_docs/102_OSD功能开发模块验证SOP.md) 第 11 节，2026-12-16 真机验证已完成（`--osd 1` 实机验收与运行时热插拔回卡按机主确认记为已验证；上游仓库尚未落地该轮的现场报告 JSON / 证据 manifest）。
+- 上机前请先清空 SD 卡上的旧第三方文件。键码表 `0x116525C74`、OSD 帧缓冲 `960x640 ARGB8888`、图层钩子入口与三道硬门禁等实现细节及排障方法见 [开发者文档索引](../04_osd_developer_docs/README.md)。
 
 上游随包中文原说明见压缩包内 `S9MOD_OSD/说明.md`；本文件为其双语索引与校验记录。
 
@@ -77,7 +77,7 @@ This directory carries the **unmodified** latest OSD firmware package from the *
 - Size: `135,748` bytes
 - Archive SHA-256: `93202c28d34550c3494d88a8bef77855f3359c6ffcadc68de99a126c161c482a`
 - Baseline: S9 body **0210**, Stage 1 pure offline image (**does not write camera flash**)
-- Status: **offline gates and rehearsals only; not yet verified on a real camera**
+- Status: **all offline gates and rehearsals pass; real-device verification on 2026-12-16 has been confirmed by the owner** (`--osd 1` live acceptance and runtime hot-plug return-to-card recorded as verified; a field report JSON / evidence manifest is still pending upstream)
 
 ### Archive layout
 
@@ -127,9 +127,9 @@ Both configurations share the same `S9AUTO.BIN` and `S9CORE.BIN`; only the `osd_
 - 17-entry profile catalog (14 video + 3 enhanced), all offline PLAN checks pass.
 - Offline gates: `test_osd_render` 370/0, `test_osd_studio` 51/0, `test_osd_budget` 32/0, `test_core` 25/25, `test_m3_state` 8/8, `test_bootrehearsal` pass; `ready_check` 12 steps: 11 ok / 0 failed / 1 skipped (`ready-for-camera`). Size budget: `S9CORE` 43,588 / 49,152 B (soft limit), 21,948 B below the 64 KB hard limit.
 
-### Before running on hardware (not yet verified)
+### Verification status and deployment notes
 
-- Only offline rehearsals have been run; no camera flash or SD card was touched. Clear old third-party files from the SD card first.
-- The key-code table `0x116525C74`, OSD framebuffer `960x640 ARGB8888`, layer-hook entry and three hard gates still need real-camera confirmation.
+- All offline gates and rehearsals pass. Per section 11 of the [102 OSD Development and Module Verification SOP](../04_osd_developer_docs/102_OSD_Dev_SOP_EN.md), real-device verification on 2026-12-16 has been completed: `--osd 1` live acceptance and runtime hot-plug return-to-card are recorded as verified by the owner's confirmation. The upstream repository has not yet landed a field report JSON / evidence manifest for that round.
+- Clear old third-party files from the SD card before testing. For implementation details and troubleshooting around the key-code table `0x116525C74`, the OSD framebuffer `960x640 ARGB8888`, the layer-hook entry and the three hard gates, see the [developer documentation index](../04_osd_developer_docs/README.md).
 
 The original Chinese notes are inside the archive at `S9MOD_OSD/说明.md`; this file is the bilingual index and checksum record.
