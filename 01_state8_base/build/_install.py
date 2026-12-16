@@ -8,6 +8,8 @@
   python -X utf8 build/_install.py --backup                     # 装载模块（只写 RAM）+ 自检 + 备份七条扇区
   python -X utf8 build/_install.py --chain install --steps 8 --verify
   python -X utf8 build/_install.py --chain uninstall --from-state 8 --verify
+  python -X utf8 build/_install.py --chain install --steps 8 --resume --verify    # 断点续传：自动按实测 State 续刷
+  python -X utf8 build/_install.py --chain uninstall --resume --verify            # 断点续传：自动按实测 State 续卸
 
 纪律：
   * 我们自己的暂存空地（0x11F502240..0x11F503000）与读块蹦床页（0x11F503000..0x11F503200）
@@ -198,6 +200,8 @@ def main():
                         default="install", help="跑哪条链")
     parser.add_argument("--skip-start-check", action="store_true",
                         help="跳过写入前的实时起始状态护栏（仅限断点人工恢复时使用）")
+    parser.add_argument("--resume", action="store_true",
+                        help="断点续传：写入前实测当前 Flash State，install 接受 0..7 自动续刷，uninstall 接受 1..8 自动续卸")
     parser.add_argument("--port", default="COM3", help="串口号（默认 COM3）")
     parser.add_argument("--out", default="", help="运行结果 JSON 输出路径（默认 build/runs/<chain>_<ts>/install_run.json）")
     args = parser.parse_args()
@@ -206,9 +210,14 @@ def main():
         entries = installflow.install_plan(stage_src=STAGE_SRC)
         log("install 链：%d 步" % len(entries))
     else:
-        entries = installflow.uninstall_plan(args.from_state,
-                                             stage_src=STAGE_SRC)
-        log("uninstall 链（从状态 %d）：%d 步" % (args.from_state, len(entries)))
+        if args.resume and args.from_state == 0:
+            # 断点续传：实际起始状态要连上相机实测后再生成，这里先留空计划。
+            entries = []
+            log("uninstall 链（断点续传）：起始状态待实测，自动从实测 State 卸载回 State 0")
+        else:
+            entries = installflow.uninstall_plan(args.from_state,
+                                                 stage_src=STAGE_SRC)
+            log("uninstall 链（从状态 %d）：%d 步" % (args.from_state, len(entries)))
     for entry in entries:
         log("   %s state %d->%d 目标 0x%08X len=0x%X"
             % (entry.name, entry.state_before, entry.state_after,
@@ -278,7 +287,10 @@ def main():
         log("模块镜像已装载并回读一致")
 
         # ---- 自检：OP_PROBE（不碰 flash）
-        probe_raw = installflow.probe_request_bytes(entries[0].address)
+        # 模块的扇区白名单护栏在操作码分派之前执行，OP_PROBE 也必须带一个
+        # 白名单内的扇区号；resume 待办清单为空时不能传 0（会被判非法扇区）。
+        probe_sector = entries[0].address if entries else installflow.sector_list()[0]
+        probe_raw = installflow.probe_request_bytes(probe_sector)
         result, witness, receipt = trigger_once(link, plan, probe_raw)
         log("自检 probe: verdict=%s native=0x%X" % (result.verdict, result.native_value or 0))
         log("   蹦床见证 %s" % words(witness))
@@ -328,7 +340,7 @@ def main():
         if args.backup:
             return 0
 
-        if args.chain == "install" and args.steps <= 0:
+        if args.chain == "install" and args.steps <= 0 and not args.resume:
             log("没有 --steps，不写 flash")
             return 0
 
@@ -338,7 +350,34 @@ def main():
             if not ok_cur:
                 log("起始状态探测失败，零 Flash 写入退出")
                 return 3
-            if args.chain == "install":
+            if args.resume:
+                # ---- 断点续传：按实测状态自动裁剪剩余步骤，无需人工改 --from-state
+                if args.chain == "install":
+                    if cur_state == installflow.MAX_STATE:
+                        log("当前相机 Flash 已处于 State 8，无需重复刷写（零 Flash 写入安全退出）")
+                        return 0
+                    if not (0 <= cur_state < installflow.MAX_STATE):
+                        log("当前 Flash 状态无法识别（%d），零 Flash 写入退出" % cur_state)
+                        return 3
+                    if cur_state != args.from_state:
+                        log("断点续传：实测 State %d，自动从 State %d 继续，剩余 %d 步到 State 8"
+                            % (cur_state, cur_state, installflow.MAX_STATE - cur_state))
+                    args.from_state = cur_state
+                    if args.steps <= 0:
+                        args.steps = installflow.MAX_STATE
+                else:
+                    if cur_state == 0:
+                        log("当前相机 Flash 已处于原厂 State 0，无需卸载（零 Flash 写入安全退出）")
+                        return 0
+                    if not (1 <= cur_state <= installflow.MAX_STATE):
+                        log("当前 Flash 状态无法识别（%d），零 Flash 写入退出" % cur_state)
+                        return 3
+                    if cur_state != args.from_state:
+                        log("断点续传：实测 State %d，自动从 State %d 继续，剩余 %d 步回到 State 0"
+                            % (cur_state, cur_state, cur_state))
+                    args.from_state = cur_state
+                    entries = installflow.uninstall_plan(cur_state, stage_src=STAGE_SRC)
+            elif args.chain == "install":
                 if cur_state == installflow.MAX_STATE:
                     log("当前相机 Flash 已处于 State 8，无需重复刷写（零 Flash 写入安全退出）")
                     return 0

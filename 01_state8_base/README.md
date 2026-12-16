@@ -17,7 +17,7 @@
 | [build/_flashprobe.py](build/_flashprobe.py) | Flash 写探针与会话连接辅助（已改为相对 `ROOT` 与可配置 `port`） |
 | [build/_fnv8.py](build/_fnv8.py) | `S9FREAD` 三块 128 KiB 整块 FNV 只读复核（避开正常区控制块） |
 | `kit/` | 核心 `kit.s9mod` 运行与 ARM64 仿真库（33 个模块，含 `arm` 注册表源码 `codex_boot` / `codex_persist` / `codex_tramp` / `codex_mover` / `codex_patch` 与 `codex_fread`） |
-| [tools/s9_tool.py](tools/s9_tool.py) | [S9_一键刷入工具.bat](../S9_一键刷入工具.bat) 的中文菜单主程序（`--selftest` / `--deploy-sd PATH` / `--port COMx` / 交互菜单 `[0-8]`） |
+| [tools/s9_tool.py](tools/s9_tool.py) | [S9_一键刷入工具.bat](../S9_一键刷入工具.bat) 的中英双语菜单主程序（`--lang both\|zh\|en` / `--selftest` / `--deploy-sd PATH` / `--port COMx` / 交互菜单 `[0-8]`） |
 | [tools/selftest_base.py](tools/selftest_base.py) | 底座独立性离线自检脚本（62 项判据） |
 | [tools/exit_service.py](tools/exit_service.py) | 服务模式收尾工具（USB 选择子 `0x9340` 归零与回读） |
 | [s9.py](s9.py) | CLI 入口（精简版：只保留 `hookcheck` 只读存活校验；历史子命令原文见 `_removed_20261214/01_state8_base/s9.py`） |
@@ -56,11 +56,11 @@ python -X utf8 build/_install.py --probe-state --port COM3
 # 审计暂存区残留并打印计划（只读 COM3，不写 RAM/Flash）
 python -X utf8 build/_install.py --plan --port COM3
 
-# 执行 8 步安装到 State 8（含写前固件与起始态护栏、每步回读 + 整块 FNV 验证，结果存至 build/runs/）
-python -X utf8 build/_install.py --chain install --steps 8 --verify --port COM3
+# 执行安装到 State 8（加 --resume 自动实测当前 Flash 状态做断点续传：State 0 全刷、1..7 续刷剩余步、8 视为已完成）
+python -X utf8 build/_install.py --chain install --steps 8 --resume --verify --port COM3
 
-# 从 State 8 完整卸载回到 State 0（含起始态护栏、revert-1 + restore-1..7 共 8 步 + FNV 复核）
-python -X utf8 build/_install.py --chain uninstall --from-state 8 --verify --port COM3
+# 卸载还原回 State 0（加 --resume 自动实测状态：State 8 走 revert-1 + restore-1..7；State 1..7 自动续卸；State 0 安全退出）
+python -X utf8 build/_install.py --chain uninstall --resume --verify --port COM3
 
 # 单独复核 State 8 三块整块 FNV（只写 RAM 空地）
 python -X utf8 build/_fnv8.py --port COM3 --blocks 0,1,2
