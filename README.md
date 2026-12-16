@@ -43,12 +43,20 @@ latent-venus/                              [根目录：总项目]
 ├── 03_osd_firmware_pack/                  [③ 最新 S9 扩展菜单（中文 OSD）固件包]
 │   ├── README.md                          中英双语索引、SHA-256 记录与手动部署步骤
 │   └── S9MOD_OSD_最新固件包.zip           上游原档 135,748 B（2026-12-16 19:53，未改包内字节）
-└── 04_osd_developer_docs/                 [④ OSD 开发者文档（中英双语手册 + SOP）]
-    ├── README.md                          文档索引、上游源码关系与阅读说明
+└── 04_osd_developer_docs/                 [④ OSD 开发者文档（4 份中英双语核心 + 8 份关联手册）]
+    ├── README.md                          文档索引、阅读顺序、上游口径与状态说明
     ├── 101_OSD固件开发者手册.md           中文开发者手册：架构、代码地图、双渲染器、门禁与排障
     ├── 101_OSD_Dev_Manual_EN.md           English developer manual
     ├── 102_OSD功能开发模块验证SOP.md      中文功能开发与模块验证 SOP
-    └── 102_OSD_Dev_SOP_EN.md              English development and verification SOP
+    ├── 102_OSD_Dev_SOP_EN.md              English development and verification SOP
+    ├── 91_OSD与按键接口契约.md            关联手册 · 图层/按键/M3 接口契约
+    ├── 93_OSD快速迭代工作流.md            关联手册 · 声明式 UI、watch、金标准
+    ├── 94_真机实测交接提示词_DeepSeek.md  关联手册 · 真机分阶段测试与交接
+    ├── 95_项目开发总手册.md               关联手册 · 架构/流程/门禁主入口
+    ├── 96_工程优化路线图.md               关联手册 · 耗时基线与 P0–P3
+    ├── 98_真机问题采集模板.md             关联手册 · 一题一 JSON 证据采集
+    ├── 99_功能模块热插拔.md               关联手册 · 离线 Profile 增删边界
+    └── 100_项目结构与文档地图.md          关联手册 · 目录职责/kit 模块/阅读顺序
 ```
 
 ### 分层设计
@@ -72,11 +80,12 @@ latent-venus/                              [根目录：总项目]
 
 ### 开发者文档
 
-[04_osd_developer_docs](04_osd_developer_docs/README.md) 同步收录 `lumix-s9-end` 工程 **2026-12-16** 维护基线的四份中英双语 OSD 开发文档，供后续开发者直接参考：
+[04_osd_developer_docs](04_osd_developer_docs/README.md) 同步收录 `lumix-s9-end` 工程 **2026-12-16** 维护基线的四份中英双语核心 OSD 开发者手册 / 验证 SOP，以及它们直接引用的八份上游关联手册（共 12 份原档），供后续开发者直接参考：
 
 - [101_OSD固件开发者手册.md](04_osd_developer_docs/101_OSD固件开发者手册.md) / [English](04_osd_developer_docs/101_OSD_Dev_Manual_EN.md)：项目定位与六条铁律、架构总览、代码地图、声明式 `data/osd_ui.json`、主机/机内双渲染器、状态机与持久化、Profile 与补丁数据、质量门、构建产物、排障手册与经验教训。
 - [102_OSD功能开发模块验证SOP.md](04_osd_developer_docs/102_OSD功能开发模块验证SOP.md) / [English](04_osd_developer_docs/102_OSD_Dev_SOP_EN.md)：L0–L3 三条开发路径、按改动级别执行的分级离线门禁、金标准与哈希纪律、收尾交付、真机验证流程、失败分流与当前验证边界。
-- 文档面向 `lumix-s9-end` 完整源码树；手册内的上游路径与未随本仓库分发的内部文档引用，请按 [开发者文档索引](04_osd_developer_docs/README.md) 的说明对照本地检出目录使用。
+- 关联手册：[91 OSD与按键接口契约](04_osd_developer_docs/91_OSD与按键接口契约.md)、[93 OSD快速迭代工作流](04_osd_developer_docs/93_OSD快速迭代工作流.md)、[94 真机实测交接提示词](04_osd_developer_docs/94_真机实测交接提示词_DeepSeek.md)、[95 项目开发总手册](04_osd_developer_docs/95_项目开发总手册.md)、[96 工程优化路线图](04_osd_developer_docs/96_工程优化路线图.md)、[98 真机问题采集模板](04_osd_developer_docs/98_真机问题采集模板.md)、[99 功能模块热插拔](04_osd_developer_docs/99_功能模块热插拔.md)、[100 项目结构与文档地图](04_osd_developer_docs/100_项目结构与文档地图.md)：覆盖 M3 接口契约、声明式 UI 迭代、真机分阶段验证、架构与流程、优化路线、问题采集、热插拔边界和目录地图。
+- 上述 12 份均为上游原档逐字节拷贝，101/102 引用的 91/93/94/95/96/98/99/100 现在可在同目录直接打开。文档仍面向 `lumix-s9-end` 完整源码树；继续指向源码/数据或未收录历史/专项文档（如 `00`/`90`/`97`/`48`/`49`/`49a`/`history/`）的链接，以及各文档不同维护基线的口径差异，请按 [开发者文档索引](04_osd_developer_docs/README.md) 的说明对照本地检出目录使用。
 
 ### 快速开始
 
@@ -186,12 +195,20 @@ latent-venus/                              [Repository root]
 ├── 03_osd_firmware_pack/                  [3. Latest S9 extended-menu (Chinese OSD) firmware pack]
 │   ├── README.md                          Bilingual index, SHA-256 records and manual deployment steps
 │   └── S9MOD_OSD_最新固件包.zip           Original upstream archive, 135,748 B (2026-12-16 19:53, bytes unchanged)
-└── 04_osd_developer_docs/                 [4. OSD developer documentation (bilingual manual + SOP)]
-    ├── README.md                          Document index, upstream source relationship and reading notes
+└── 04_osd_developer_docs/                 [4. OSD developer documentation (4 core bilingual docs + 8 referenced manuals)]
+    ├── README.md                          Document index, reading order, upstream baselines and status notes
     ├── 101_OSD固件开发者手册.md           Chinese developer manual: architecture, code map, renderers, gates, troubleshooting
     ├── 101_OSD_Dev_Manual_EN.md           English developer manual
     ├── 102_OSD功能开发模块验证SOP.md      Chinese development and module verification SOP
-    └── 102_OSD_Dev_SOP_EN.md              English development and verification SOP
+    ├── 102_OSD_Dev_SOP_EN.md              English development and verification SOP
+    ├── 91_OSD与按键接口契约.md            Referenced manual: layer/key/M3 interface contract
+    ├── 93_OSD快速迭代工作流.md            Referenced manual: declarative UI, watch, golden references
+    ├── 94_真机实测交接提示词_DeepSeek.md  Referenced manual: staged on-device testing and handoff
+    ├── 95_项目开发总手册.md               Referenced manual: master handbook (architecture/process/gates)
+    ├── 96_工程优化路线图.md               Referenced manual: timing baselines and P0–P3 roadmap
+    ├── 98_真机问题采集模板.md             Referenced manual: one-JSON-per-issue field evidence capture
+    ├── 99_功能模块热插拔.md               Referenced manual: offline Profile add/remove boundaries
+    └── 100_项目结构与文档地图.md          Referenced manual: directory map, kit modules, reading order
 ```
 
 ### Design overview
@@ -212,11 +229,12 @@ The latest Chinese OSD firmware pack in [03_osd_firmware_pack](03_osd_firmware_p
 
 ### Developer documentation
 
-[04_osd_developer_docs](04_osd_developer_docs/README.md) mirrors four bilingual OSD developer documents from the `lumix-s9-end` project at its **2026-12-16** maintenance baseline for future developers:
+[04_osd_developer_docs](04_osd_developer_docs/README.md) mirrors four core bilingual OSD developer manuals / verification SOPs from the `lumix-s9-end` project at its **2026-12-16** maintenance baseline, plus the eight upstream reference manuals they cite directly (12 upstream originals in total):
 
 - [101_OSD_Dev_Manual_EN.md](04_osd_developer_docs/101_OSD_Dev_Manual_EN.md) / [中文](04_osd_developer_docs/101_OSD固件开发者手册.md): positioning and six hard rules, architecture overview, code map, declarative `data/osd_ui.json`, host/in-camera dual renderers, state machine and persistence, profiles and patch data, quality gates, build artifacts, troubleshooting and lessons learned.
 - [102_OSD_Dev_SOP_EN.md](04_osd_developer_docs/102_OSD_Dev_SOP_EN.md) / [中文](04_osd_developer_docs/102_OSD功能开发模块验证SOP.md): L0–L3 development paths, tiered offline gates by change level, golden references and hash discipline, closeout and delivery, real-device verification, failure triage and current verification boundaries.
-- The manuals address the full `lumix-s9-end` source tree; for upstream paths and internal documents not redistributed in this repository, follow the [developer documentation index](04_osd_developer_docs/README.md) and map them to your local checkout.
+- Referenced manuals: [91 OSD & key interface contract](04_osd_developer_docs/91_OSD与按键接口契约.md), [93 OSD rapid iteration workflow](04_osd_developer_docs/93_OSD快速迭代工作流.md), [94 on-device test handoff](04_osd_developer_docs/94_真机实测交接提示词_DeepSeek.md), [95 project development master handbook](04_osd_developer_docs/95_项目开发总手册.md), [96 engineering optimization roadmap](04_osd_developer_docs/96_工程优化路线图.md), [98 field-issue capture template](04_osd_developer_docs/98_真机问题采集模板.md), [99 functional-module hot-plug boundaries](04_osd_developer_docs/99_功能模块热插拔.md), and [100 project structure & documentation map](04_osd_developer_docs/100_项目结构与文档地图.md): covering the M3 interface contract, declarative UI iteration, staged on-device verification, architecture and process, optimization roadmap, issue capture, hot-plug boundaries and directory map.
+- All 12 files are byte-identical upstream copies, so the 91/93/94/95/96/98/99/100 references in 101/102 now open directly in the same directory. The manuals still address the full `lumix-s9-end` source tree; links that continue into source/data or historical/specialist documents not mirrored here (`00`/`90`/`97`/`48`/`49`/`49a`/`history/`), as well as baseline differences between documents, are explained in the [developer documentation index](04_osd_developer_docs/README.md) for use with a local checkout.
 
 ### Quick start
 
