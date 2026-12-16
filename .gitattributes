@@ -4,3 +4,5 @@
 *.BIN binary
 *.DAT binary
 *.pyc binary
+# Mirrored upstream OSD developer docs are kept byte-identical (some use CRLF).
+04_osd_developer_docs/*.md -text
