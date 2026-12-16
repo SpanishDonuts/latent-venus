@@ -1,8 +1,12 @@
-# lumix s9 sd mod — DC-S9 FW 0210 · State 8 持久化底座 + SD 卡自启功能包
+# latent-venus — DC-S9 FW 0210 · State 8 持久化底座 + SD 卡自启包 + 中文 OSD 扩展菜单
+
+> **Latent Venus** 是一个 LUMIX DC-S9（FW 0210）/ Venus Engine 固件研究项目。名字取自摄影中的「潜影」（latent image）——能力早已存在于机器之中，只是等待显影。
 
 [中文](#中文) · [English](#english)
 
 ## 中文
+
+> **兄弟项目**：[lumix-s9-mod](https://github.com/wlxz-v/lumix-s9-mod) 专注 **100% RAM-only 运行期固件调制**（ProRes / All-Intra 解锁、真 0% 降噪与锐化、自定义传感器读出模式等）；本仓库 **latent-venus** 负责 **Flash State 8 持久化底座、SD 卡自启包、最新中文 OSD 扩展菜单固件包**。两个仓库同属 LUMIX S9 / Venus Engine 固件研究体系，是分工互补的兄弟项目。
 
 ### 可移植性约定
 
@@ -13,7 +17,7 @@
 ### 目录结构
 
 ```text
-lumix s9 sd mod/                           [根目录：总项目]
+latent-venus/                              [根目录：总项目]
 ├── README.md                              本总览（中英双语）
 ├── S9_一键刷入工具.bat                     Windows 纯 ASCII 瘦启动器（自检 / 探测 / 刷入 / SD 部署 / 卸载）
 ├── 01_state8_base/                        [① State 8 Flash 持久化底座（全依赖独立备份）]
@@ -49,6 +53,16 @@ lumix s9 sd mod/                           [根目录：总项目]
    功能补丁留在 SD 卡根目录，随插随用、随拔失效，无需反复擦写 Flash。以 [prores_alli](02_sd_autostart_packs/prores_alli/README.md) 为例，采用 `S9AUTO.BIN`（引导体，1520 B）+ `S9PRMR.DAT`（数据与站点载荷，2928 B）双文件架构，通过固件 `ALLOC(0x11CA5EEE0)` 动态申请 `0x1000` 字节堆内存，避开服务模式实测非空的 `0x11E5B4000..0x11E5B6000` 区间及原厂控制块 `0x11E5AAA00`。
 3. **中文 OSD 扩展菜单固件包（[03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md)）**
    来自 `lumix-s9-end` 工程 2026-12-16 19:53 的最新原档。两套卡配置任选其一，把对应目录的 4 个文件（`S9AUTO.BIN` / `S9CORE.BIN` / `S9MOD.PKG` / `S9MOD.TXT`）复制到 SD 卡根目录：配置 A 默认热键 `Q` 唤醒，配置 B 菜单/覆盖层常驻。固件基线为 0210 的 Stage 1 纯离线镜像，**不写机身 Flash；目前仅完成离线门禁与彩排，尚未真机验证**。包内 SHA-256、预览与注意项详见该目录双语 README。该包请手动部署；一键工具 `[4]` 目前只部署 `prores_alli`，二者不要混用文件。
+
+### 最新 OSD 功能简介
+
+[03_osd_firmware_pack](03_osd_firmware_pack/README.md) 收录的最新中文 OSD 固件包（2026-12-16 19:53）把扩展能力集中到一套相机内中文菜单界面：
+
+- **四栏中文多级菜单**：视频模式 / 画质解锁 / 扩展设置 / 系统管理，带底部中文说明栏。
+- **17 档 profile 目录**：14 个视频档 + 3 个增强档，全部通过离线 PLAN 检查。
+- **6 档菜单唤醒键**：`DISP+Q` / 长按 `Q` / 长按 `LUT` / `AF-ON+Q` / 长按 `DISP` / 回放+`DISP`。
+- **系统管理页**：一键还原原厂、关闭扩展菜单、目标固件版本 0210、已加载配置数、只读免责声明。
+- **两套 SD 卡配置**：配置 A 默认热键 `Q` 唤醒；配置 B 菜单/覆盖层常驻。固件基线 0210，Stage 1 纯离线镜像，不写机身 Flash；目前已通过离线门禁与彩排，尚未在真机验证。
 
 ### 快速开始
 
@@ -119,6 +133,10 @@ Flash 刷到 State 8、并已用菜单 `[5]` 把选择子 `0x9340` 归零之后�
 
 ## English
 
+**Latent Venus** is a LUMIX DC-S9 (FW 0210) / Venus Engine firmware research project. The name comes from the photographic **latent image** — capabilities that already exist inside the camera, waiting to be developed.
+
+> **Sibling project**: [lumix-s9-mod](https://github.com/wlxz-v/lumix-s9-mod) focuses on **100% RAM-only runtime firmware modulation** (ProRes / All-Intra unlocks, true 0% noise reduction and sharpening, custom sensor readout modes, and more). This repository, **latent-venus**, covers the **persistent State 8 flash base, SD-card autostart packs, and the latest Chinese OSD extended-menu firmware pack**. Both repositories belong to the same LUMIX S9 / Venus Engine firmware research family and are complementary sibling projects.
+
 ### Portability
 
 This repository contains **no absolute paths**. Every document link, command and build entry is relative to the **repository root**; clone it to any drive or directory on Windows, macOS or Linux and run the commands unchanged. If your shell needs an explicit working directory, `cd` to the repository root first.
@@ -128,7 +146,7 @@ The repository bundles three self-contained parts under one tree: the **persiste
 ### Layout
 
 ```text
-lumix s9 sd mod/                           [Repository root]
+latent-venus/                              [Repository root]
 ├── README.md                              This overview (Chinese + English)
 ├── S9_一键刷入工具.bat                     Thin pure-ASCII Windows launcher (self-test / probe / flash / SD deploy / uninstall)
 ├── 01_state8_base/                        [1. State 8 persistent flash base, with all dependencies]
@@ -161,6 +179,16 @@ lumix s9 sd mod/                           [Repository root]
 1. **Persistent flash layer ([01_state8_base/README.md](01_state8_base/README.md))** — a one-time 8-step flash write (`install-1..7` + `update-1`, state 0 → state 8) hooks the normal boot chain `HOOK 0x11CA5E4C4` → `WRAPPER 0x11E5AA900` → `LOADER 0x11E5AA400`. Before writing it verifies the `DC-S9 / FW 0210` fingerprint and probes the current flash state read-only (preventing duplicate writes or recovery from torn intermediate states); a `finally` block wipes scratch RAM and releases the serial port.
 2. **SD-card autostart packs ([02_sd_autostart_packs/README.md](02_sd_autostart_packs/README.md))** — feature patches live in the SD card root: insert to enable, remove to disable, with no repeated flash writes. [prores_alli](02_sd_autostart_packs/prores_alli/README.md) uses two files, `S9AUTO.BIN` (loader, 1,520 B) + `S9PRMR.DAT` (data and site payloads, 2,928 B); it allocates `0x1000` bytes of heap through firmware `ALLOC(0x11CA5EEE0)`, avoiding the non-zero Service Mode range `0x11E5B4000..0x11E5B6000` and the stock control block `0x11E5AAA00`.
 3. **Chinese OSD extended-menu firmware pack ([03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md))** — the unmodified archive from `lumix-s9-end`, generated 2026-12-16 19:53. Choose one of two card configurations and copy its four files (`S9AUTO.BIN` / `S9CORE.BIN` / `S9MOD.PKG` / `S9MOD.TXT`) to the SD card root: config A wakes the extended menu with hotkey `Q` by default; config B keeps the menu/overlay always on. It is a Stage 1 pure-offline image for baseline 0210, **writes no camera flash, and has passed offline gates/rehearsals only — not yet verified on real hardware**. See that directory's bilingual README for checksums, previews and caveats. Deploy this pack manually; one-click menu `[4]` deploys only `prores_alli`, and the two packs' files must not be mixed.
+
+### Latest OSD features
+
+The latest Chinese OSD firmware pack in [03_osd_firmware_pack](03_osd_firmware_pack/README.md) (2026-12-16 19:53) brings the extended capabilities together in an on-camera Chinese menu interface:
+
+- **Four-tab Chinese multi-level menu**: Video Mode / Quality Unlocks / Extended Settings / System Management, with a bottom Chinese help bar.
+- **17-entry profile catalog**: 14 video profiles + 3 enhanced profiles, all passing the offline PLAN checks.
+- **Six menu wake-key choices**: `DISP+Q` / hold `Q` / hold `LUT` / `AF-ON+Q` / hold `DISP` / Playback+`DISP`.
+- **System Management page**: restore factory settings, disable the extended menu, target firmware version 0210, loaded profile count, and a read-only disclaimer.
+- **Two SD-card configurations**: config A wakes on hotkey `Q` by default; config B keeps the menu/overlay always on. Baseline FW 0210, Stage 1 pure-offline image that writes no camera flash; offline gates and rehearsals pass, real-camera verification is still pending.
 
 ### Quick start
 
