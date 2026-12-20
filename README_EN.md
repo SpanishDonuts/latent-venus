@@ -8,20 +8,27 @@
 
 > **Sibling project**: [lumix-s9-mod](https://github.com/wlxz-v/lumix-s9-mod) focuses on **100% RAM-only runtime firmware modulation** (ProRes / All-Intra unlocks, true 0% noise reduction and sharpening, custom sensor readout modes). **latent-venus** provides the **persistent State 8 flash base**, **SD-card autostart packs**, and the **latest extended OSD firmware packages** (`B_RC26` and the 2026-12-16 baseline).
 
-## Latest Release: `B_RC26` (`S9_0210_B_RC26.zip`)
+## Latest Release: `B_RC26` — Chinese & English Editions
 
-- **Archive**: [`03_osd_firmware_pack/S9_0210_B_RC26.zip`](03_osd_firmware_pack/S9_0210_B_RC26.zip) (`SHA-256: 738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5`)
+| Edition | Archive | `S9CORE.BIN` | Zip SHA-256 |
+| --- | --- | ---: | --- |
+| **English UI** | [`03_osd_firmware_pack/S9_0210_B_RC26_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC26_EN.zip) (`37,689 B`) | `53,204 B` (`44 B` soft / `12,332 B` hard free) | `22291a801a8798b928a880d5c189a9d886430c34d9be552edfd8925176cd3895` |
+| **Chinese UI** | [`03_osd_firmware_pack/S9_0210_B_RC26.zip`](03_osd_firmware_pack/S9_0210_B_RC26.zip) (`37,572 B`) | `53,232 B` (`16 B` soft / `12,304 B` hard free) | `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5` |
+
 - **Full notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md)
-- **Status**: **Offline verified (16/16 SD-fix + 5/5 event regressions + `2xQ` + layout PASS); on-camera verification pending**
+- **Status**: **Offline verified (Unicorn A64 emulation + static checks PASS); on-camera verification pending**
+- **English UI edition** compiles a 100% pure-ASCII string pool (enforced by a build-time zero-CJK guard) — every tab, header, badge, footer hint, status label (`READY`/`ERROR`, `ST ` prefix), setup option, and system item is in English.
+
+![B_RC26 English UI Verification](03_osd_firmware_pack/previews/RC26_EN_verify.png)
 
 | What's New in `B_RC26` | Details |
 | --- | --- |
 | **Option B Footer `W/P/S` Capsule** | Color-coded wake/plane/recovery indicator (`x=578..814, y=591..622`) replacing RC24's invisible `1×1` dots; auto-hidden in hex mode |
-| **Compact Status Default** | Defaults to `状态正常` (white) / `状态异常` (true red `#D81E28`), retained on confirm/running footers; toggleable to hex |
+| **Compact Status Default** | Defaults to `READY` / `ERROR` (EN) or `状态正常` / `状态异常` (CN), true red `#D81E28` on error, retained on confirm/running footers; toggleable to hex |
 | **New `2xQ` Double-Tap Wake Mode** | 1st `Q` enters native QMenu; 2nd `Q` within 420 ms swallows `Q` across all 5 slots and enters custom OBS |
 | **Hardened SD Playback Fix** | Non-blocking cold-boot CPU3 Linux `sdd.ko` + `dfs` patches + UHS-II `IPC 0x50(1)+(0)` pre-upgrade with release retry; no `POINTER=LOADER_SUB`, no 96 B report, EEPROM isolated |
 | **Video & Quality Unlocks** | 11 video modes (auto PAL/NTSC/24Hz carrier selection; S2 6K 3:2 fixed) + `S0B` ProRes/All-I + `S1` zero-NR + `S18` 14-bit RAW |
-| **Compact Core** | `S9CORE.BIN` = `53,232 B` (`16 B` soft headroom, `12,304 B` hard headroom); zero Flash / EEPROM writes |
+| **Compact Core** | `S9CORE.BIN` = `53,204 B` (EN) / `53,232 B` (CN); zero Flash / EEPROM writes |
 
 > The previous 2026-12-16 real-device-verified release (`03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip`) is preserved untouched alongside `B_RC26`.
 
@@ -39,8 +46,10 @@ latent-venus/
 ├── 03_osd_firmware_pack/
 │   ├── README.md                          Bilingual index & checksums (B_RC26 + 2026-12-16)
 │   ├── RELEASE_NOTES_B_RC26_EN.md         Detailed English release notes for B_RC26
-│   ├── S9_0210_B_RC26.zip                 Latest B_RC26 firmware pack (offline verified)
-│   ├── S9_0210_B_RC26.json                SHA-256 manifest for B_RC26
+│   ├── S9_0210_B_RC26.zip                 Latest B_RC26 Chinese UI pack (offline verified)
+│   ├── S9_0210_B_RC26.json                SHA-256 manifest for B_RC26 (CN)
+│   ├── S9_0210_B_RC26_EN.zip              Latest B_RC26 English UI pack (pure-ASCII, offline verified)
+│   ├── S9_0210_B_RC26_EN.json             SHA-256 manifest for B_RC26_EN (EN)
 │   ├── previews/                          Promo posters & real Unicorn OSD screenshots
 │   └── S9MOD_OSD_最新固件包.zip           Previous 2026-12-16 archive (bytes unchanged)
 └── 04_osd_developer_docs/                 12 developer docs (4 bilingual core + 8 manuals)
@@ -52,8 +61,8 @@ latent-venus/
    ```bat
    "./S9_一键刷入工具.bat" --selftest --lang en
    ```
-2. **Deploy `B_RC26` manually**:
-   - Extract `03_osd_firmware_pack/S9_0210_B_RC26.zip`.
+2. **Deploy `B_RC26` manually** (pick **one** language archive):
+   - Extract `03_osd_firmware_pack/S9_0210_B_RC26_EN.zip` (English UI) **or** `03_osd_firmware_pack/S9_0210_B_RC26.zip` (Chinese UI).
    - Copy all 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`) to the SD card root.
    - **Do not** mix with `prores_alli` or standalone `sd_playback_fix/S9AUTO.BIN`.
 3. **Full cold boot (required)**:

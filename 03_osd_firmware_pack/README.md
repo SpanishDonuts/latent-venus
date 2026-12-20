@@ -29,6 +29,25 @@
 ![B_RC26 OSD 实跑状态图](previews/RC26_osd_states.png)
 ![B_RC26 2xQ 唤醒设置](previews/RC26_wake_2xq.png)
 
+### 最新更新：`B_RC26_EN` 全英文界面版（`S9_0210_B_RC26_EN.zip`，2026-12-21）
+
+- 压缩包：[S9_0210_B_RC26_EN.zip](S9_0210_B_RC26_EN.zip)（`37,689 B`，SHA-256：`22291a801a8798b928a880d5c189a9d886430c34d9be552edfd8925176cd3895`）
+- 校验清单：[S9_0210_B_RC26_EN.json](S9_0210_B_RC26_EN.json) · 英文发布说明：[RELEASE_NOTES_B_RC26_EN.md](RELEASE_NOTES_B_RC26_EN.md)
+- 当前状态：**离线 Unicorn 仿真与静态检查全部通过；待上机实测**（不写 Flash / EEPROM）
+
+| 文件 | 大小 | SHA-256 | 说明 |
+| --- | ---: | --- | --- |
+| `S9CORE.BIN` | `53,204 B` | `e674557b4df94757030423bb4b22f57c5ae145258c33e5e92d6438433a143485` | 全英文纯 ASCII 字符串池（软余量 `44 B` / 硬余量 `12,332 B`） |
+| `S9MOD.PKG` | `49,136 B` | `7646df99f5502685a66dd1129adf68504785454ab25e7966e3403d9c5d419916` | 与中文版字节一致（11 档视频 + 3 档增强解锁） |
+| `S9AUTO.BIN` | `1,148 B` | `068fcbf9a0cb7a88432dd85a84e4b335dfb81cfaad7e17f681306fb9487c1536` | 与中文版字节一致（Stage-1 加载器） |
+| `S9MOD.CFG` | `28 B` | `9324b33216dd675de81bf7fef6aa4f8363ae1bb068f60dcb8be8791aba75bce5` | 与中文版字节一致（默认配置） |
+
+**英文版要点**：在 `osd_rc9.py` 中完整覆盖 `UI_TOKENS` / `TAB_SPEC` / `EXT_SETTINGS` / `SYS_ITEMS_SPEC` / `PROFILE_CATALOG` 与 `flash_menu`，并加入编译期纯 ASCII 校验门禁（零汉字字节泄漏）。功能与安全模型同中文版 `B_RC26`（方案 B 底栏 `W/P/S` 胶囊、`READY` / 真红 `ERROR` 精简状态、`ST ` 十六进制前缀、`2xQ` 双击 Q 唤醒、加固冷启 SD 回放修复）。
+
+![B_RC26_EN 英文界面实跑验证](previews/RC26_EN_verify.png)
+![B_RC26_EN 系统页](previews/RC26_EN_system.png)
+![B_RC26_EN 十六进制状态模式](previews/RC26_EN_hex.png)
+
 ---
 
 ### 上一版原档（2026-12-16 19:53，保留未改动）
@@ -100,15 +119,18 @@ S9MOD_OSD/
 
 ## English
 
-### Latest Update: `B_RC26` (`S9_0210_B_RC26.zip`, 2026-12-21)
+### Latest Update: `B_RC26` — Chinese & English Editions (2026-12-21)
 
 ![Latent Venus B_RC26 English Banner](previews/promo_en_16x9.png)
 
-- Archive: [S9_0210_B_RC26.zip](S9_0210_B_RC26.zip) (`37,572 B`, SHA-256: `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5`)
-- Checksums: [S9_0210_B_RC26.json](S9_0210_B_RC26.json) · Full English notes: [RELEASE_NOTES_B_RC26_EN.md](RELEASE_NOTES_B_RC26_EN.md)
+- **English UI**: [S9_0210_B_RC26_EN.zip](S9_0210_B_RC26_EN.zip) (`37,689 B`, SHA-256: `22291a801a8798b928a880d5c189a9d886430c34d9be552edfd8925176cd3895`) · [manifest](S9_0210_B_RC26_EN.json) · `S9CORE.BIN` `53,204 B` (`44 B` soft / `12,332 B` hard free; `e674557b…143485`; 100% pure-ASCII string pool with compile-time zero-CJK guard)
+- **Chinese UI**: [S9_0210_B_RC26.zip](S9_0210_B_RC26.zip) (`37,572 B`, SHA-256: `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5`) · [manifest](S9_0210_B_RC26.json) · `S9CORE.BIN` `53,232 B` (`16 B` soft / `12,304 B` hard free; `7b2c6555…448e45b0`)
+- Full English notes: [RELEASE_NOTES_B_RC26_EN.md](RELEASE_NOTES_B_RC26_EN.md)
 - Status: **All offline Unicorn A64 emulations and static checks PASS; on-camera verification pending** (zero Flash / EEPROM writes)
 
-**Highlights**: Option B footer `W/P/S` color-coded diagnostic capsule (auto-hidden in hex mode), compact status default (`状态正常` white / `状态异常` true red `#D81E28`, retained on confirm/running footers), new `2xQ` double-tap wake mode (1st `Q` enters native QMenu, 2nd `Q` within 420 ms enters custom OBS), and hardened non-blocking cold-boot SD playback fix (`sdd.ko` + `dfs` + UHS-II `IPC 0x50(1)+(0)` pre-upgrade with release retry; `POINTER=LOADER_SUB` & 96 B report removed; EEPROM isolated). `S9CORE.BIN` = `53,232 B` (`16 B` soft headroom / `12,304 B` hard headroom). Do not mix with `prores_alli` or standalone `sd_playback_fix/S9AUTO.BIN`.
+**Highlights**: Option B footer `W/P/S` color-coded diagnostic capsule (auto-hidden in hex mode), compact status default (`READY` / true red `ERROR` in EN; `状态正常` / `状态异常` in CN, retained on confirm/running footers), new `2xQ` double-tap wake mode (1st `Q` enters native QMenu, 2nd `Q` within 420 ms enters custom OBS), and hardened non-blocking cold-boot SD playback fix (`sdd.ko` + `dfs` + UHS-II `IPC 0x50(1)+(0)` pre-upgrade with release retry; `POINTER=LOADER_SUB` & 96 B report removed; EEPROM isolated). Pick **one** language archive; do not mix with `prores_alli` or standalone `sd_playback_fix/S9AUTO.BIN`.
+
+![B_RC26_EN English UI Verification](previews/RC26_EN_verify.png)
 
 ---
 

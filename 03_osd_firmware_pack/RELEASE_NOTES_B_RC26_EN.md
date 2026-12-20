@@ -1,7 +1,9 @@
 # Latent Venus — B_RC26 Release Notes (English)
 
 > **Target body & firmware**: Panasonic LUMIX DC-S9 · Firmware `0210`  
-> **Package**: [`S9_0210_B_RC26.zip`](S9_0210_B_RC26.zip) · SHA-256 `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5`  
+> **Packages**:
+> - **English UI**: [`S9_0210_B_RC26_EN.zip`](S9_0210_B_RC26_EN.zip) (`37,689 B`) · SHA-256 `22291a801a8798b928a880d5c189a9d886430c34d9be552edfd8925176cd3895`
+> - **Chinese UI**: [`S9_0210_B_RC26.zip`](S9_0210_B_RC26.zip) (`37,572 B`) · SHA-256 `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5`  
 > **Status**: **Offline verified (Unicorn A64 emulation + static checks); real-camera field test pending**  
 > **Safety model**: 100% RAM-only at runtime — zero writes to Flash or EEPROM (`0x10F810000..0x10F9163FF` isolated). Remove the SD card files and cold-boot (battery out 30 s) to restore stock behavior.
 
@@ -18,9 +20,9 @@
 - Automatically hidden when the user switches the footer to hexadecimal mode (`x=718..934`) so nothing ever overlaps.
 
 ### 2. Compact Status Default & True Color Rendering
-- Bottom-right status now defaults to **Compact Status** (`状态正常` white / `状态异常` **true red `#D81E28`**), toggleable back to Hex (`状态 53396F19`) under `Extended Settings → Status Display`.
+- Bottom-right status now defaults to **Compact Status** (`READY` white / `ERROR` **true red `#D81E28`** in the English UI; `状态正常` / `状态异常` in the Chinese UI), toggleable back to Hex (`ST 53396F19` / `状态 53396F19`) under `SETUP → STATUS BAR` (`扩展设置 → 状态显示`).
 - Added `__md_cstr_color` / `__osd_text_color` bypass so colored diagnostic labels and red error status render in their true colors without altering existing `__osd_text` callers.
-- Pending-confirm (`半按快门确认`) and running (`执行中`) footers now retain both the diagnostic capsule and bottom-right status.
+- Pending-confirm (`HALF:OK  OK:UNDO  BACK:EXIT` / `半按快门确认`) and running (`WORKING` / `执行中`) footers now retain both the diagnostic capsule and bottom-right status.
 
 ### 3. New `2xQ` Double-Tap Wake Mode
 - Added a 4th wake-key option: `BACK+Q` / `Q` / `2xBACK` / **`2xQ`** (rendered as `2XQ` in the 5×7 bitmap font).
@@ -54,15 +56,27 @@ Integrated directly into `S9CORE.BIN` as a non-blocking cooperative cold-boot he
 
 ## Package Checksums
 
+### English UI (`S9_0210_B_RC26_EN.zip`, `37,689 B`)
+| File | Size | SHA-256 |
+| --- | ---: | --- |
+| `S9CORE.BIN` | `53,204 B` | `e674557b4df94757030423bb4b22f57c5ae145258c33e5e92d6438433a143485` |
+| `S9MOD.PKG` | `49,136 B` | `7646df99f5502685a66dd1129adf68504785454ab25e7966e3403d9c5d419916` |
+| `S9AUTO.BIN` | `1,148 B` | `068fcbf9a0cb7a88432dd85a84e4b335dfb81cfaad7e17f681306fb9487c1536` |
+| `S9MOD.CFG` | `28 B` | `9324b33216dd675de81bf7fef6aa4f8363ae1bb068f60dcb8be8791aba75bce5` |
+| `S9_0210_B_RC26_EN.zip` | `37,689 B` | `22291a801a8798b928a880d5c189a9d886430c34d9be552edfd8925176cd3895` |
+
+> English UI soft budget headroom: `44 B` (`53,204 / 53,248 B`); hard limit headroom: `12,332 B` (`53,204 / 65,536 B`). Compiled with a pure-ASCII string-pool guard (zero CJK bytes).
+
+### Chinese UI (`S9_0210_B_RC26.zip`, `37,572 B`)
 | File | Size | SHA-256 |
 | --- | ---: | --- |
 | `S9CORE.BIN` | `53,232 B` | `7b2c65552c498c6c94d28122508a82edd5cccbf0d72f45c85012d6c2448e45b0` |
 | `S9MOD.PKG` | `49,136 B` | `7646df99f5502685a66dd1129adf68504785454ab25e7966e3403d9c5d419916` |
 | `S9AUTO.BIN` | `1,148 B` | `068fcbf9a0cb7a88432dd85a84e4b335dfb81cfaad7e17f681306fb9487c1536` |
 | `S9MOD.CFG` | `28 B` | `9324b33216dd675de81bf7fef6aa4f8363ae1bb068f60dcb8be8791aba75bce5` |
-| `S9_0210_B_RC26.zip` | — | `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5` |
+| `S9_0210_B_RC26.zip` | `37,572 B` | `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5` |
 
-> Soft budget headroom: `16 B` (`53,232 / 53,248 B`); hard limit headroom: `12,304 B` (`53,232 / 65,536 B`).
+> Chinese UI soft budget headroom: `16 B` (`53,232 / 53,248 B`); hard limit headroom: `12,304 B` (`53,232 / 65,536 B`).
 
 ## Verification Status
 
@@ -83,11 +97,17 @@ Integrated directly into `S9CORE.BIN` as a non-blocking cooperative cold-boot he
 
 ## Real Binary Previews
 
+### English UI (`S9_0210_B_RC26_EN.zip`)
+![B_RC26_EN OSD States](previews/RC26_EN_verify.png)
+![B_RC26_EN System Page](previews/RC26_EN_system.png)
+![B_RC26_EN Hex Mode](previews/RC26_EN_hex.png)
+
+### Chinese UI (`S9_0210_B_RC26.zip`)
 ![B_RC26 OSD States](previews/RC26_osd_states.png)
 ![B_RC26 2xQ Wake Setting](previews/RC26_wake_2xq.png)
 
 ## Deployment (Manual)
 1. Ensure the camera body is on **FW 0210** with **State 8** base installed (service selector `0x9340 = 0`).
-2. Extract `S9_0210_B_RC26.zip` and copy **all 4 files** (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`) to the SD card root. Clear old third-party files first; **do not** mix with `prores_alli` or standalone `sd_playback_fix/S9AUTO.BIN`.
+2. Extract **one** archive — `S9_0210_B_RC26_EN.zip` (English UI) or `S9_0210_B_RC26.zip` (Chinese UI) — and copy **all 4 files** (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`) to the SD card root. Clear old third-party files first; **do not** mix with `prores_alli` or standalone `sd_playback_fix/S9AUTO.BIN`.
 3. Power off, **remove the battery for 30 seconds**, reinstall the battery, and **boot normally**.
 4. **Rollback**: remove the 4 files from the SD card root, remove the battery for 30 seconds, and boot normally.
