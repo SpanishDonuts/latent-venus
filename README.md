@@ -2,7 +2,9 @@
 
 > **Latent Venus** 是一个 LUMIX DC-S9（FW 0210）/ Venus Engine 固件研究项目。名字取自摄影中的「潜影」（latent image）——能力早已存在于机器之中，只是等待显影。
 
-[中文](#中文) · [English](#english)
+[中文](#中文) · [English](#english) · [Standalone English Edition (README_EN.md)](README_EN.md) · [B_RC26 Release Notes](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md)
+
+![Latent Venus B_RC26 Hero Banner](03_osd_firmware_pack/previews/promo_en_16x9.png)
 
 ## 中文
 
@@ -67,6 +69,14 @@ latent-venus/                              [根目录：总项目]
    功能补丁留在 SD 卡根目录，随插随用、随拔失效，无需反复擦写 Flash。以 [prores_alli](02_sd_autostart_packs/prores_alli/README.md) 为例，采用 `S9AUTO.BIN`（引导体，1520 B）+ `S9PRMR.DAT`（数据与站点载荷，2928 B）双文件架构，通过固件 `ALLOC(0x11CA5EEE0)` 动态申请 `0x1000` 字节堆内存，避开服务模式实测非空的 `0x11E5B4000..0x11E5B6000` 区间及原厂控制块 `0x11E5AAA00`。
 3. **中文 OSD 扩展菜单固件包（[03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md)）**
    来自 `lumix-s9-end` 工程 2026-12-16 19:53 的最新原档。两套卡配置任选其一，把对应目录的 4 个文件（`S9AUTO.BIN` / `S9CORE.BIN` / `S9MOD.PKG` / `S9MOD.TXT`）复制到 SD 卡根目录：配置 A 默认热键 `Q` 唤醒，配置 B 菜单/覆盖层常驻。固件基线为 0210 的 Stage 1 镜像，**不写机身 Flash**。离线门禁与彩排全部通过；据 [102 SOP](04_osd_developer_docs/102_OSD功能开发模块验证SOP.md) 第 11 节，2026-12-16 真机验证已由机主确认完成（`--osd 1` 实机验收与运行时热插拔回卡记为已验证；现场报告 JSON / 证据 manifest 尚待上游补录）。包内 SHA-256、预览与注意项详见该目录双语 README。该包请手动部署；一键工具 `[4]` 目前只部署 `prores_alli`，二者不要混用文件。
+
+### 最新更新：`B_RC26`（[03_osd_firmware_pack/S9_0210_B_RC26.zip](03_osd_firmware_pack/S9_0210_B_RC26.zip)）
+
+- **方案 B 底栏 `W/P/S` 彩色诊断胶囊**：替换 RC24 不可见的 `1×1` 像素点（`y=631` 净空），页脚 `x=578..814` 直观显示唤醒门 / 图层态 / 恢复动作；十六进制模式下自动隐藏防重叠。
+- **默认精简状态 + 真红字告警**：右下默认 `状态正常`（白）/ `状态异常`（真红 `#D81E28`），「待确认」与「执行中」页脚均保留，支持设置页切回十六进制。
+- **新增双击 Q 唤醒（`2xQ`）**：首击 Q 进入原生 QMenu，420 ms 内次击吞键五槽进自建 OBS（共 4 档：`BACK+Q` / `单按Q` / `2xBACK` / `2xQ`）。
+- **加固冷启 SD 回放修复（`__sdfix_tick`）**：集成 CPU3 Linux `sdd.ko+0x1DE4` + `dfs@0x412010` 双补丁、UHS-I 清 `bit14` 与 UHS-II 冷启 `IPC 0x50(1)+(0)` 预升档（含释放重试与独立失败状态码）；已移除 `POINTER=LOADER_SUB` 与 96 B 报告，严格隔离 EEPROM 禁区。
+- **校验与状态**：`S9CORE.BIN` `53,232 B`（软余量 `16 B` / 硬余量 `12,304 B`），zip SHA-256 `738ed165…fa72fda5`；全部离线 Unicorn 仿真与静态检查通过（`16/16` + `5/5` + `2xQ` + layout），**待真机实测**。详情与宣传图见 [03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md) 及 [英文说明](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md)。
 
 ### 最新 OSD 功能简介
 
@@ -216,6 +226,14 @@ latent-venus/                              [Repository root]
 1. **Persistent flash layer ([01_state8_base/README.md](01_state8_base/README.md))** — a one-time 8-step flash write (`install-1..7` + `update-1`, state 0 → state 8) hooks the normal boot chain `HOOK 0x11CA5E4C4` → `WRAPPER 0x11E5AA900` → `LOADER 0x11E5AA400`. Before writing it verifies the `DC-S9 / FW 0210` fingerprint and probes the current flash state read-only (preventing duplicate writes or recovery from torn intermediate states); a `finally` block wipes scratch RAM and releases the serial port.
 2. **SD-card autostart packs ([02_sd_autostart_packs/README.md](02_sd_autostart_packs/README.md))** — feature patches live in the SD card root: insert to enable, remove to disable, with no repeated flash writes. [prores_alli](02_sd_autostart_packs/prores_alli/README.md) uses two files, `S9AUTO.BIN` (loader, 1,520 B) + `S9PRMR.DAT` (data and site payloads, 2,928 B); it allocates `0x1000` bytes of heap through firmware `ALLOC(0x11CA5EEE0)`, avoiding the non-zero Service Mode range `0x11E5B4000..0x11E5B6000` and the stock control block `0x11E5AAA00`.
 3. **Chinese OSD extended-menu firmware pack ([03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md))** — the unmodified archive from `lumix-s9-end`, generated 2026-12-16 19:53. Choose one of two card configurations and copy its four files (`S9AUTO.BIN` / `S9CORE.BIN` / `S9MOD.PKG` / `S9MOD.TXT`) to the SD card root: config A wakes the extended menu with hotkey `Q` by default; config B keeps the menu/overlay always on. It is a Stage 1 image for baseline 0210 that **writes no camera flash**. All offline gates and rehearsals pass; per section 11 of the [102 SOP](04_osd_developer_docs/102_OSD_Dev_SOP_EN.md), real-device verification on 2026-12-16 has been confirmed by the owner (`--osd 1` live acceptance and runtime hot-plug return-to-card are recorded as verified; a field report JSON / evidence manifest is still pending upstream). See that directory's bilingual README for checksums, previews and caveats. Deploy this pack manually; one-click menu `[4]` deploys only `prores_alli`, and the two packs' files must not be mixed.
+
+### Latest Update: `B_RC26` ([03_osd_firmware_pack/S9_0210_B_RC26.zip](03_osd_firmware_pack/S9_0210_B_RC26.zip))
+
+- **Option B Footer `W/P/S` Diagnostic Capsule**: replaces RC24's invisible `1×1` dots at `y=631` with a color-coded capsule (`x=578..814, y=591..622`); auto-hidden in hex mode.
+- **Compact Status Default & True Red Alert**: defaults to `状态正常` (white) / `状态异常` (true red `#D81E28`), retained on confirm/running footers; toggleable back to hex.
+- **New `2xQ` Double-Tap Wake Mode**: 1st `Q` enters native QMenu; 2nd `Q` within 420 ms swallows `Q` across all 5 slots and enters custom OBS (4 modes total).
+- **Hardened Cold-Boot SD Playback Fix (`__sdfix_tick`)**: integrates CPU3 Linux `sdd.ko+0x1DE4` + `dfs@0x412010` patches, UHS-I stale `bit14` clear, and UHS-II cold-boot `IPC 0x50(1)+(0)` pre-upgrade with release retry; `POINTER=LOADER_SUB` & 96 B report removed; EEPROM isolated.
+- **Checksums & Status**: `S9CORE.BIN` `53,232 B` (`16 B` soft / `12,304 B` hard headroom), zip SHA-256 `738ed165…fa72fda5`; offline Unicorn & static checks pass (`16/16` + `5/5` + `2xQ` + layout), **on-camera verification pending**. See [03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md), [RELEASE_NOTES_B_RC26_EN.md](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md), and [README_EN.md](README_EN.md).
 
 ### Latest OSD features
 

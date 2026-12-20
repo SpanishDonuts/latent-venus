@@ -4,6 +4,35 @@
 
 ## 中文
 
+### 最新更新：`B_RC26`（`S9_0210_B_RC26.zip`，2026-12-21）
+
+![Latent Venus B_RC26 宣传海报](previews/promo_zh_3x4.png)
+
+- 压缩包：[S9_0210_B_RC26.zip](S9_0210_B_RC26.zip)（`37,572 B`，SHA-256：`738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5`）
+- 校验清单：[S9_0210_B_RC26.json](S9_0210_B_RC26.json) · 英文发布说明：[RELEASE_NOTES_B_RC26_EN.md](RELEASE_NOTES_B_RC26_EN.md)
+- 当前状态：**离线 Unicorn 仿真与静态检查全部通过；待上机实测**（不写 Flash / EEPROM）
+
+| 文件 | 大小 | SHA-256 | 说明 |
+| --- | ---: | --- | --- |
+| `S9CORE.BIN` | `53,232 B` | `7b2c65552c498c6c94d28122508a82edd5cccbf0d72f45c85012d6c2448e45b0` | 软余量 `16 B` / 硬余量 `12,304 B` |
+| `S9MOD.PKG` | `49,136 B` | `7646df99f5502685a66dd1129adf68504785454ab25e7966e3403d9c5d419916` | 11 档视频 + 3 档增强解锁 |
+| `S9AUTO.BIN` | `1,148 B` | `068fcbf9a0cb7a88432dd85a84e4b335dfb81cfaad7e17f681306fb9487c1536` | Stage-1 加载器（勿用独立 `sd_playback_fix/S9AUTO.BIN` 覆盖） |
+| `S9MOD.CFG` | `28 B` | `9324b33216dd675de81bf7fef6aa4f8363ae1bb068f60dcb8be8791aba75bce5` | 默认配置 |
+
+**`B_RC26` 核心更新**：
+1. **方案 B 底栏 `W/P/S` 诊断胶囊**：替换 RC24 底边不可见的 `1×1` 像素点（`y=631` 净空），页脚 `x=578..814, y=591..622` 显示琥珀 `W`（唤醒门）/ 青蓝 `P`（图层态）/ 绿 `S`（恢复动作）彩色标签与槽位；切回十六进制时自动隐藏防重叠。
+2. **默认精简状态 + 真彩色着彩**：右下默认显示 `状态正常`（白）/ `状态异常`（真红 `#D81E28`），「待确认」与「执行中」页脚均保留；可在「扩展设置 → 状态显示」切回十六进制。
+3. **新增 `2xQ` 双击 Q 唤醒模式**：共 4 档（`BACK+Q` / `单按Q` / `2xBACK` / `2xQ`）；首击 Q 直通原生 QMenu，420 ms 内次击吞键五槽进自建 OBS；修复 `MENU_WAKE_COUNT` 与启动钳位，持久化重启不重置。
+4. **加固冷启 SD 回放修复（`__sdfix_tick`）**：以非阻塞协作方式集成 CPU3 Linux 4.19.124 `sdd.ko+0x1DE4`（`SD_SPEC4` 误判修复）+ `dfs@0x412010`（防退回放降回 SDR50）+ UHS-I 清 `bit14`（4B 对齐+回读校验）+ UHS-II `IPC 0x50(1)+(0)` 预升档（含释放重试与独立失败状态码）；已移除 `POINTER=LOADER_SUB` 与 96 B 报告区，增设 `init_task` 头哨兵与忙碌计数上限，严格隔离 EEPROM `0x10F810000..0x10F9163FF`。
+5. **离线验证**：`test_rc26_sdfix.py` 16/16、`test_rc25_wake_2xq.py`、`test_rc25_layout.py`、`test_flags.py`、`routes_b.py`、`test_rc7_latency.py` 5/5 全部通过；真机待测项：同步 IPC 实际耗时、释放失败引用计数、高速卡冷启首进回放、底栏 LCD 观感及 `2xQ` 手感。
+
+![B_RC26 OSD 实跑状态图](previews/RC26_osd_states.png)
+![B_RC26 2xQ 唤醒设置](previews/RC26_wake_2xq.png)
+
+---
+
+### 上一版原档（2026-12-16 19:53，保留未改动）
+
 本目录收录 **lumix-s9-end** 工程的最新 OSD 固件包原档（生成时间 **2026-12-16 19:53**），未改动压缩包内任何字节。
 
 - 原始压缩包：[S9MOD_OSD_最新固件包.zip](S9MOD_OSD_最新固件包.zip)
@@ -70,6 +99,20 @@ S9MOD_OSD/
 ---
 
 ## English
+
+### Latest Update: `B_RC26` (`S9_0210_B_RC26.zip`, 2026-12-21)
+
+![Latent Venus B_RC26 English Banner](previews/promo_en_16x9.png)
+
+- Archive: [S9_0210_B_RC26.zip](S9_0210_B_RC26.zip) (`37,572 B`, SHA-256: `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5`)
+- Checksums: [S9_0210_B_RC26.json](S9_0210_B_RC26.json) · Full English notes: [RELEASE_NOTES_B_RC26_EN.md](RELEASE_NOTES_B_RC26_EN.md)
+- Status: **All offline Unicorn A64 emulations and static checks PASS; on-camera verification pending** (zero Flash / EEPROM writes)
+
+**Highlights**: Option B footer `W/P/S` color-coded diagnostic capsule (auto-hidden in hex mode), compact status default (`状态正常` white / `状态异常` true red `#D81E28`, retained on confirm/running footers), new `2xQ` double-tap wake mode (1st `Q` enters native QMenu, 2nd `Q` within 420 ms enters custom OBS), and hardened non-blocking cold-boot SD playback fix (`sdd.ko` + `dfs` + UHS-II `IPC 0x50(1)+(0)` pre-upgrade with release retry; `POINTER=LOADER_SUB` & 96 B report removed; EEPROM isolated). `S9CORE.BIN` = `53,232 B` (`16 B` soft headroom / `12,304 B` hard headroom). Do not mix with `prores_alli` or standalone `sd_playback_fix/S9AUTO.BIN`.
+
+---
+
+### Previous Archive (2026-12-16 19:53, preserved unmodified)
 
 This directory carries the **unmodified** latest OSD firmware package from the **lumix-s9-end** project (generated **2026-12-16 19:53**).
 
