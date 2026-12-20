@@ -1,0 +1,71 @@
+{
+  "pack": "sd_playback_fix",
+  "name": "高速卡回放秒进 + V60 开机直进 UHS-II",
+  "target_firmware": "DC-S9 MC8259 FW 0210",
+  "linux_version": "4.19.124 (CPU3)",
+  "mechanism": "CPU0 RTOS 经共享 Inner-Shareable DDR 别名（VA 0x100000000..0x10F800000 <-> PA 0x400000000..0x40F800000）动态遍历 Linux 4.19.124 三级页表定位 sdd.ko 与 dfs，预检后修补两处原厂逻辑缺陷，执行跨核 dc cvau + dsb ish + ic ialluis；并对 UHS-I 卡清零误置 bit14、对真 UHS-II 卡（OCR[29]=1）在开机阶段调用 RTOS dfs IPC 0x50 预升档至 UHS-II，消除拔电池冷启后第一次回放卡顿。",
+  "ddr_alias": {
+    "ddr_pa_base": "0x400000000",
+    "cpu0_ddr_base": "0x100000000",
+    "linux_ddr_size": "0x0F800000",
+    "linux_linear_base": "0xFFFFFFC000000000",
+    "eeprom_forbidden_range": "0x10F810000..0x10F9163FF"
+  },
+  "linux_anchors": {
+    "linux_text_pa": "0x403880000",
+    "linux_magic_off": "0x38",
+    "linux_magic_u32": "0x644D5241",
+    "swapper_pg_dir_pa": "0x404653000",
+    "modules_head_va": "0xFFFFFF8008CF1E80",
+    "modules_head_pa": "0x4044F1E80",
+    "module_name_off": "0x10",
+    "module_core_base_off": "0x178",
+    "init_tasks_pa": "0x4044DF060",
+    "task_comm_off": "0x2E0",
+    "task_mm_off": "0x50",
+    "mm_pgd_off": "0x40"
+  },
+  "rtos_apis": {
+    "card_init": "0x11CB2ABE0",
+    "task_delay_ms": "0x11C337B9C",
+    "dfs_uhs2_ipc": "0x11C873F00",
+    "dfs_uhs2_ipc_sig0": "0xD10883FF",
+    "dfs_uhs2_ipc_sig20": "0x52800A00",
+    "pointer_slot": "0x11F60B908",
+    "loader_sub": "0x11E5AA494"
+  },
+  "patches": [
+    {
+      "id": "sdd_spec4",
+      "module": "sdd.ko",
+      "desc": "修复 sdd.ko+0x1DE4 将所有 SD 5.0/6.0+ UHS-I 卡（如闪迪黑卡 180M）误判为 UHS-II 强行置位 bit14 的 Bug：orr w0, w0, #0x4000 -> nop；保留前一条 OCR[29] 真 UHS-II 检测",
+      "guard_off": "0x1DDC",
+      "guard_u32": "0x32120000",
+      "qword_off": "0x1DE0",
+      "stock_qword": "0x3212000036100042",
+      "patch_qword": "0xD503201F36100042",
+      "ch0_off": "0x323C8",
+      "ch0_magic_u64": "0x198",
+      "ch0_ocr_off": "0x188",
+      "ch0_flags_off": "0x190",
+      "ch0_mode_off": "0xFC"
+    },
+    {
+      "id": "dfs_keep_uhs2",
+      "module": "/usr/pvc/bin/dfs",
+      "desc": "阻止退出回放时 dfs IPC 0x50(0) 强制把 UHS-II 卡从 tier=2 降回 tier=1（SDR50），避免每次进出回放反复掉电重挂：cbnz w0, 0x411FD8 -> b 0x411FD8",
+      "va": "0x412010",
+      "stock_qword": "0x5280002035FFFE40",
+      "patch_qword": "0x5280002017FFFFF2",
+      "tier_refcnt_va": "0x4833F8"
+    }
+  ],
+  "verification": {
+    "real_camera_date": "2026-12-20",
+    "real_camera_body": "LUMIX DC-S9 FW 0210",
+    "real_camera_cards": [
+      "V60 UHS-II (OCR[29]=1): 拆电池冷启后开机直进 mode=6 (UHS-II)，首次按回放即秒进，拍完立即回放零卡顿",
+      "SanDisk Extreme 180M SD 5.0/6.0+ UHS-I (OCR[29]=0): 清除误置 bit14，拍完按回放秒进，零掉电重挂"
+    ]
+  }
+}
