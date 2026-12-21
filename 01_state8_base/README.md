@@ -77,6 +77,6 @@ python -X utf8 tools/exit_service.py --port COM3
 2. 关机后**拆下电池，静置 30 秒**（彻底断电）。
 3. 装回电池，**正常开机**（不要按 Playback + AF-ON + 方向键下 的服务模式三键组合）。
 
-只有经过「拆卸电池 30 秒彻底断电」这一次完整冷启动，State 8 的开机链（`HOOK 0x11CA5E4C4` → `WRAPPER 0x11E5AA900` → `LOADER 0x11E5AA400`）才会真正挂上，SD 卡根目录的 `S9AUTO.BIN` 及其伴随文件（如 `prores_alli` 的 `S9PRMR.DAT`、单文件 `sd_playback_fix`，或通用 OSD 套件 `B_RC26` / `B_RC26_EN` 的 `S9CORE.BIN` / `S9MOD.PKG` / `S9MOD.CFG`）才会被读取，补丁才生效。
+只有经过「拆卸电池 30 秒彻底断电」这一次完整冷启动，State 8 的开机链（`HOOK 0x11CA5E4C4` → `WRAPPER 0x11E5AA900` → `LOADER 0x11E5AA400`）才会真正挂上，SD 卡根目录的 `S9AUTO.BIN` 及其伴随文件（如 `prores_alli` 的 `S9PRMR.DAT`、单文件 `sd_playback_fix`，或通用 OSD 套件 `B_RC27` / `B_RC27_EN` 的 `S9CORE.BIN` / `S9MOD.PKG` / `S9MOD.CFG`）才会被读取，补丁才生效。
 
 > 判据：服务模式下 `s9.py hookcheck` 仍显示 `patch-absent` 属正常（钩子由 Flash 补丁在正常开机时才写进 RAM）；Flash 是否到位用 `python -X utf8 build/_install.py --probe-state --port COM3`（三块整块 FNV = `96B33CE6 / 2ACB7521 / AC4B8B05`）。

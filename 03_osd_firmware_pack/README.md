@@ -10,34 +10,34 @@
 
 | 语言 / 版本 | 压缩包 | 大小 | `S9CORE.BIN` | 状态 |
 | --- | --- | ---: | ---: | --- |
-| **English UI（纯英文）** | [S9_0210_B_RC26_EN.zip](S9_0210_B_RC26_EN.zip) | `37,689 B` | `53,204 B`（软余量 `44 B`） | 离线已验证；待真机实测 |
-| **中文界面（简体中文）** | [S9_0210_B_RC26.zip](S9_0210_B_RC26.zip) | `37,572 B` | `53,232 B`（软余量 `16 B`） | 离线已验证；待真机实测 |
+| **English UI（纯英文）** | [S9_0210_B_RC27_EN.zip](S9_0210_B_RC27_EN.zip) | `37,267 B` | `53,124 B`（软余量 `124 B`） | 离线已验证；待真机实测 |
+| **中文界面（简体中文）** | [S9_0210_B_RC27.zip](S9_0210_B_RC27.zip) | `37,145 B` | `53,148 B`（软余量 `100 B`） | 离线已验证；待真机实测 |
 | **历史基线（2026-12-16 中文版）** | [S9MOD_OSD_最新固件包.zip](S9MOD_OSD_最新固件包.zip) | `135,748 B` | `43,588 B` | 原档保留；2026-12-16 机主确认真机通过 |
 
-### 最新版本：`B_RC26` 通用多语言扩展菜单（2026-12-21）
+### 最新版本：`B_RC27` 通用多语言扩展菜单（2026-12-21）
 
-![Latent Venus B_RC26 宣传海报](previews/promo_zh_3x4.png)
+> **RC27 变更**：因真机实测存在 bug，彻底移除 **`3K 16:9 120p`（`S15 3K169 120P`，`0x010F`）**——经 `kit.s9mod.pkg.without_profiles(["S15_3k169_120p"])` 重打包 `S9MOD.PKG`（`49,136 → 46,056 B`，`14 → 13` 档），同步更新 `CARRIER_MAP` 与中英文 UI 配置（系统页显示 `13`）。旧 `RC26` 包已移出工作区（可从 Git 历史追溯）。
 
-- 校验清单：[S9_0210_B_RC26_EN.json](S9_0210_B_RC26_EN.json)（英文） · [S9_0210_B_RC26.json](S9_0210_B_RC26.json)（中文）
-- 英文详细发布说明：[RELEASE_NOTES_B_RC26_EN.md](RELEASE_NOTES_B_RC26_EN.md)
+- 校验清单：[S9_0210_B_RC27_EN.json](S9_0210_B_RC27_EN.json)（英文） · [S9_0210_B_RC27.json](S9_0210_B_RC27.json)（中文）
+- 英文详细发布说明：[RELEASE_NOTES_B_RC27_EN.md](RELEASE_NOTES_B_RC27_EN.md)
 - 当前状态：**离线 Unicorn A64 仿真与静态检查全部通过；待上机实测**（不写 Flash / EEPROM）
 
-#### SHA-256 校验（`B_RC26` 双语言包）
+#### SHA-256 校验（`B_RC27` 双语言包）
 
 | 文件 | 大小 | SHA-256 | 说明 |
 | --- | ---: | --- | --- |
-| `S9_0210_B_RC26_EN.zip` | `37,689 B` | `22291a801a8798b928a880d5c189a9d886430c34d9be552edfd8925176cd3895` | 英文 UI 完整包（4 文件） |
-| `S9CORE.BIN`（EN） | `53,204 B` | `e674557b4df94757030423bb4b22f57c5ae145258c33e5e92d6438433a143485` | 纯 ASCII 字符串池（软余量 `44 B` / 硬余量 `12,332 B`） |
-| `S9_0210_B_RC26.zip` | `37,572 B` | `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5` | 中文 UI 完整包（4 文件） |
-| `S9CORE.BIN`（CN） | `53,232 B` | `7b2c65552c498c6c94d28122508a82edd5cccbf0d72f45c85012d6c2448e45b0` | 中文界面核心（软余量 `16 B` / 硬余量 `12,304 B`） |
-| `S9MOD.PKG`（共用） | `49,136 B` | `7646df99f5502685a66dd1129adf68504785454ab25e7966e3403d9c5d419916` | 11 档视频 + 3 档增强解锁（双语字节一致） |
+| `S9_0210_B_RC27_EN.zip` | `37,267 B` | `070847730c4be69f1c32bc93bee02a5b087c5298001af09a6c6ef7b4215d81c8` | 英文 UI 完整包（4 文件） |
+| `S9CORE.BIN`（EN） | `53,124 B` | `1fbd50f10250950895c04a971bdc314b91e03540cb6740985ce6dd36d15d8deb` | 纯 ASCII 字符串池（软余量 `124 B` / 硬余量 `12,412 B`） |
+| `S9_0210_B_RC27.zip` | `37,145 B` | `33fc08bbfc995a384db5db6607de75c630d839ff1c79be1244550aef6d443794` | 中文 UI 完整包（4 文件） |
+| `S9CORE.BIN`（CN） | `53,148 B` | `5e90dadb32669bd5b431520a9d74fe19b7d87d454c2245dbfeb7e13407027635` | 中文界面核心（软余量 `100 B` / 硬余量 `12,388 B`） |
+| `S9MOD.PKG`（共用） | `46,056 B` | `1158bb20d25874c1e057770ae15d3235a7a623aad6d3536c71dc019436ce2d49` | 10 档视频 + 3 档增强解锁（已移除 `0x010F`） |
 | `S9AUTO.BIN`（共用） | `1,148 B` | `068fcbf9a0cb7a88432dd85a84e4b335dfb81cfaad7e17f681306fb9487c1536` | Stage-1 加载器（勿用独立 `sd_playback_fix/S9AUTO.BIN` 覆盖） |
 | `S9MOD.CFG`（共用） | `28 B` | `9324b33216dd675de81bf7fef6aa4f8363ae1bb068f60dcb8be8791aba75bce5` | 默认配置（双语字节一致） |
 
-#### 部署步骤（`B_RC26` / `B_RC26_EN`）
+#### 部署步骤（`B_RC27` / `B_RC27_EN`）
 
 1. 确认相机为 **FW 0210** 且已刷入 **State 8** 底座（服务选择子 `0x9340 = 0`）。
-2. 按所需语言**任选其一**解压：`S9_0210_B_RC26_EN.zip`（英文）或 `S9_0210_B_RC26.zip`（中文）。
+2. 按所需语言**任选其一**解压：`S9_0210_B_RC27_EN.zip`（英文）或 `S9_0210_B_RC27.zip`（中文）。
 3. 将所选包内的 **4 个文件**（`S9AUTO.BIN`、`S9CORE.BIN`、`S9MOD.PKG`、`S9MOD.CFG`）复制到 **SD 卡根目录**。上机前清空旧第三方文件，勿与 `prores_alli`、独立 `sd_playback_fix/S9AUTO.BIN` 或历史 `S9MOD.TXT` 包混用。
 4. 关机后**拆下电池静置 30 秒**，装回电池**正常开机**即可生效。
 5. **回滚**：删除 SD 卡根目录上述 4 个文件，拆下电池静置 30 秒再正常开机。
@@ -59,7 +59,7 @@
 
 **2. 菜单层级与默认位置**
 - 每次唤醒直接进入 **`VIDEO` / `视频模式`** 栏的 **第 1 项**（层级 Level 1）。
-- 共 **4 栏**：`VIDEO`（视频模式，11 档 + 末尾「恢复完全原厂」）、`QUALITY`（画质解锁，3 项独立开关：`S0B` / `S1` / `S18`）、`SETUP`（扩展设置，6 项）、`SYSTEM`（系统管理，5 项）。
+- 共 **4 栏**：`VIDEO`（视频模式，10 档 + 末尾「恢复完全原厂」）、`QUALITY`（画质解锁，3 项独立开关：`S0B` / `S1` / `S18`）、`SETUP`（扩展设置，6 项）、`SYSTEM`（系统管理，5 项）。
 
 **3. 按键操作表**
 
@@ -109,11 +109,12 @@
 5. **纯英文语言包（`S9_0210_B_RC26_EN.zip`）**：完整覆写 `UI_TOKENS` / `TAB_SPEC` / `EXT_SETTINGS` / `SYS_ITEMS_SPEC` / `PROFILE_CATALOG` 与 `flash_menu`，并加入编译期纯 ASCII 校验门禁（零汉字字节泄漏）。
 6. **离线验证**：`test_rc26_sdfix.py` 16/16、`test_rc26_en_ui.py`、`test_rc25_wake_2xq.py`、`test_rc25_layout.py`、`test_flags.py`（72 ops）、`routes_b.py`、`test_rc7_latency.py` 5/5 全部通过；真机待测项：同步 IPC 实际耗时、释放失败引用计数、高速卡冷启首进回放、底栏 LCD 观感及 `2xQ` 手感。
 
-![B_RC26_EN 英文界面实跑验证](previews/RC26_EN_verify.png)
-![B_RC26_EN 系统页](previews/RC26_EN_system.png)
-![B_RC26_EN 十六进制状态模式](previews/RC26_EN_hex.png)
-![B_RC26 中文界面实跑状态图](previews/RC26_osd_states.png)
-![B_RC26 2xQ 唤醒设置](previews/RC26_wake_2xq.png)
+#### 离线验证（`B_RC27` / `B_RC27_EN`）
+- `test_rc27_verify.py` / `test_rc27_en_verify.py`：**PASS**（13 档、`0x010F` 零残留、`y=631` 净空、胶囊/精简状态/红字告警、十六进制隐藏胶囊、`2xQ`、英文纯 ASCII 门禁）
+- `test_rc26_sdfix.py`：**16/16 PASS** · `test_flags.py`：**PASS**（72 ops，`10..12`）· `routes_b.py`：**PASS** · `test_rc7_latency.py`：**5/5 PASS**（`DRAW_SHA256 786f055e…` EN / `01b63d1a…` CN）
+
+![B_RC27_EN 英文界面实跑验收](previews/RC27_EN_verify.png)
+![B_RC27 中文界面实跑验收](previews/RC27_verify.png)
 
 ---
 
@@ -145,34 +146,34 @@
 
 | Edition | Archive | Size | `S9CORE.BIN` | Status |
 | --- | --- | ---: | ---: | --- |
-| **English UI (pure ASCII)** | [S9_0210_B_RC26_EN.zip](S9_0210_B_RC26_EN.zip) | `37,689 B` | `53,204 B` (`44 B` soft free) | Offline verified; on-camera pending |
-| **Chinese UI (Simplified)** | [S9_0210_B_RC26.zip](S9_0210_B_RC26.zip) | `37,572 B` | `53,232 B` (`16 B` soft free) | Offline verified; on-camera pending |
+| **English UI (pure ASCII)** | [S9_0210_B_RC27_EN.zip](S9_0210_B_RC27_EN.zip) | `37,267 B` | `53,124 B` (`124 B` soft free) | Offline verified; on-camera pending |
+| **Chinese UI (Simplified)** | [S9_0210_B_RC27.zip](S9_0210_B_RC27.zip) | `37,145 B` | `53,148 B` (`100 B` soft free) | Offline verified; on-camera pending |
 | **Legacy baseline (2026-12-16 CN)** | [S9MOD_OSD_最新固件包.zip](S9MOD_OSD_最新固件包.zip) | `135,748 B` | `43,588 B` | Preserved unmodified; owner-confirmed on-camera |
 
-### Latest Release: `B_RC26` Universal Multi-Language Extended OSD (2026-12-21)
+### Latest Release: `B_RC27` Universal Multi-Language Extended OSD (2026-12-21)
 
-![Latent Venus B_RC26 English Banner](previews/promo_en_16x9.png)
+> **What changed in `B_RC27`**: Removed buggy **`3K 16:9 120p` (`S15` / `0x010F`)** via canonical `pkg.without_profiles(["S15_3k169_120p"])` repack (`49,136 → 46,056 B`, `14 → 13` profiles). Superseded `B_RC26` remains in Git history.
 
-- Checksums: [S9_0210_B_RC26_EN.json](S9_0210_B_RC26_EN.json) (EN) · [S9_0210_B_RC26.json](S9_0210_B_RC26.json) (CN)
-- Full English notes: [RELEASE_NOTES_B_RC26_EN.md](RELEASE_NOTES_B_RC26_EN.md)
+- Checksums: [S9_0210_B_RC27_EN.json](S9_0210_B_RC27_EN.json) (EN) · [S9_0210_B_RC27.json](S9_0210_B_RC27.json) (CN)
+- Full English notes: [RELEASE_NOTES_B_RC27_EN.md](RELEASE_NOTES_B_RC27_EN.md)
 - Status: **All offline Unicorn A64 emulations and static checks PASS; on-camera verification pending** (zero Flash / EEPROM writes)
 
-#### SHA-256 Checksums (`B_RC26` EN & CN)
+#### SHA-256 Checksums (`B_RC27` EN & CN)
 
 | File | Size | SHA-256 | Notes |
 | --- | ---: | --- | --- |
-| `S9_0210_B_RC26_EN.zip` | `37,689 B` | `22291a801a8798b928a880d5c189a9d886430c34d9be552edfd8925176cd3895` | English UI pack (4 files) |
-| `S9CORE.BIN` (EN) | `53,204 B` | `e674557b4df94757030423bb4b22f57c5ae145258c33e5e92d6438433a143485` | Pure-ASCII pool (`44 B` soft / `12,332 B` hard free) |
-| `S9_0210_B_RC26.zip` | `37,572 B` | `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5` | Chinese UI pack (4 files) |
-| `S9CORE.BIN` (CN) | `53,232 B` | `7b2c65552c498c6c94d28122508a82edd5cccbf0d72f45c85012d6c2448e45b0` | Chinese UI core (`16 B` soft / `12,304 B` hard free) |
-| `S9MOD.PKG` (shared) | `49,136 B` | `7646df99f5502685a66dd1129adf68504785454ab25e7966e3403d9c5d419916` | 11 video modes + 3 quality unlocks |
+| `S9_0210_B_RC27_EN.zip` | `37,267 B` | `070847730c4be69f1c32bc93bee02a5b087c5298001af09a6c6ef7b4215d81c8` | English UI pack (4 files) |
+| `S9CORE.BIN` (EN) | `53,124 B` | `1fbd50f10250950895c04a971bdc314b91e03540cb6740985ce6dd36d15d8deb` | Pure-ASCII pool (`124 B` soft / `12,412 B` hard free) |
+| `S9_0210_B_RC27.zip` | `37,145 B` | `33fc08bbfc995a384db5db6607de75c630d839ff1c79be1244550aef6d443794` | Chinese UI pack (4 files) |
+| `S9CORE.BIN` (CN) | `53,148 B` | `5e90dadb32669bd5b431520a9d74fe19b7d87d454c2245dbfeb7e13407027635` | Chinese UI core (`100 B` soft / `12,388 B` hard free) |
+| `S9MOD.PKG` (shared) | `46,056 B` | `1158bb20d25874c1e057770ae15d3235a7a623aad6d3536c71dc019436ce2d49` | 10 video modes + 3 quality unlocks (`0x010F` removed) |
 | `S9AUTO.BIN` (shared) | `1,148 B` | `068fcbf9a0cb7a88432dd85a84e4b335dfb81cfaad7e17f681306fb9487c1536` | Stage-1 loader (do not replace with standalone `sd_playback_fix/S9AUTO.BIN`) |
 | `S9MOD.CFG` (shared) | `28 B` | `9324b33216dd675de81bf7fef6aa4f8363ae1bb068f60dcb8be8791aba75bce5` | Default config |
 
-#### Manual Deployment (`B_RC26` / `B_RC26_EN`)
+#### Manual Deployment (`B_RC27` / `B_RC27_EN`)
 
 1. Ensure the camera is on **FW 0210** with **State 8** base installed (selector `0x9340 = 0`).
-2. Extract **one** archive: `S9_0210_B_RC26_EN.zip` (English UI) **or** `S9_0210_B_RC26.zip` (Chinese UI).
+2. Extract **one** archive: `S9_0210_B_RC27_EN.zip` (English UI) **or** `S9_0210_B_RC27.zip` (Chinese UI).
 3. Copy all **4 files** (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`) to the SD card root. Clear old third-party files first; never mix with `prores_alli`, standalone `sd_playback_fix/S9AUTO.BIN`, or legacy `S9MOD.TXT` packs.
 4. Power off, **remove the battery for 30 seconds**, reinstall, and boot normally.
 5. **Rollback**: remove the 4 files from the SD card root, remove the battery for 30 seconds, and boot normally.
@@ -189,7 +190,7 @@ Both language archives share identical behavior (EN labels shown; CN labels matc
   - **`2xBACK`**: double-tap `BACK` within 420 ms; 1st tap passes through (held tap never triggers), 2nd tap swallows and opens OSD (also release-guarded).
   - **`2xQ` (new)**: double-tap `Q` within 420 ms; **1st `Q` opens the native QMenu** (held tap never triggers), 2nd `Q` within 420 ms swallows all 5 slots and opens the custom OSD menu.
   - If display/plane gates are busy, the wake request pins and retries up to ~6 s (`500 × 12 ms` backoff), recording the blocked stage in the footer `W/P/S` capsule. On close, key drain clears only keys held at close time until released.
-- **Opens at**: `VIDEO` tab (`Level 1`, row 0). Four tabs total: `VIDEO` (11 modes + `RESTORE ALL STOCK`), `QUALITY` (`S0B` / `S1` / `S18`), `SETUP` (6 settings), `SYSTEM` (5 items).
+- **Opens at**: `VIDEO` tab (`Level 1`, row 0). Four tabs total: `VIDEO` (10 modes + `RESTORE ALL STOCK`), `QUALITY` (`S0B` / `S1` / `S18`), `SETUP` (6 settings), `SYSTEM` (5 items).
 - **Button controls**:
   - **UP / DOWN, Rear Dial, Front Dial**: cycle tabs at Level 0; move cursor (wrap-around) at Level 1.
   - **LEFT**: back to sidebar (Level 0) from Level 1; previous tab at Level 0.
@@ -212,7 +213,7 @@ Both language archives share identical behavior (EN labels shown; CN labels matc
   - Menu codes: `53396F19` OK · `53396F1D` precheck mismatch · `53396F1E` apply fail · `53396F21` busy · `53396F1F` bad row
   - SD-fix codes: `53395301` OK · `533953E2..E9` Linux/`sdd`/`dfs`/map/precheck/verify fail · `533953EA` UHS-II pre-upgrade fail · `533953EB` release retry fail · `533953EC` IPC mismatch · `533953ED` busy timeout
 
-![B_RC26_EN English UI Verification](previews/RC26_EN_verify.png)
+![B_RC27_EN English UI Verification](previews/RC27_EN_verify.png)
 
 ---
 
