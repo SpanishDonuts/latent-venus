@@ -1,7 +1,7 @@
-# Latent Venus — B_RC26 Release Notes (English)
+# Latent Venus — B_RC26 Universal Multi-Language OSD Release Notes (English)
 
 > **Target body & firmware**: Panasonic LUMIX DC-S9 · Firmware `0210`  
-> **Packages**:
+> **Language Packs** (pick one archive; shared features & `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG`):
 > - **English UI**: [`S9_0210_B_RC26_EN.zip`](S9_0210_B_RC26_EN.zip) (`37,689 B`) · SHA-256 `22291a801a8798b928a880d5c189a9d886430c34d9be552edfd8925176cd3895`
 > - **Chinese UI**: [`S9_0210_B_RC26.zip`](S9_0210_B_RC26.zip) (`37,572 B`) · SHA-256 `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5`  
 > **Status**: **Offline verified (Unicorn A64 emulation + static checks); real-camera field test pending**  
@@ -27,8 +27,8 @@
 ### 3. New `2xQ` Double-Tap Wake Mode
 - Added a 4th wake-key option: `BACK+Q` / `Q` / `2xBACK` / **`2xQ`** (rendered as `2XQ` in the 5×7 bitmap font).
 - **1st tap of `Q`**: passes straight through to stock firmware (all 5 slots intact) to open the **native QMenu**, and arms a 420 ms double-tap window (`M3_HW_DBL_TICKS`, shared `__kh_dbl_common` state machine with `2xBACK`).
-- **Held 1st `Q`**: edge-guarded so holding never self-triggers OBS.
-- **2nd tap within 420 ms**: swallows `Q` across all 5 slots and triggers the custom **OBS** menu.
+- **Held 1st `Q`**: edge-guarded so holding never self-triggers the custom OSD menu.
+- **2nd tap within 420 ms**: swallows `Q` across all 5 slots and triggers the custom **OSD** menu.
 - Fixed `MENU_WAKE_COUNT` to read `osd_ui_rc9.json` (`4`) instead of shared `data/osd_ui.json` (`3`), and updated `__hw_prepare_state` clamp from `#2` to `#3` so persisted `2xQ` survives reboot.
 
 ### 4. Hardened Cold-Boot SD Playback Fix (`__sdfix_tick`)
@@ -80,13 +80,14 @@ Integrated directly into `S9CORE.BIN` as a non-blocking cooperative cold-boot he
 
 ## Verification Status
 
-**Offline checks (all PASS on the packaged `S9_0210_B_RC26.zip`):**
-- `test_rc26_sdfix.py`: **16/16 PASS**
-- `test_rc25_wake_2xq.py`: **PASS**
-- `test_rc25_layout.py`: **PASS**
-- `test_flags.py`: **PASS** (72 ops, `53,232 B`)
+**Offline checks (all PASS on both `S9_0210_B_RC26_EN.zip` and `S9_0210_B_RC26.zip`):**
+- `test_rc26_en_ui.py` (EN): **PASS** (`53,204 B`, pure-ASCII string-pool guard verified zero CJK bytes)
+- `test_rc26_sdfix.py`: **16/16 PASS** (EN & CN)
+- `test_rc25_wake_2xq.py` / EN `2xQ` state machine: **PASS**
+- `test_rc25_layout.py` (CN): **PASS**
+- `test_flags.py`: **PASS** (72 ops, `53,204 B` EN / `53,232 B` CN)
 - `routes_b.py`: **PASS** (`bit3 256/256`, `SET`, `worker 1..4`)
-- `test_rc7_latency.py`: **5/5 PASS** (`DRAW_SHA256 3d200e87…`)
+- `test_rc7_latency.py`: **5/5 PASS** (`DRAW_SHA256 fc134d7f…` EN / `3d200e87…` CN)
 
 **Still requiring on-camera verification:**
 - Real-camera cold-boot latency & blocking time of synchronous `IPC 0x50(1)+(0)`

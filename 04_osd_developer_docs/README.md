@@ -2,6 +2,8 @@
 
 本目录同步收录 `lumix-s9-end` 工程 **2026-12-16** 维护基线的 **12 份文档**：4 份中英双语核心 OSD 开发者手册 / 验证 SOP，以及其中直接引用的 8 份上游关联手册。所有文件均为上游原档逐字节拷贝，未改动正文。
 
+> **基线提示**：本目录文档反映的是 2026-12-16 的上游基线（当时为中文 OSD、`S9MOD.TXT`、17 档目录）。当前主推的 **通用多语言 `B_RC26` 扩展 OSD 固件包（英文 / 中文双包、`S9MOD.CFG`、14 档精选、4 档唤醒含 `2xQ`、内置加固版冷启 SD 回放修复）** 请参阅 [../03_osd_firmware_pack/README.md](../03_osd_firmware_pack/README.md)。
+
 ## 核心文档（中英双语）
 
 | 文档 | 内容 |
@@ -40,6 +42,8 @@
 ## English
 
 This directory mirrors **12 documents** from the **lumix-s9-end** project at its **2026-12-16** maintenance baseline: four core bilingual OSD developer manuals / verification SOPs, plus the eight upstream reference manuals they cite directly. Every file is a byte-identical copy of the upstream original; the document bodies are unmodified.
+
+> **Baseline note**: these documents capture the 2026-12-16 upstream baseline (Chinese-only OSD, `S9MOD.TXT`, 17-entry catalog). For the current **universal multi-language `B_RC26` extended OSD packages (English / Chinese packs, `S9MOD.CFG`, curated 14 profiles, 4 wake keys incl. `2xQ`, integrated hardened cold-boot SD playback fix)**, see [../03_osd_firmware_pack/README.md](../03_osd_firmware_pack/README.md).
 
 ### Core documents (bilingual)
 
