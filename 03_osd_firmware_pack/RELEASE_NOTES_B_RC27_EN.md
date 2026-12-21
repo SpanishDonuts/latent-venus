@@ -10,7 +10,7 @@
 
 ## What Changed in `B_RC27` (vs `B_RC26`)
 
-- **Removed `3K 16:9 120p` (`S15 3K169 120P`, `0x010F`)** — reported buggy on real camera:
+- **Removed `3K 16:9 120p` (`S15 3K169 120P`, `0x010F`)** — caused an **intermittent recording freeze** on real camera:
   - Removed cleanly from `S9MOD.PKG` via canonical `kit.s9mod.pkg.without_profiles(["S15_3k169_120p"])` repack (`49,136 B` → **`46,056 B`**, `14` → **`13`** profiles, `op_off`/`data_off`/FNV-1a32 recomputed and verified).
   - Removed `0x010F` from `CARRIER_MAP` in `candidate_b.py` (CN & EN).
   - Removed `0x010F` from `osd_ui_rc9.json` and updated System `PROFILES` / `已加载配置数` display from `14` to **`13`**.

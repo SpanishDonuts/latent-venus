@@ -16,7 +16,7 @@
 
 ### 最新版本：`B_RC27` 通用多语言扩展菜单（2026-12-21）
 
-> **RC27 变更**：因真机实测存在 bug，彻底移除 **`3K 16:9 120p`（`S15 3K169 120P`，`0x010F`）**——经 `kit.s9mod.pkg.without_profiles(["S15_3k169_120p"])` 重打包 `S9MOD.PKG`（`49,136 → 46,056 B`，`14 → 13` 档），同步更新 `CARRIER_MAP` 与中英文 UI 配置（系统页显示 `13`）。旧 `RC26` 包已移出工作区（可从 Git 历史追溯）。
+> **RC27 变更**：因真机实测存在**偶发性录制卡死**，彻底移除 **`3K 16:9 120p`（`S15 3K169 120P`，`0x010F`）**——经 `kit.s9mod.pkg.without_profiles(["S15_3k169_120p"])` 重打包 `S9MOD.PKG`（`49,136 → 46,056 B`，`14 → 13` 档），同步更新 `CARRIER_MAP` 与中英文 UI 配置（系统页显示 `13`）。旧 `RC26` 包已移出工作区（可从 Git 历史追溯）。
 
 - 校验清单：[S9_0210_B_RC27_EN.json](S9_0210_B_RC27_EN.json)（英文） · [S9_0210_B_RC27.json](S9_0210_B_RC27.json)（中文）
 - 英文详细发布说明：[RELEASE_NOTES_B_RC27_EN.md](RELEASE_NOTES_B_RC27_EN.md)
@@ -152,7 +152,7 @@
 
 ### Latest Release: `B_RC27` Universal Multi-Language Extended OSD (2026-12-21)
 
-> **What changed in `B_RC27`**: Removed buggy **`3K 16:9 120p` (`S15` / `0x010F`)** via canonical `pkg.without_profiles(["S15_3k169_120p"])` repack (`49,136 → 46,056 B`, `14 → 13` profiles). Superseded `B_RC26` remains in Git history.
+> **What changed in `B_RC27`**: Removed **`3K 16:9 120p` (`S15` / `0x010F`)** due to an **intermittent recording freeze** on real camera, via canonical `pkg.without_profiles(["S15_3k169_120p"])` repack (`49,136 → 46,056 B`, `14 → 13` profiles). Superseded `B_RC26` remains in Git history.
 
 - Checksums: [S9_0210_B_RC27_EN.json](S9_0210_B_RC27_EN.json) (EN) · [S9_0210_B_RC27.json](S9_0210_B_RC27.json) (CN)
 - Full English notes: [RELEASE_NOTES_B_RC27_EN.md](RELEASE_NOTES_B_RC27_EN.md)

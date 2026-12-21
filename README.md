@@ -67,14 +67,14 @@ latent-venus/                              [根目录：总项目]
    - [prores_alli](02_sd_autostart_packs/prores_alli/README.md)：`S9AUTO.BIN`（1,520 B）+ `S9PRMR.DAT`（2,928 B）双文件包，解锁 ProRes 与 43 项 All-Intra 录像档位。
    - [sd_playback_fix](02_sd_autostart_packs/sd_playback_fix/README.md)：`S9AUTO.BIN`（1,896 B）单文件包，修复 V60 UHS-II / 闪迪 180M 等高速卡拍完回放黑屏卡顿 3~4 秒与冷启首次回放慢（**2026-12-20 DC-S9 2.1 真机已验证**）。
 3. **通用多语言 OSD 扩展菜单固件包（[03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md)）**
-   当前主推 **`B_RC27`** 通用扩展 OSD 菜单（较 RC26 **移除实测存在 bug 的 `3K 16:9 120p` / `0x010F`**）——同一套核心能力与 `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG`，**只需按需选择对应语言包解压至 SD 卡根目录**（不写机身 Flash，不同语言包与独立自启包切勿混用）：
+   当前主推 **`B_RC27`** 通用扩展 OSD 菜单（较 RC26 **移除实测存在偶发性录制卡死的 `3K 16:9 120p` / `0x010F`**）——同一套核心能力与 `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG`，**只需按需选择对应语言包解压至 SD 卡根目录**（不写机身 Flash，不同语言包与独立自启包切勿混用）：
    - **英文界面包（English UI）**：[S9_0210_B_RC27_EN.zip](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip)（`37,267 B`，`S9CORE.BIN` `53,124 B`，软余量 `124 B` / 硬余量 `12,412 B`，纯 ASCII 字符串池编译，SHA-256 `07084773…15d81c8`）
    - **中文界面包（Chinese UI）**：[S9_0210_B_RC27.zip](03_osd_firmware_pack/S9_0210_B_RC27.zip)（`37,145 B`，`S9CORE.BIN` `53,148 B`，软余量 `100 B` / 硬余量 `12,388 B`，SHA-256 `33fc08bb…d443794`）
    - **历史基线原档（2026-12-16 中文版）**：[S9MOD_OSD_最新固件包.zip](03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip)（`135,748 B`，`S9MOD.TXT` 双配置 A/B，保留未改动；据 [102 SOP](04_osd_developer_docs/102_OSD功能开发模块验证SOP.md) 第 11 节，2026-12-16 已由机主确认完成真机验证，现场 JSON 证据待上游补录）。
 
 ### 当前通用 OSD（`B_RC27`）功能简介
 
-- **RC27 变更**：因真机实测存在 bug，已从 `S9MOD.PKG`、`CARRIER_MAP` 与双语菜单中彻底移除 `3K 16:9 120p`（`S15` / `0x010F`），总档位 `14 → 13`（`S9MOD.PKG` `49,136 → 46,056 B`）。
+- **RC27 变更**：因真机实测存在**偶发性录制卡死**，已从 `S9MOD.PKG`、`CARRIER_MAP` 与双语菜单中彻底移除 `3K 16:9 120p`（`S15` / `0x010F`），总档位 `14 → 13`（`S9MOD.PKG` `49,136 → 46,056 B`）。
 - **四栏多语言多级菜单**：视频模式 / 画质解锁 / 扩展设置 / 系统管理（`VIDEO` / `QUALITY` / `SETUP` / `SYSTEM`），底部说明栏与状态栏随所选语言包完整本地化。
 - **方案 B 底栏 `W/P/S` 彩色诊断胶囊**：替换 RC24 不可见的 `1×1` 像素点（`y=631` 净空），页脚 `x=578..814` 直观显示唤醒门 / 图层态 / 恢复动作；十六进制模式下自动隐藏防重叠。
 - **默认精简状态 + 真红字告警**：中文版默认 `状态正常`（白）/ `状态异常`（真红 `#D81E28`）；英文版为 `READY`（白）/ `ERROR`（真红 `#D81E28`），「待确认」与「执行中」页脚均保留，支持设置页切回十六进制（前缀 `状态 ` / `ST `）。
@@ -230,14 +230,14 @@ latent-venus/                              [Repository root]
 2. **Standalone SD-card autostart packs ([02_sd_autostart_packs/README.md](02_sd_autostart_packs/README.md))** — feature patches live in the SD card root: insert to enable, remove to disable, with no repeated flash writes:
    - [prores_alli](02_sd_autostart_packs/prores_alli/README.md): two-file pack (`S9AUTO.BIN` 1,520 B + `S9PRMR.DAT` 2,928 B) unlocking ProRes and 43 All-Intra video modes.
    - [sd_playback_fix](02_sd_autostart_packs/sd_playback_fix/README.md): single-file pack (`S9AUTO.BIN` 1,896 B) eliminating the 3–4 s black-screen playback stall on V60 UHS-II / SanDisk 180M UHS-I cards (**real-device verified on DC-S9 FW 2.1 on 2026-12-20**).
-3. **Universal multi-language OSD extended-menu firmware pack ([03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md))** — **`B_RC27`** (**removed buggy `3K 16:9 120p` / `0x010F`**) ships the same extended OSD engine and `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG` payloads across languages; **pick your preferred language archive and copy its 4 files to the SD card root** (zero Flash writes; never mix language packs or standalone packs):
+3. **Universal multi-language OSD extended-menu firmware pack ([03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md))** — **`B_RC27`** (**removed `3K 16:9 120p` / `0x010F` due to intermittent recording freeze**) ships the same extended OSD engine and `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG` payloads across languages; **pick your preferred language archive and copy its 4 files to the SD card root** (zero Flash writes; never mix language packs or standalone packs):
    - **English UI**: [S9_0210_B_RC27_EN.zip](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip) (`37,267 B`, `S9CORE.BIN` `53,124 B`, `124 B` soft / `12,412 B` hard headroom, pure-ASCII string pool, SHA-256 `07084773…15d81c8`).
    - **Chinese UI**: [S9_0210_B_RC27.zip](03_osd_firmware_pack/S9_0210_B_RC27.zip) (`37,145 B`, `S9CORE.BIN` `53,148 B`, `100 B` soft / `12,388 B` hard headroom, SHA-256 `33fc08bb…d443794`).
    - **Legacy baseline (2026-12-16, Chinese-only)**: [S9MOD_OSD_最新固件包.zip](03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip) (`135,748 B`, `S9MOD.TXT`, Config A/B, preserved unmodified; owner-confirmed on-camera 2026-12-16 per section 11 of [102 SOP](04_osd_developer_docs/102_OSD_Dev_SOP_EN.md), field JSON evidence pending upstream).
 
 ### Current Universal OSD (`B_RC27`) Highlights
 
-- **RC27 fix**: removed `3K 16:9 120p` (`S15` / `0x010F`) due to an on-camera bug — `S9MOD.PKG` repacked canonically (`49,136 → 46,056 B`, `14 → 13` profiles), `CARRIER_MAP` & UI catalogs updated.
+- **RC27 fix**: removed `3K 16:9 120p` (`S15` / `0x010F`) due to an **intermittent recording freeze** on real camera — `S9MOD.PKG` repacked canonically (`49,136 → 46,056 B`, `14 → 13` profiles), `CARRIER_MAP` & UI catalogs updated.
 - **Four-tab multi-language menu**: Video Mode / Quality Unlocks / Extended Setup / System & Reset (`VIDEO` / `QUALITY` / `SETUP` / `SYSTEM`), fully localized per selected language pack.
 - **Option B footer `W/P/S` diagnostic capsule**: replaces RC24's invisible `1×1` dots at `y=631` with a color-coded capsule (`x=578..814, y=591..622`); auto-hidden in hex mode.
 - **Compact status default & true red alert**: defaults to `READY` / `ERROR` (EN) or `状态正常` / `状态异常` (CN), true red `#D81E28` on error, retained on confirm/running footers; toggleable back to hex (`ST ` / `状态 `).

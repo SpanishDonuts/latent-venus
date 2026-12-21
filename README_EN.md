@@ -10,7 +10,7 @@
 
 ## Latest Release: `B_RC27` — Universal Multi-Language OSD Menu
 
-> **What changed in `B_RC27`**: Removed `3K 16:9 120p` (`S15` / `0x010F`) due to an on-camera bug (`S9MOD.PKG` canonically repacked `49,136 → 46,056 B`, **`14 → 13`** profiles). Superseded `B_RC26` remains in Git history.
+> **What changed in `B_RC27`**: Removed `3K 16:9 120p` (`S15` / `0x010F`) due to an **intermittent recording freeze** on real camera (`S9MOD.PKG` canonically repacked `49,136 → 46,056 B`, **`14 → 13`** profiles). Superseded `B_RC26` remains in Git history.
 
 Pick **one** language archive and copy its 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`) to the SD card root:
 
@@ -26,7 +26,7 @@ Pick **one** language archive and copy its 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, 
 
 | What's in `B_RC27` | Details |
 | --- | --- |
-| **Removed Buggy Mode** | Dropped `3K 16:9 120p` (`S15` / `0x010F`); `S9MOD.PKG` = `46,056 B` (`13` profiles) |
+| **Removed Unstable Mode** | Dropped `3K 16:9 120p` (`S15` / `0x010F`, intermittent recording freeze); `S9MOD.PKG` = `46,056 B` (`13` profiles) |
 | **Option B Footer `W/P/S` Capsule** | Color-coded wake/plane/recovery indicator (`x=578..814, y=591..622`); auto-hidden in hex mode |
 | **Compact Status Default** | `READY` / `ERROR` (EN) or `状态正常` / `状态异常` (CN), true red `#D81E28` on error; toggleable to hex |
 | **4 Wake Modes (incl. `2xQ`)** | `BACK+Q` (default) / `Q` / `2xBACK` / `2xQ` (1st `Q` opens native QMenu; 2nd `Q` within 420 ms opens custom OSD) |
