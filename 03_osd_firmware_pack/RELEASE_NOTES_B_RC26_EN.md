@@ -107,6 +107,47 @@ Integrated directly into `S9CORE.BIN` as a non-blocking cooperative cold-boot he
 ![B_RC26 OSD States](previews/RC26_osd_states.png)
 ![B_RC26 2xQ Wake Setting](previews/RC26_wake_2xq.png)
 
+## Usage & Controls (`B_RC26` / `B_RC26_EN`)
+
+### Wake Modes (`SETUP → WAKE KEY`, persisted across reboots)
+| Option | Action | Behavior |
+| --- | --- | --- |
+| **`BACK+Q` (default)** | Hold `BACK` + press `Q` | Level-latched combo; single `BACK` or `Q` passes straight through to stock with zero delay. Holding `BACK` across the open boundary is release-guarded so it will not close the menu prematurely. |
+| `Q` | Single tap `Q` | Level-latched; swallows all 5 Bank 0 slots (incl. `+0x2C`) and opens the custom OSD menu. |
+| `2xBACK` | Double-tap `BACK` (420 ms) | 1st tap passes through (held tap never triggers); 2nd tap swallows and opens OSD (release-guarded). |
+| `2xQ` (new) | Double-tap `Q` (420 ms) | **1st `Q` opens the native QMenu** (held tap never triggers); 2nd `Q` swallows all 5 slots and opens the custom OSD menu. |
+
+If the display or OSD plane gate is busy, the request retries for up to ~6 s (`500 × 12 ms` backoff) and records the last blocked stage in the footer `W/P/S` capsule. On close, key drain masks only keys held at close time until physically released.
+
+### Button Map & Two-Stage Safety Commit
+The menu opens directly inside the **`VIDEO`** tab (`Level 1`, row 0). Four tabs: `VIDEO` (11 modes + `RESTORE ALL STOCK`), `QUALITY` (`S0B`, `S1`, `S18`), `SETUP` (6 items), `SYSTEM` (5 items).
+
+| Button | Level 0 (Sidebar) | Level 1 (Item List) |
+| --- | --- | --- |
+| **UP / DOWN, Rear Dial, Front Dial** | Cycle tabs (wraps) | Move cursor (wraps) |
+| **LEFT** | Previous tab (wraps) | Return to sidebar (`Level 0`) |
+| **RIGHT** | Enter list (row 0) | `VIDEO`: flip pages (6/page, `1/2 ↔ 2/2`); `SETUP`: cycle option; others: no-op |
+| **`SET` (`OK`)** | Enter list (row 0) | `VIDEO`/`QUALITY`: **stage row** (no RAM write; press same row again to undo); `SETUP`: cycle option; `SYSTEM`: execute action (restore stages via half-press) |
+| **Half-press Shutter** | Close menu | **Confirm & commit** staged change (`VIDEO`/`QUALITY`/restore) and close menu (or just close if nothing staged) |
+| **`BACK`** | Cancel & close | **Cancel staged change** (zero RAM write) and close immediately |
+| **Full-press Shutter / `REC`** | Emergency close | **Cancel & close immediately** (same-tick priority: **`FULL SHUTTER / REC` > `BACK` > `HALF SHUTTER`**) |
+
+> While staged, the row shows `PICK` (`已选`) and the footer changes to `HALF:OK  OK:UNDO  BACK:EXIT` (`半按快门确认  OK:还原选择  BACK:退出`). `SYSTEM → CLOSE MENU` exits while keeping active mods.
+
+### Extended Setup Defaults (`SETUP`, persisted)
+- `BG STYLE`: **`DARK`** / `BLACK` / `GLASS`
+- `STATUS BAR`: **`SHORT`** (capsule + `READY`/`ERROR`) / `HEX` (hides capsule, shows `ST XXXXXXXX`)
+- `WAKE KEY`: **`BACK+Q`** / `Q` / `2xBACK` / `2xQ`
+- `AUTO LOAD`: **`AUTO`** / `MANUAL`
+- `SAFE GUARD` (read-only): `STRICT` · `FW ANCHOR` (read-only): `OK`
+
+### Diagnostic Capsule (`W / P / S`) & Status Codes
+- **`W`** (amber, 3 blocks): last blocked wake gate (`0` none / `1` hw display gate / `2` OSD plane gate / `3` direct open fail)
+- **`P`** (cyan, 7 blocks, lit only when `W==2`): last sampled plane state (`0..7`)
+- **`S`** (green, 2 blocks, lit only when `W==2`): recovery action sent (`0` none / `1` `OSD_REFRESH_VA` / `2` 4-channel `P06_PLANE_END`)
+- **Common menu codes**: `53396F19` OK · `53396F1D` precheck mismatch · `53396F1E` apply failure · `53396F21` busy · `53396F1F` invalid row
+- **SD-fix codes**: `53395301` OK · `533953E2` Linux wait · `533953E3` `sdd.ko` wait · `533953E4` `sdd` sig fail · `533953E5` `ch0` fail · `533953E6` `dfs` wait · `533953E7` `dfs` map wait · `533953E8` precheck fail · `533953E9` verify fail · `533953EA` UHS-II pre-upgrade fail · `533953EB` release retry fail · `533953EC` IPC fingerprint mismatch · `533953ED` busy timeout
+
 ## Deployment (Manual)
 1. Ensure the camera body is on **FW 0210** with **State 8** base installed (service selector `0x9340 = 0`).
 2. Extract **one** archive — `S9_0210_B_RC26_EN.zip` (English UI) or `S9_0210_B_RC26.zip` (Chinese UI) — and copy **all 4 files** (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`) to the SD card root. Clear old third-party files first; **do not** mix with `prores_alli` or standalone `sd_playback_fix/S9AUTO.BIN`.

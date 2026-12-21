@@ -42,6 +42,64 @@
 4. 关机后**拆下电池静置 30 秒**，装回电池**正常开机**即可生效。
 5. **回滚**：删除 SD 卡根目录上述 4 个文件，拆下电池静置 30 秒再正常开机。
 
+#### `B_RC26` 使用说明（默认唤醒与完整操作逻辑）
+
+> **界面默认语言**：英文包（`S9_0210_B_RC26_EN.zip`）与中文包（`S9_0210_B_RC26.zip`）操作逻辑完全一致，仅 UI 文案不同。
+
+**1. 唤醒方式（共 4 档，默认 `BACK+Q`，设置持久化跨重启保留）**
+
+| 档位 | 操作 | 触发与透传逻辑 |
+| --- | --- | --- |
+| **`BACK+Q`（默认）** | 同时按下 `BACK` + `Q` | 电平锁存（避免首帧边沿丢失）；**单按 `BACK` 或单按 `Q` 零延迟直通原厂**。开窗瞬间若仍按住 `BACK`，会自动屏蔽秒关直至物理松手 |
+| `Q` / `单按Q` | 单击 `Q` | 电平锁存并吞掉 Bank 0 五个键位槽（含 `+0x2C`），直接打开自建 OSD |
+| `2xBACK` | 420 ms 内双击 `BACK` | 首击透传原厂（长按不触发），420 ms 窗内次击吞键打开自建 OSD（开窗同样防误关） |
+| `2xQ`（RC25/RC26 新增） | 420 ms 内双击 `Q` | **首击 `Q` 透传进入原生 QMenu**（长按不触发）；420 ms 窗内次击吞掉五槽并打开自建 OSD |
+
+> 唤醒门若因显示管线忙/图层未归零而暂时拦住，后台最多轮询重试约 6 秒（`500 × 12 ms` 退避），并在页脚 `W/P/S` 胶囊记录最后一次阻塞阶段。菜单关闭后按物理松手沿排水，**不会**误吞紧随其后的新按键。
+
+**2. 菜单层级与默认位置**
+- 每次唤醒直接进入 **`VIDEO` / `视频模式`** 栏的 **第 1 项**（层级 Level 1）。
+- 共 **4 栏**：`VIDEO`（视频模式，11 档 + 末尾「恢复完全原厂」）、`QUALITY`（画质解锁，3 项独立开关：`S0B` / `S1` / `S18`）、`SETUP`（扩展设置，6 项）、`SYSTEM`（系统管理，5 项）。
+
+**3. 按键操作表**
+
+| 按键 | Level 0（左侧栏） | Level 1（右侧列表） |
+| --- | --- | --- |
+| **上 / 下、后拨轮、前拨轮** | 上下循环切换栏目 | 上下循环移动光标（支持首尾回绕） |
+| **左（`LEFT`）** | 切到上一栏（回绕） | 返回左侧栏（Level 0），焦点停在当前栏 |
+| **右（`RIGHT`）** | 进入右侧列表（第 1 项） | `VIDEO` 栏：**翻页**（每页 6 项，1/2 ↔ 2/2）；`SETUP` 栏：**循环切换当前项**；其余栏无动作 |
+| **`SET`（`OK`）** | 进入右侧列表（第 1 项） | `VIDEO`/`QUALITY`：**暂存选中**（再按同行取消）；`SETUP`：循环切换偏好；`SYSTEM`：执行系统项（还原原厂同样走半按确认） |
+| **半按快门** | 若无暂存直接关窗 | **提交并写入**暂存项（`VIDEO`/`QUALITY`/还原），随后关闭菜单 |
+| **`BACK`** | 取消暂存并关闭菜单 | **取消暂存**（不写内存）并立即关闭菜单 |
+| **全按快门 / `REC`** | 紧急关闭菜单 | **立即取消暂存并关窗**（优先保障抓拍） |
+
+> 同帧按键优先级：**`全按快门 / REC` > `BACK` > `半按快门`**。
+
+**4. 两段式安全提交（防误触）**
+- 在实机上按 `SET` 选中视频档或画质开关时，**不会立即改写固件内存**，只进入「待确认」态：该行右侧显示 **`PICK` / `已选`** 徽章，页脚切换为 **`HALF:OK  OK:UNDO  BACK:EXIT` / `半按快门确认  OK:还原选择  BACK:退出`**。
+- 再按一次 `SET`（同行）：撤销选中；改选其他行：替换暂存目标；**半按快门**：正式写入并关窗；**`BACK` / 全按快门 / `REC`**：放弃写入直接退出。
+- `VIDEO` 栏末项「恢复完全原厂」与 `SYSTEM` 栏「一键还原原厂」在实机上均走两段式半按确认；`SYSTEM → 关闭扩展菜单` 保留当前已激活档位直接退出 OSD；`目标固件版本` / `已加载配置数` / `免责声明` 为只读信息项。
+
+**5. 扩展设置（`SETUP` / `扩展设置`，均持久化保存）**
+
+| 项 | 选项（默认值加粗） | 作用 |
+| --- | --- | --- |
+| `BG STYLE` / 背景风格 | **`DARK`（深色半透）** / `BLACK`（纯黑实底） / `GLASS`（通透悬浮） | 切换 OSD 面板底色透明度 |
+| `STATUS BAR` / 状态显示 | **`SHORT`（精简状态）** / `HEX`（十六进制） | 精简态显示 `W/P/S` 胶囊 + `READY`/`ERROR`；十六进制态隐藏胶囊并显示 8 位状态码 |
+| `WAKE KEY` / 唤醒按键 | **`BACK+Q`** / `Q`（单按Q） / `2xBACK` / `2xQ` | 切换唤醒热键组合 |
+| `AUTO LOAD` / 开机自启 | **`AUTO`（自动加载）** / `MANUAL`（手动触发） | 控制开机是否自动恢复上次已保存的档位 |
+| `SAFE GUARD` / 安全护栏 | `STRICT`（严格拦截，只读） | 写前预检与内存边界护栏常开 |
+| `FW ANCHOR` / 固件锚点 | `OK`（零冲突，只读） | 固件序言指纹校验通过 |
+
+**6. 页脚诊断胶囊（`W / P / S`）与状态码速查**
+- 精简状态模式下，页脚 `x=578..814` 显示三组色块（十六进制模式自动隐藏防重叠）；「待确认」与「执行中」页脚均会保留胶囊与右下状态：
+  - **`W`（琥珀，3 格）**：上次关窗后唤醒门阻塞阶段（`0` 无 / `1` 显示硬件门 / `2` 图层门 / `3` 开窗直调失败）
+  - **`P`（青蓝，7 格）**：仅 `W==2` 时点亮，表示 `M3_PLANE_LAST` 图层采样值（`0..7`）
+  - **`S`（翠绿，2 格）**：仅 `W==2` 时点亮，表示恢复动作（`0` 无 / `1` 已发刷新 / `2` 已向四通道发收尾）
+- 右下状态：精简态为 **`READY` / `状态正常`**（白）或 **`ERROR` / `状态异常`**（真红 `#D81E28`）；十六进制态前缀为 `ST ` / `状态 `：
+  - 菜单常用码：`53396F19` 正常 · `53396F1D` 预检不符 · `53396F1E` 应用失败 · `53396F21` 忙碌 · `53396F1F` 行号无效
+  - SD 修复码：`53395301` 成功 · `533953E2..E9` Linux/`sdd`/`dfs`/映射/预检/回读异常 · `533953EA` UHS-II 预升档失败 · `533953EB` 释放重试失败 · `533953EC` IPC 指纹不符 · `533953ED` 忙碌超时
+
 #### `B_RC26` 核心更新
 
 1. **方案 B 底栏 `W/P/S` 诊断胶囊**：替换 RC24 底边不可见的 `1×1` 像素点（`y=631` 净空），页脚 `x=578..814, y=591..622` 显示琥珀 `W`（唤醒门）/ 青蓝 `P`（图层态）/ 绿 `S`（恢复动作）彩色标签与槽位；切回十六进制时自动隐藏防重叠。
@@ -120,6 +178,39 @@
 5. **Rollback**: remove the 4 files from the SD card root, remove the battery for 30 seconds, and boot normally.
 
 **Highlights**: Option B footer `W/P/S` color-coded diagnostic capsule (auto-hidden in hex mode), compact status default (`READY` / true red `ERROR` in EN; `状态正常` / `状态异常` in CN, retained on confirm/running footers), new `2xQ` double-tap wake mode (1st `Q` enters native QMenu, 2nd `Q` within 420 ms enters the custom OSD menu), and hardened non-blocking cold-boot SD playback fix (`sdd.ko` + `dfs` + UHS-II `IPC 0x50(1)+(0)` pre-upgrade with release retry; `POINTER=LOADER_SUB` & 96 B report removed; EEPROM isolated).
+
+#### `B_RC26` Usage Guide (Wake Modes & Controls)
+
+Both language archives share identical behavior (EN labels shown; CN labels match 1:1):
+
+- **Wake modes (4 options, persisted across reboots; default `BACK+Q`)**:
+  - **`BACK+Q` (default)**: level-latched combo; single `BACK` or single `Q` passes straight through to stock firmware with zero delay. Holding `BACK` across the open boundary is latched to prevent accidental immediate close until released.
+  - **`Q`**: level-latched single `Q`; swallows all 5 Bank 0 slots (including `+0x2C`) and opens the custom OSD menu.
+  - **`2xBACK`**: double-tap `BACK` within 420 ms; 1st tap passes through (held tap never triggers), 2nd tap swallows and opens OSD (also release-guarded).
+  - **`2xQ` (new)**: double-tap `Q` within 420 ms; **1st `Q` opens the native QMenu** (held tap never triggers), 2nd `Q` within 420 ms swallows all 5 slots and opens the custom OSD menu.
+  - If display/plane gates are busy, the wake request pins and retries up to ~6 s (`500 × 12 ms` backoff), recording the blocked stage in the footer `W/P/S` capsule. On close, key drain clears only keys held at close time until released.
+- **Opens at**: `VIDEO` tab (`Level 1`, row 0). Four tabs total: `VIDEO` (11 modes + `RESTORE ALL STOCK`), `QUALITY` (`S0B` / `S1` / `S18`), `SETUP` (6 settings), `SYSTEM` (5 items).
+- **Button controls**:
+  - **UP / DOWN, Rear Dial, Front Dial**: cycle tabs at Level 0; move cursor (wrap-around) at Level 1.
+  - **LEFT**: back to sidebar (Level 0) from Level 1; previous tab at Level 0.
+  - **RIGHT**: enter list from Level 0; on `VIDEO` flip pages (6 rows/page, `1/2 ↔ 2/2`); on `SETUP` cycle highlighted setting; no-op elsewhere.
+  - **`SET` (`OK`)**: enter list from Level 0; on `VIDEO`/`QUALITY` **stage row** (press again on same row to undo); on `SETUP` cycle setting; on `SYSTEM` run item (restore stages via half-press).
+  - **Half-press Shutter**: **confirm & commit** staged change (`VIDEO`/`QUALITY`/restore) and close menu (or just close if nothing staged).
+  - **`BACK`**: cancel staged selection (zero RAM write) and close menu immediately.
+  - **Full-press Shutter / `REC`**: emergency cancel & close (same-tick priority: **`FULL SHUTTER / REC` > `BACK` > `HALF SHUTTER`**).
+- **Two-stage safety commit**: on hardware, pressing `SET` on a video/quality row only stages it (`PICK` badge, footer `HALF:OK  OK:UNDO  BACK:EXIT`). Nothing touches firmware RAM until you **half-press the shutter**. `SYSTEM → CLOSE MENU` exits while keeping active mods.
+- **Extended Setup (`SETUP`, persisted; defaults in bold)**:
+  - `BG STYLE`: **`DARK`** / `BLACK` / `GLASS`
+  - `STATUS BAR`: **`SHORT`** (shows `W/P/S` capsule + `READY`/`ERROR`) / `HEX` (hides capsule, shows `ST XXXXXXXX`)
+  - `WAKE KEY`: **`BACK+Q`** / `Q` / `2xBACK` / `2xQ`
+  - `AUTO LOAD`: **`AUTO`** / `MANUAL`
+  - `SAFE GUARD` (RO): `STRICT` · `FW ANCHOR` (RO): `OK`
+- **Footer `W/P/S` capsule & status codes**:
+  - `W` (amber, 3 blocks): last blocked wake gate (`0` none / `1` hw display gate / `2` OSD plane gate / `3` direct open fail)
+  - `P` (cyan, 7 blocks, lit when `W==2`): last plane state (`0..7`)
+  - `S` (green, 2 blocks, lit when `W==2`): recovery sent (`0` none / `1` refresh / `2` 4-channel `P06_PLANE_END`)
+  - Menu codes: `53396F19` OK · `53396F1D` precheck mismatch · `53396F1E` apply fail · `53396F21` busy · `53396F1F` bad row
+  - SD-fix codes: `53395301` OK · `533953E2..E9` Linux/`sdd`/`dfs`/map/precheck/verify fail · `533953EA` UHS-II pre-upgrade fail · `533953EB` release retry fail · `533953EC` IPC mismatch · `533953ED` busy timeout
 
 ![B_RC26_EN English UI Verification](previews/RC26_EN_verify.png)
 

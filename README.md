@@ -82,6 +82,20 @@ latent-venus/                              [根目录：总项目]
 - **内置加固版冷启 SD 回放修复（`__sdfix_tick`）**：以非阻塞协作方式集成 CPU3 Linux 4.19.124 `sdd.ko+0x1DE4` + `dfs@0x412010` 双补丁、UHS-I 清 `bit14` 与 UHS-II 冷启 `IPC 0x50(1)+(0)` 预升档（含释放重试与独立失败状态码）；已移除 `POINTER=LOADER_SUB` 与 96 B 报告，严格隔离 EEPROM 禁区。
 - **验证状态**：`B_RC26` 中/英文包均已通过全部离线 Unicorn A64 仿真与静态检查（含纯 ASCII 零汉字泄漏门禁），**`B_RC26` 整包待真机实测**（独立单文件 `sd_playback_fix` 已于 2026-12-20 真机验证）。详情与预览图见 [03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md) 及 [英文说明](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md)。
 
+### `B_RC26` OSD 使用说明（快速上手）
+
+- **默认唤醒**：**同时按 `BACK + Q`**（电平锁存，单按 `BACK` 或 `Q` 零延迟直通原厂；开窗时按住 `BACK` 会防误关直至松手）。可在「扩展设置 → 唤醒按键」改为 `Q`、`2xBACK` 或 **`2xQ`**（420 ms 内双击 `Q`：首击进原生 QMenu，次击进自建 OSD）；设置跨重启保留。
+- **默认入口**：唤醒后直接进入 `VIDEO` / `视频模式` 第 1 项（共 4 栏：视频模式 / 画质解锁 / 扩展设置 / 系统管理）。
+- **核心操作**：
+  - **上 / 下、前/后拨轮**：移动光标（Level 1）或切换栏目（Level 0），首尾回绕。
+  - **左（`LEFT`）**：从列表退回左侧栏，或在侧栏切至上一栏。
+  - **右（`RIGHT`）**：从侧栏进入列表；在 `VIDEO` 栏**翻页**（6 项/页）；在 `SETUP` 栏循环切换选项。
+  - **`SET`（`OK`）**：视频档 / 画质开关**先暂存不写入**（显示 `PICK`/`已选`，页脚提示 `HALF:OK  OK:UNDO  BACK:EXIT` / `半按快门确认`）；再按同行撤销；在 `SETUP` 栏直接切换偏好。
+  - **半按快门**：**确认并提交**暂存变更后关窗（无暂存则直接关窗）。
+  - **`BACK` / 全按快门 / `REC`**：**取消暂存（零写入）并立即关窗**。同帧优先级：`全按快门/REC > BACK > 半按快门`。
+- **扩展设置默认值**：背景 `DARK`（深色半透）、状态栏 `SHORT`（精简状态：`W/P/S` 胶囊 + `READY`/`ERROR` 或 `状态正常`/`状态异常`，切 `HEX` 可看 8 位码并自动隐藏胶囊）、唤醒 `BACK+Q`、开机自启 `AUTO`（自动加载）。
+- **完整按键表、诊断胶囊 `W/P/S` 含义与状态码速查**：见 [03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md)。
+
 ### 开发者文档
 
 [04_osd_developer_docs](04_osd_developer_docs/README.md) 收录 `lumix-s9-end` 工程 **2026-12-16** 维护基线的 4 份中英双语核心 OSD 开发者手册 / 验证 SOP 以及 8 份上游关联手册（共 12 份原档逐字节拷贝）：
@@ -229,6 +243,20 @@ latent-venus/                              [Repository root]
 - **Curated 14-profile catalog**: 11 video modes (auto PAL/NTSC/24Hz carrier selection; S2 6K 3:2 carriers fixed) + 3 independent quality unlocks (`S0B` ProRes/All-I menu, `S1` video zero-NR, `S18` true 14-bit RAW photo).
 - **Integrated hardened cold-boot SD playback fix (`__sdfix_tick`)**: non-blocking cooperative CPU3 Linux 4.19.124 `sdd.ko+0x1DE4` + `dfs@0x412010` patches, UHS-I stale `bit14` clear, and UHS-II cold-boot `IPC 0x50(1)+(0)` pre-upgrade with release retry; `POINTER=LOADER_SUB` & 96 B report removed; EEPROM isolated.
 - **Verification status**: both `B_RC26_EN` and `B_RC26` pass all offline Unicorn A64 emulations and static checks (including the pure-ASCII zero-CJK string-pool guard on EN); **on-camera verification of the integrated `B_RC26` packs is pending** (standalone `sd_playback_fix` was real-device verified 2026-12-20). See [03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md), [RELEASE_NOTES_B_RC26_EN.md](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md), and [README_EN.md](README_EN.md).
+
+### `B_RC26` OSD Quick Usage Guide
+
+- **Default wake**: press **`BACK + Q` together** (level-latched; single `BACK` or `Q` passes straight through to stock firmware, and holding `BACK` across open won't trigger instant close). Switchable under `SETUP → WAKE KEY` to `Q`, `2xBACK`, or **`2xQ`** (double-tap `Q` within 420 ms: 1st tap opens native QMenu, 2nd tap opens the custom OSD); persisted across reboots.
+- **Opens at**: `VIDEO` tab, row 0 (4 tabs total: `VIDEO` / `QUALITY` / `SETUP` / `SYSTEM`).
+- **Controls**:
+  - **UP / DOWN, Rear & Front Dials**: move cursor (Level 1) or switch tabs (Level 0), wrap-around.
+  - **LEFT**: return to sidebar (Level 0) from list, or previous tab at Level 0.
+  - **RIGHT**: enter list from sidebar; flip pages on `VIDEO` (6 rows/page); cycle option on `SETUP`.
+  - **`SET` (`OK`)**: on `VIDEO`/`QUALITY`, **stages only** (zero RAM write, shows `PICK` badge + `HALF:OK  OK:UNDO  BACK:EXIT`); press again on same row to undo. On `SETUP`, cycles preference immediately.
+  - **Half-press Shutter**: **confirms & commits** the staged change and closes (or just closes if nothing staged).
+  - **`BACK` / Full Shutter / `REC`**: **cancels without writing** and closes immediately. Same-tick priority: **`FULL SHUTTER / REC` > `BACK` > `HALF SHUTTER`**.
+- **Setup defaults**: `BG STYLE = DARK`, `STATUS BAR = SHORT` (`W/P/S` capsule + `READY`/`ERROR`; switch to `HEX` to hide capsule and show 8-digit code), `WAKE KEY = BACK+Q`, `AUTO LOAD = AUTO`.
+- **Full button map, `W/P/S` capsule legend & status codes**: see [03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md) and [RELEASE_NOTES_B_RC26_EN.md](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md).
 
 ### Developer documentation
 

@@ -34,6 +34,22 @@ Pick **one** language archive and copy its 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, 
 
 > The previous 2026-12-16 Chinese-only baseline (`03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip`, `S9MOD.TXT`, Config A/B, owner-confirmed on-camera 2026-12-16) is preserved untouched alongside `B_RC26`.
 
+## `B_RC26` OSD Usage & Controls
+
+- **Default wake**: press **`BACK + Q` together** (level-latched; single `BACK` or `Q` passes straight through to stock firmware, and holding `BACK` across open will not accidentally close the menu).
+- **Wake options (`SETUP → WAKE KEY`, persisted across reboots)**:
+  - **`BACK+Q` (default)** · **`Q`** (single tap, swallows all 5 Bank 0 slots) · **`2xBACK`** (double-tap within 420 ms) · **`2xQ`** (new: 1st `Q` enters native QMenu, 2nd `Q` within 420 ms enters custom OSD; held taps never trigger).
+  - If display/plane gates are busy, the wake request retries up to ~6 s (`500 × 12 ms` backoff) and reports the last blocked stage in the footer `W/P/S` capsule.
+- **Navigation (opens at `VIDEO` tab, row 0)**:
+  - **UP / DOWN, Rear Dial, Front Dial**: move cursor with wrap-around (Level 1) or cycle tabs (Level 0).
+  - **LEFT**: back to sidebar (Level 0) from list, or previous tab at Level 0.
+  - **RIGHT**: enter list from sidebar; flip pages on `VIDEO` (6 rows/page, `1/2 ↔ 2/2`); cycle option on `SETUP`.
+  - **`SET` (`OK`)**: on `VIDEO`/`QUALITY`, **stages only** (`PICK` badge, zero RAM write; press again on same row to undo). On `SETUP`, cycles setting immediately. On `SYSTEM`, runs action (restore stages via half-press; `CLOSE MENU` keeps active mods).
+  - **Half-press Shutter**: **confirms & commits** staged change and closes menu (or simply closes if nothing staged).
+  - **`BACK` / Full Shutter / `REC`**: **cancels without writing** and closes immediately. Same-tick priority: **`FULL SHUTTER / REC` > `BACK` > `HALF SHUTTER`**.
+- **Setup defaults**: `BG STYLE = DARK` (`DARK`/`BLACK`/`GLASS`), `STATUS BAR = SHORT` (`SHORT`/`HEX`), `WAKE KEY = BACK+Q`, `AUTO LOAD = AUTO` (`AUTO`/`MANUAL`); read-only `SAFE GUARD = STRICT` and `FW ANCHOR = OK`.
+- **Status codes & `W/P/S` capsule legend**: `W` (0–3 wake gate), `P` (0–7 plane state when `W==2`), `S` (0–2 recovery sent when `W==2`); full code table in [`03_osd_firmware_pack/README.md`](03_osd_firmware_pack/README.md) and [`RELEASE_NOTES_B_RC26_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md).
+
 ## Components Summary
 
 | Directory | Purpose | Status |
