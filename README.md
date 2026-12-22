@@ -211,6 +211,8 @@ latent-venus/                              [Repository root]
     └── 100_项目结构与文档地图.md          Referenced manual: directory map, kit modules, reading order
 ```
 
+> **New:** [05_hdr_toolkit/](05_hdr_toolkit/README.md) holds the computer-side HDR bracket merge (RW2 in, linear DNG out) and the V-Log stop false color LUT. It runs on a computer only and does not touch the camera.
+
 ### Design overview
 
 1. **Persistent flash layer ([01_state8_base/README.md](01_state8_base/README.md))** — a one-time 8-step flash write (`install-1..7` + `update-1`, state 0 → state 8) hooks the normal boot chain `HOOK 0x11CA5E4C4` → `WRAPPER 0x11E5AA900` → `LOADER 0x11E5AA400`. Before writing it verifies the `DC-S9 / FW 0210` fingerprint and probes the current flash state read-only (preventing duplicate writes or recovery from torn intermediate states); a `finally` block wipes scratch RAM and releases the serial port.
