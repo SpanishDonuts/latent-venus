@@ -49,3 +49,19 @@ def test_new_pixels_and_previews_round_trip(tmp_path):
     size = out.stat().st_size
     assert size % 512 == 0
     assert rw2.size_tag(rw2.root(bytearray(out.read_bytes()))).get(0x122) == size   # RAW Processing checks it
+
+
+def test_camera_look_reproduces_the_camera_preview():
+    """Learn the look from a camera RW2, render that same RW2: it should match its own preview."""
+    import io
+
+    from PIL import Image
+
+    from venus_hdr.camlook import CameraLook
+
+    look = CameraLook.learn(SAMPLE)
+    assert look.warp is not None and look.warp.residual_px < 0.5
+    ours = np.asarray(look.render(SAMPLE).reduce(8), np.float32)
+    jpg = rw2.root(bytearray(open(SAMPLE, "rb").read())).get(0x127)
+    cam = np.asarray(Image.open(io.BytesIO(jpg)).convert("RGB").reduce(8), np.float32)
+    assert np.abs(ours - cam)[cam.max(-1) < 245].mean() < 3.0

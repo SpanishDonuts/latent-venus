@@ -62,15 +62,16 @@ def _cmd_merge(a) -> int:
     print(f"wrote {a.output} ({a.container}: black {cont.black.max():.0f}, white {cont.white:.0f}) "
           f"in {time.time() - t0:.1f} s")
     if a.rw2:
-        from .rw2 import render_preview, rewrite_rw2, root
+        from .rw2 import rewrite_rw2
 
         same = container_for(ref, "same")
         rw2_mosaic = encode_mosaic(res.linear, same, dither=not a.no_dither, seed=a.seed)
         info = rewrite_rw2(ref.path, rw2_mosaic, a.rw2)
         if a.rw2_previews:
-            tmpl = bytearray(Path(ref.path).read_bytes())
-            preview = render_preview(a.rw2, match_jpeg=root(tmpl).get(0x127))
-            info = rewrite_rw2(ref.path, rw2_mosaic, a.rw2, previews=preview)
+            from .camlook import CameraLook
+
+            look = CameraLook.learn(ref.path)       # the reference's own preview shows the camera's look
+            info = rewrite_rw2(ref.path, rw2_mosaic, a.rw2, previews=look.render(a.rw2))
         print(f"wrote {a.rw2} (template {Path(ref.path).name}, previews {'rebuilt' if a.rw2_previews else 'kept'}, "
               f"{info['bytes']} bytes)")
     return 0

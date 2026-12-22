@@ -23,7 +23,7 @@ images. Writing RW2 also needs a C++17 compiler for the vendored encoder. No cam
 ```bash
 cd 05_hdr_toolkit
 pip install -r requirements.txt
-python -m pytest -q tests                      # 20 tests, about 1 s (+2 RW2 tests with a sample)
+python -m pytest -q tests                      # 22 tests, about 1 s (+3 RW2 tests with a sample)
 
 # merge a bracket (any order, any count >= 2)
 python -m venus_hdr merge P1000293.RW2 P1000294.RW2 P1000295.RW2 -o merged.dng \
@@ -119,8 +119,15 @@ replaces only the raw stripes, and optionally the two embedded JPEG previews.
   unchanged differs from the original only in padding bytes.
 - **Previews:** with `--rw2-previews`, the 1920x1280 preview (which carries
   the EXIF block and its thumbnail) and the 6000x4000 preview are rendered
-  from the merge with LibRaw. Their brightness is matched to the camera's
-  own preview.
+  from the merge. `venus_hdr/camlook.py` learns how the camera rendered the
+  reference frame, from that frame's own preview: the Photo Style or LUT the
+  camera applied (a 3x3 matrix and tone curve, refined by a 25^3 3D LUT),
+  and the camera's lens correction (a radial model fitted to tile shifts).
+  Because the merge sits on the reference's scale, the same look applies to
+  it. On P1000294, the rebuilt preview is within about 1 level of the
+  camera's own, and lines up with it to 0.1-0.2 px. Learned on P1000294, it
+  predicts the camera's previews of P1000293/295 within 1.5-2.1 levels, and
+  the camera's RAW Processing of the merge within 1.8 levels.
 - **Control file:** `bench/rw2_mark_test.py` writes a copy of a camera RW2
   with a visible text mark in its raw data. If the camera's RAW Processing
   shows the mark, it decoded the rewritten data.
@@ -184,6 +191,7 @@ base-ISO bracket arrives.
 | `venus_hdr/rawio.py`, `tiffmeta.py` | loading RW2/DNG; EXIF exposure from RW2 (inside the embedded JPEG) and DNG |
 | `venus_hdr/dng.py` | minimal 16-bit CFA DNG writer (LibRaw reads it back bit-exact) |
 | `venus_hdr/rw2.py` | RW2 rewriter (Pana8 stripes, previews, EXIF thumbnail) |
+| `venus_hdr/camlook.py` | learns the camera's look and lens correction from a preview |
 | `third_party/lumet/` | Lumet's Pana8 encoder source (MIT), built locally |
 | `bench/rw2_mark_test.py` | control RW2 with a visible mark in its raw data |
 | `venus_hdr/vlog.py`, `falsecolor.py`, `legend.py` | V-Log/V-Gamut maths, LUT generator, legend |
@@ -201,15 +209,22 @@ base-ISO bracket arrives.
   noise, which only makes the weights a little more conservative.
 - The DNG carries the reference frame's colour matrix (from LibRaw) and white
   balance. It has no embedded preview and no lens corrections.
-- RW2 output: the first camera test failed because the file-size tag was
-  stale. A second set of test files with the fix is out for testing. Output
-  is limited to the template's own 12-bit container.
+- RW2 output works on the camera (2026-12-22): RAW Processing opens the
+  rewritten files, shows a mark drawn into the raw data, and renders the
+  merge with 30-50% less shadow noise than the single frame at +2 EV.
+  Highlights are the shortest frame's, so a plain brightness raise clips
+  them as before: use Highlight/Shadow or i.Dynamic Range in RAW Processing.
+- Output is limited to the template's own 12-bit container. A 14-bit
+  container (or 14-bit values companded into 12-bit codes with the Pana8
+  decoder curve, tags 0x39/0x3A) is on hold: LibRaw reads the curve tags
+  differently from the decoder code it ships, and fails on code differences
+  of 4096 or more, so a real 14-bit S9 RW2 is needed to settle the format.
 
 ## Next steps
 
-1. **On-camera RW2 test.** Check that the camera's RAW Processing and
-   real-time LUTs open the rewritten files (P1009001-3). If they do, a
-   12-bit native RW2 output works today.
+1. **14-bit RW2.** Get one 14-bit RW2 from the S9 (lumix-s9-mod's 14-bit
+   stills) to learn how the camera codes 14-bit data, then write the merge
+   in that container.
 2. A **base-ISO tripod bracket** (ideally 5 shots, 1 EV, plus the same scene
    with the 14-bit mod) to replace the assumed sensor numbers.
 3. **Camera side, read-only:** find where the camera's RW2 writer takes its
