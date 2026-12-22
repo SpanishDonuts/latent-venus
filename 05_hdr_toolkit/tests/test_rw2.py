@@ -46,4 +46,6 @@ def test_new_pixels_and_previews_round_trip(tmp_path):
     rw2.rewrite_rw2(SAMPLE, new, out, previews=Image.new("RGB", (6000, 4000), (90, 80, 70)))
     with rawpy.imread(str(out)) as r:
         assert np.array_equal(r.raw_image, new)
-    assert out.stat().st_size % 512 == 0
+    size = out.stat().st_size
+    assert size % 512 == 0
+    assert rw2.size_tag(rw2.root(bytearray(out.read_bytes()))).get(0x122) == size   # RAW Processing checks it

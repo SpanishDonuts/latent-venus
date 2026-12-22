@@ -15,6 +15,9 @@ What the S9 does, measured on P1000294.RW2 (12-bit):
 - the 1920x1280 preview (0x2E) carries the EXIF APP1 block with a 160x120
   thumbnail; the 6000x4000 preview (0x127) has no APP segments; both sit
   before the raw data, 512-byte aligned
+- tag 0x64 points to a small IFD whose tag 0x122 holds the file's own size
+  in bytes. Playback ignores it, but RAW Processing refuses a file whose
+  size does not match (seen on camera, 2026-12-22)
 
 Encoding uses Lumet's MIT Pana8 encoder (third_party/lumet), which with the
 camera's table, stripes and zero rows reproduces the camera's raw data byte
@@ -101,6 +104,14 @@ def codec_layout(d: IFD) -> dict:
         raise ValueError("unexpected stripe layout")
     return {"width": w, "height": h, "bits": d.get(0xA), "widths": widths, "lefts": lefts,
             "huffman": d.array(0x40, "I")}
+
+
+def size_tag(d: IFD) -> IFD | None:
+    """The IFD (pointed to by tag 0x64) whose tag 0x122 is the file size, if present."""
+    if 0x64 not in d.tags:
+        return None
+    sub = IFD(d.b, d.get(0x64))
+    return sub if 0x122 in sub.tags else None
 
 
 def find_encoder() -> Path:
@@ -208,6 +219,9 @@ def rewrite_rw2(template_path: str | Path, mosaic: np.ndarray, out_path: str | P
     d = root(bytearray(tb))
     layout = codec_layout(d)
     stripes = encode_stripes(np.asarray(mosaic, dtype=np.uint16), layout)
+    sized = size_tag(d)
+    if sized is not None and sized.get(0x122) != len(tb):
+        raise ValueError("tag 0x122 is not the template's file size: unknown layout")
     small_pos, big_pos = d.tags[0x2E][3], d.tags[0x127][3]
     if not small_pos < big_pos < d.get(0x118):
         raise ValueError("unexpected order of previews and raw data")
@@ -235,6 +249,8 @@ def rewrite_rw2(template_path: str | Path, mosaic: np.ndarray, out_path: str | P
     d.set_array(0x46, "I", bits)
     d.set_int(0x118, offsets[0])
     _pad(b, 512)
+    if sized is not None:
+        size_tag(d).set_int(0x122, len(b))
     Path(out_path).write_bytes(bytes(b))
     return {"bytes": len(b), "stripe_offsets": offsets, "stripe_bits": bits}
 

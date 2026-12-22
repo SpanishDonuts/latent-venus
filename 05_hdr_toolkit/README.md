@@ -110,6 +110,9 @@ replaces only the raw stripes, and optionally the two embedded JPEG previews.
   - 4 rows of zeros after the 4016 image rows in each stripe
   - stripes aligned to 32 bytes, with exact bit counts in tag 0x46, and the
     file padded to 512 bytes
+  - the file's own size in bytes, in tag 0x122 of the small IFD that tag
+    0x64 points to. Playback ignores it, but RAW Processing refuses a file
+    whose size doesn't match (first camera test, 2026-12-22)
 - **Encoder:** Lumet's MIT Pana8 encoder, vendored in `third_party/lumet`.
   With the camera's table and stripe layout plus the 4 zero rows, it
   reproduces the camera's raw data byte for byte. Re-encoding P1000294
@@ -198,8 +201,9 @@ base-ISO bracket arrives.
   noise, which only makes the weights a little more conservative.
 - The DNG carries the reference frame's colour matrix (from LibRaw) and white
   balance. It has no embedded preview and no lens corrections.
-- The RW2 output is untested on the camera so far (test files handed over
-  2026-12-22). It is limited to the template's own 12-bit container.
+- RW2 output: the first camera test failed because the file-size tag was
+  stale. A second set of test files with the fix is out for testing. Output
+  is limited to the template's own 12-bit container.
 
 ## Next steps
 
