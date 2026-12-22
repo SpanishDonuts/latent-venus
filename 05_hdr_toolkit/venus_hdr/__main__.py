@@ -61,6 +61,18 @@ def _cmd_merge(a) -> int:
           f"shadows +{rep.shadow_gain_vs_middle_stops:.2f} stops (before container rounding)")
     print(f"wrote {a.output} ({a.container}: black {cont.black.max():.0f}, white {cont.white:.0f}) "
           f"in {time.time() - t0:.1f} s")
+    if a.rw2:
+        from .rw2 import render_preview, rewrite_rw2, root
+
+        same = container_for(ref, "same")
+        rw2_mosaic = encode_mosaic(res.linear, same, dither=not a.no_dither, seed=a.seed)
+        info = rewrite_rw2(ref.path, rw2_mosaic, a.rw2)
+        if a.rw2_previews:
+            tmpl = bytearray(Path(ref.path).read_bytes())
+            preview = render_preview(a.rw2, match_jpeg=root(tmpl).get(0x127))
+            info = rewrite_rw2(ref.path, rw2_mosaic, a.rw2, previews=preview)
+        print(f"wrote {a.rw2} (template {Path(ref.path).name}, previews {'rebuilt' if a.rw2_previews else 'kept'}, "
+              f"{info['bytes']} bytes)")
     return 0
 
 
@@ -118,6 +130,10 @@ def main(argv=None) -> int:
     m.add_argument("--no-dither", action="store_true")
     m.add_argument("--no-baseline", action="store_true", help="do not set DNG BaselineExposure")
     m.add_argument("--seed", type=int, default=0)
+    m.add_argument("--rw2", help="also write an RW2: the reference frame's file with the merged raw data "
+                                   "(same container as the reference)")
+    m.add_argument("--rw2-previews", action="store_true",
+                   help="rebuild the RW2's embedded JPEG previews from the merge (default: keep the reference's)")
     m.add_argument("--make", default="Panasonic")
     m.add_argument("--model", default="DC-S9")
     m.set_defaults(fn=_cmd_merge)

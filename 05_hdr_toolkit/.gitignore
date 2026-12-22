@@ -1,1 +1,4 @@
 *.dng
+*.RW2
+*.rw2
+third_party/lumet/encode_pana8

@@ -8,19 +8,22 @@ the method can be proven before any of it moves into the camera:
   the longest frame's clean shadows, with no tone mapping and no "HDR look".
   For now the output is DNG. The target is a native RW2 that the camera's
   RAW Processing and real-time LUTs accept (see *Next steps*).
+- **RW2 writer** (`--rw2`): puts the merge back into a copy of the
+  reference frame's own RW2, encoded exactly the way the S9 encodes it, so
+  the camera's RAW Processing can open it (on-camera test pending).
 - **Venus Stops false color**: a 33-point `.cube` LUT for V-Log that paints
   each stop from 18 % grey in its own colour. The camera can load it as a
   real-time LUT.
 
 Pure Python + numpy. `rawpy` (LibRaw) reads raw files and Pillow draws the
-images. No camera access is needed and nothing here touches the firmware.
+images. Writing RW2 also needs a C++17 compiler for the vendored encoder. No camera access is needed and nothing here touches the firmware.
 
 ## Quick start
 
 ```bash
 cd 05_hdr_toolkit
 pip install -r requirements.txt
-python -m pytest -q tests                      # 20 tests, about 1 s
+python -m pytest -q tests                      # 20 tests, about 1 s (+2 RW2 tests with a sample)
 
 # merge a bracket (any order, any count >= 2)
 python -m venus_hdr merge P1000293.RW2 P1000294.RW2 P1000295.RW2 -o merged.dng \
@@ -28,6 +31,11 @@ python -m venus_hdr merge P1000293.RW2 P1000294.RW2 P1000295.RW2 -o merged.dng \
 
 # false color LUT for the camera, plus a legend image
 python -m venus_hdr lut -o VSTOPS.cube --legend VSTOPS_legend.png
+
+# the same merge, also written as an RW2 on the reference frame's file
+# (build the encoder once: see third_party/lumet/README.md)
+python -m venus_hdr merge P1000293.RW2 P1000294.RW2 P1000295.RW2 -o merged.dng \
+    --rw2 P1009003.RW2 --rw2-previews
 
 # what the loader and the noise estimator see in a file
 python -m venus_hdr info P1000295.RW2
@@ -90,6 +98,35 @@ Stock 12-bit RW2, ISO 4000, f/4.5, 1/100 + 1/50 + 1/25 s:
 - Noise at ISO 4000: `var = 0.281 * level + 0.82 DN^2`. A frame-to-frame
   measurement agreed within 7 %.
 
+## Writing the merge as an RW2
+
+`venus_hdr/rw2.py` takes the bracket's reference RW2 as a template and keeps
+every tag, the MakerNote, the lens tables and the codec parameters. It
+replaces only the raw stripes, and optionally the two embedded JPEG previews.
+
+- **What the S9 writes** (RawFormat 8, measured on P1000294):
+  - two stripes, 3168 + 2848 px wide, delta + Huffman coded with the table
+    in tag 0x40, and identity linearisation
+  - 4 rows of zeros after the 4016 image rows in each stripe
+  - stripes aligned to 32 bytes, with exact bit counts in tag 0x46, and the
+    file padded to 512 bytes
+- **Encoder:** Lumet's MIT Pana8 encoder, vendored in `third_party/lumet`.
+  With the camera's table and stripe layout plus the 4 zero rows, it
+  reproduces the camera's raw data byte for byte. Re-encoding P1000294
+  unchanged differs from the original only in padding bytes.
+- **Previews:** with `--rw2-previews`, the 1920x1280 preview (which carries
+  the EXIF block and its thumbnail) and the 6000x4000 preview are rendered
+  from the merge with LibRaw. Their brightness is matched to the camera's
+  own preview.
+- **Control file:** `bench/rw2_mark_test.py` writes a copy of a camera RW2
+  with a visible text mark in its raw data. If the camera's RAW Processing
+  shows the mark, it decoded the rewritten data.
+- **Tests:** `tests/test_rw2.py` needs a camera RW2, which is not in the
+  repo. Run it with `VENUS_RW2_SAMPLE=/path/to/file.RW2`.
+
+The merge goes into the reference frame's 12-bit container, so the
+"12-bit RW2" column below applies until a 14-bit container is possible.
+
 ## How much range a bracket buys, per output container
 
 `python bench/dr_wedge.py` simulates a grey step wedge and measures, on the
@@ -143,6 +180,9 @@ base-ISO bracket arrives.
 | `venus_hdr/align.py`, `noise.py`, `bayer.py` | alignment, noise model, Bayer block helpers |
 | `venus_hdr/rawio.py`, `tiffmeta.py` | loading RW2/DNG; EXIF exposure from RW2 (inside the embedded JPEG) and DNG |
 | `venus_hdr/dng.py` | minimal 16-bit CFA DNG writer (LibRaw reads it back bit-exact) |
+| `venus_hdr/rw2.py` | RW2 rewriter (Pana8 stripes, previews, EXIF thumbnail) |
+| `third_party/lumet/` | Lumet's Pana8 encoder source (MIT), built locally |
+| `bench/rw2_mark_test.py` | control RW2 with a visible mark in its raw data |
 | `venus_hdr/vlog.py`, `falsecolor.py`, `legend.py` | V-Log/V-Gamut maths, LUT generator, legend |
 | `venus_hdr/simulate.py` | synthetic scenes and brackets for the tests and benches |
 | `bench/dr_wedge.py` | dynamic range per container (table above) |
@@ -158,14 +198,14 @@ base-ISO bracket arrives.
   noise, which only makes the weights a little more conservative.
 - The DNG carries the reference frame's colour matrix (from LibRaw) and white
   balance. It has no embedded preview and no lens corrections.
-- The output is a DNG, not an RW2 yet.
+- The RW2 output is untested on the camera so far (test files handed over
+  2026-12-22). It is limited to the template's own 12-bit container.
 
 ## Next steps
 
-1. **RW2 rewrite test.** Encode the merge in Panasonic raw format 8 (Lumet's
-   MIT `encode_pana8` is the starting point), splice it into a copy of the
-   reference RW2, and check that the camera's RAW Processing and real-time
-   LUTs open it. If so, a 12-bit RW2 output is possible today.
+1. **On-camera RW2 test.** Check that the camera's RAW Processing and
+   real-time LUTs open the rewritten files (P1009001-3). If they do, a
+   12-bit native RW2 output works today.
 2. A **base-ISO tripod bracket** (ideally 5 shots, 1 EV, plus the same scene
    with the 14-bit mod) to replace the assumed sensor numbers.
 3. **Camera side, read-only:** find where the camera's RW2 writer takes its
