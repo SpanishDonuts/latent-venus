@@ -27,6 +27,9 @@ SENTINEL, STACK, STACK_SIZE, HEAP, HEAP_SIZE = 0x140000000, 0x141000000, 0x80000
 MS = 24_000
 FILES, MANIFEST = build_pack.build()
 CARD_ERROR = 0xFFFFFFFF
+#: A read that starts at the end of the file is an error, not 0 (lower layer 0xA407, both file systems).  A read that starts
+#: before the end returns what is left.  The second camera run stopped here: version 1.1 read on to find the end.
+READ_AT_END = 0x8000000B
 #: The firmware's ALLOC serves one pool of 0x4000 bytes; each block costs 0x10 more, sizes are rounded up to 0x10.
 #: The first camera run stopped here: version 1.0 asked for 0x5900.
 POOL_SIZE, POOL_OVERHEAD = 0x4000, 0x10
@@ -141,6 +144,8 @@ class Camera:
         data = self.files.get(self.cstr(a[0]).decode().upper().replace("A:\\", ""))
         if data is None:
             return CARD_ERROR
+        if not data:
+            return READ_AT_END
         data = data[:a[2] & 0xFFFFFFFF]
         self._into_block(a[1], a[2] & 0xFFFFFFFF)
         self.uc.mem_write(a[1], data)
@@ -171,6 +176,8 @@ class Camera:
         forced = self.on_read(len(self.reads))
         if forced is not None:
             return forced
+        if pos >= len(data):
+            return READ_AT_END
         part = data[pos:pos + size]
         self.uc.mem_write(a[1], part)
         self.open_file[2] = pos + len(part)

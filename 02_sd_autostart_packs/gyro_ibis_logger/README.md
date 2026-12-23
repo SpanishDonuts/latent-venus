@@ -1,8 +1,8 @@
 # gyro_ibis_logger · 陀螺仪 + IBIS 记录 SD 自启包 / Gyro + IBIS logger autostart pack（DC-S9 FW 0210）
 
-> **状态：1.1 版仅通过离线测试，尚未上机。** 1.0 版于 2026-12-22 首次上机：装载器正常运行，但申请内存失败（`ERROR 4`），没有安装任何东西。1.1 版不再申请内存。记录器本体（`lumix-s9-mod` 提交 `c0e9943`）已在真机上以串口方式验证。
+> **状态：1.2 版仅通过离线测试，尚未上机。** 1.0 和 1.1 版于 2026-12-22 上机：装载器正常运行，但分别停在 `ERROR 4`（申请内存失败）和 `ERROR 5`（多读了一次文件末尾），没有安装任何东西。两个原因都已修正。记录器本体（`lumix-s9-mod` 提交 `c0e9943`）已在真机上以串口方式验证。
 >
-> **Status: version 1.1 has passed offline tests only and has not run on a camera.** Version 1.0 had its first camera run on 2026-12-22: the loader ran, but its memory request failed (`ERROR 4`) and nothing was installed. Version 1.1 requests no memory. The logger itself (`lumix-s9-mod` commit `c0e9943`) is camera-proven when armed over serial.
+> **Status: version 1.2 has passed offline tests only and has not run on a camera.** Versions 1.0 and 1.1 ran on a camera on 2026-12-22. The loader started, but stopped with `ERROR 4` (memory request failed) and `ERROR 5` (one read too many at the end of the file), so nothing was installed. Both causes are fixed. The logger itself (`lumix-s9-mod` commit `c0e9943`) is camera-proven when armed over serial.
 
 [中文](#中文) · [English](#english)
 
@@ -43,7 +43,7 @@
 **第一步：内存检查（唯一必须先做的检查）**
 
 1. 若串口版记录器仍在运行，它会随拆电池消失；不要同时使用。
-2. 清空卡根目录的旧 `S9AUTO.BIN` 等第三方文件和旧的 `S9GYRO.TXT`，复制 `sd_root/` 的 3 个文件（从 1.0 版升级时 3 个都要换）。
+2. 清空卡根目录的旧 `S9AUTO.BIN` 等第三方文件和旧的 `S9GYRO.TXT`，复制 `sd_root/` 的 3 个文件（升级时 3 个都要换）。
 3. 关机，**拆电池 30 秒**，装回，正常开机。
 4. 正常使用约 5 分钟：录几条（含一条 1 分钟以上）、回放、进菜单、拍几张照片。停止录像后等 20 秒再关机。
 5. 读卡上的 `S9GYRO.TXT`。通过的标准：
@@ -66,7 +66,7 @@
 
 拆电池 30 秒，在电脑上删除卡里的 `S9AUTO.BIN`（或换一张卡），再开机。本包只存在于内存和 SD 卡中。相机无法启动时步骤相同。
 
-`S9GYRO 1.1: NOT INSTALLED, ERROR n, DETAIL xxxxxxxx`：2 固件字不符（其他固件，或 OSD 已生效）；3 钩子位置已被改动；5 / 6 / 7 `S9GYRO.DAT` 缺失或读取失败 / 格式错误（含 1.0 版旧文件）/ 校验失败；8 钩子回读失败。`DETAIL` 是最后一次检查读到的值，请原样发回。除 8 以外，这些情况都没有改动任何固件内存。
+`S9GYRO 1.2: NOT INSTALLED, ERROR n, DETAIL …, SECTOR …, CONFIG …`：2 固件字不符（其他固件，或 OSD 已生效）；3 钩子位置已被改动；5 / 6 / 7 `S9GYRO.DAT` 缺失或读取失败 / 格式错误（含 1.0 版旧文件）/ 校验失败；8 钩子回读失败。请把整行原样发回：`DETAIL` 是最后一次检查读到的值；`SECTOR` 首位是第几遍（1 检查，2 复制），第二位是调用（1 打开，2 读取），其余是块号；`CONFIG` 是读取 `S9GYRO.CFG` 的结果。除 8 以外，这些情况都没有改动任何固件内存。
 
 ### 不能与其他包同时使用
 
@@ -114,7 +114,7 @@ With `6K30`, `4K24` and `AUTO`, memory holds about 144 s in total for all clips 
 **Step 1: memory check (the one check that has to come first)**
 
 1. If the serial version of the logger is still armed, removing the battery clears it. Do not use both.
-2. Remove old third-party files such as `S9AUTO.BIN`, and any old `S9GYRO.TXT`, from the card root. Copy the 3 files from `sd_root/` (when updating from 1.0, replace all three).
+2. Remove old third-party files such as `S9AUTO.BIN`, and any old `S9GYRO.TXT`, from the card root. Copy the 3 files from `sd_root/` (when updating, replace all three).
 3. Switch off, **take the battery out for 30 seconds**, put it back, start normally.
 4. Use the camera for about 5 minutes: a few clips (one over a minute), playback, menus, a few photos. After the last recording wait 20 seconds, then switch off.
 5. Read `S9GYRO.TXT`. It passes if it says:
@@ -137,7 +137,7 @@ If `changed blocks` is not 0, or `not blank` is above 2, **do not go on to step 
 
 Take the battery out for 30 seconds, delete `S9AUTO.BIN` from the card on a computer (or use another card), and start again. The pack exists only in RAM and on the card. Do the same if the camera does not start.
 
-`S9GYRO 1.1: NOT INSTALLED, ERROR n, DETAIL xxxxxxxx`: 2 firmware words differ (other firmware, or the OSD is active); 3 a hook site was already changed; 5 / 6 / 7 `S9GYRO.DAT` missing or unreadable / malformed (also a 1.0 file) / checksum wrong; 8 hook readback failed. `DETAIL` is the last value a check looked at; send it back unchanged. In every case except 8, no firmware memory was changed.
+`S9GYRO 1.2: NOT INSTALLED, ERROR n, DETAIL …, SECTOR …, CONFIG …`: 2 firmware words differ (other firmware, or the OSD is active); 3 a hook site was already changed; 5 / 6 / 7 `S9GYRO.DAT` missing or unreadable / malformed (also a 1.0 file) / checksum wrong; 8 hook readback failed. Send the whole line back unchanged. `DETAIL` is the last value a check looked at. In `SECTOR`, the first digit is the pass (1 check, 2 copy), the second the call (1 open, 2 read), the rest the block number. `CONFIG` is the result of reading `S9GYRO.CFG`. In every case except 8, no firmware memory was changed.
 
 ### Not combinable with the other packs
 
@@ -160,7 +160,9 @@ supervisor, about once a second, in front of the logger's scheduler
   5. measured frame rate -> JSONL page for the clip about to be written; S9GYRO.TXT when the logger is idle
 ```
 
-**Why 1.0 failed.** The firmware's `ALLOC` (`0x11CA5EEE0`) serves a pool of only `0x4000` bytes, set up at `0x11CA5EEB0`. Version 1.0 asked for `0x5900`, which cannot fit even when the pool is empty; running the firmware's own allocator code offline gives the same 0. Version 1.1 reads the file 512 bytes at a time into the unused end of the `0x800` block State 8's loader has already allocated. It calls the open, read and close functions that `CARD_READ` (`0x11CB246A0`) is made of; the firmware's console prints files the same way.
+**Why 1.0 failed.** The firmware's `ALLOC` (`0x11CA5EEE0`) serves a pool of only `0x4000` bytes, set up at `0x11CA5EEB0`. Version 1.0 asked for `0x5900`, which cannot fit even when the pool is empty; running the firmware's own allocator code offline gives the same 0. Since version 1.1 the loader reads the file 512 bytes at a time into the unused end of the `0x800` block State 8's loader has already allocated. It calls the open, read and close functions that `CARD_READ` (`0x11CB246A0`) is made of; the firmware's console prints files the same way.
+
+**Why 1.1 failed.** In this firmware a read that starts exactly at the end of a file is an error: the FAT and exFAT readers return `0xA407`, which the read function (`0x11CB23BF0`) reports as `0x8000000B`. Version 1.1 read once more after the last block to find the end. Version 1.2 reads exactly the number of blocks the header announces. With this behaviour added, the offline camera model reproduces the 1.1 camera result word for word.
 
 | Address | Use |
 | --- | --- |
@@ -186,12 +188,12 @@ Needs `keystone-engine`, `unicorn` and `capstone`. The tests run the real ARM64 
 
 ### UNCERTAIN（真机待测 / open until tested on a camera）
 
-The first run (1.0) showed that State 8 starts `S9AUTO.BIN` in a normal boot, that the firmware words and hook sites are as expected, and that a card-root file can be written there. Still open:
+The first two runs showed that State 8 starts `S9AUTO.BIN` in a normal boot, that the firmware words and hook sites are as expected, that `S9GYRO.DAT` can be opened there, and that a card-root file can be written. Still open:
 
 1. **Memory in a normal boot.** `0x11E5B8000..0x11E676000` has no known reference in the firmware image and was unchanged in service mode. Normal boot is not proven. Step 1 settles this; it cannot see something that only reads the region.
 2. **P09 timing.** When it is unpacked is unknown. The supervisor waits, and `S9GYRO.TXT` reports when it was ready.
 3. **Scheduler hook in a normal boot.** Proven only when armed over serial. Step 1 tests it; the live and frame hooks are first tested in step 2.
-4. **Reading in steps.** The three file functions are read from the firmware image; calling them one by one from this pack has not run on a camera. An error is reported as `ERROR 5`.
+4. **Reading in steps.** Opening the file worked on the camera. That all blocks arrive there intact is not shown yet: 1.1 did not report how far it got.
 5. **New code and CPU caches.** An early serial probe reset the camera because caches were not flushed before its code ran (see `ON_CAMERA_TEST_LOG.md` in `lumix-s9-mod`). This pack cleans the data cache to memory and invalidates the instruction cache before it sets each hook. The offline tests only check the loader's instruction-cache step; whether it is enough on the camera is open.
 6. **Status file timing.** Writing to the card root is proven at start-up, not later in a normal boot with the camera in use.
 7. **Warm restart by the power switch.** Handled in the tests; what the camera really keeps in RAM is unknown. Use a cold start.

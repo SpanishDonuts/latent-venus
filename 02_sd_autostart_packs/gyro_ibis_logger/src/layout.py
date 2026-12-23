@@ -24,7 +24,7 @@ from kit.s9mod import card  # noqa: E402
 from upstream import camera_probe as small  # noqa: E402
 from upstream import gyro_logger as g  # noqa: E402
 
-VERSION = "1.1"
+VERSION = "1.2"
 FW_TAG = 0x210
 
 # ---- memory --------------------------------------------------------------------
@@ -55,7 +55,8 @@ def blank_sum() -> int:
 # ---- firmware ----------------------------------------------------------------------
 CARD_INIT, CARD_READ = 0x11CB2ABE0, 0x11CB246A0
 #: What CARD_READ itself calls: open(object, name, 2, 0), read(object, buffer, size), close(object).  A read continues where
-#: the last one ended; the firmware's console prints whole files that way in steps of 0x40 bytes.
+#: the last one ended; the firmware's console prints whole files that way in steps of 0x40 bytes.  A read that starts at the
+#: end of the file fails with 0x8000000B instead of returning 0, so a reader must know the length and stop there.
 FILE_OPEN, FILE_READ, FILE_CLOSE, FILE_OBJECT = 0x11CB23F70, 0x11CB23BF0, 0x11CB23F30, 0x28
 P09_ANCHOR, P09_ANCHOR_QWORD = 0x11F0ED7D0, 0xA9015BF5A9BD53F3    # the OSD pack waits for the same words
 #: P06 words this repository already relies on (sd_playback_fix, OSD key hook). An active OSD changes the last one.

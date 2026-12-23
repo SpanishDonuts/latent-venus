@@ -75,7 +75,7 @@ class Boot(unittest.TestCase):
         # not one byte outside heap, stack and State 8's own words
         self.assertEqual(cam.rd(L.REGION, L.REGION_END - L.REGION), b"\xff" * (L.REGION_END - L.REGION))
         self.assertEqual([s for s in cam.stray if not 0x11E5AA000 <= s[0] < 0x11E5AB000], [])
-        self.assertRegex(cam.status(), r"^S9GYRO %s: NOT INSTALLED, ERROR %d, DETAIL [0-9A-F]{8}\. See README\.\r\n$" % (L.VERSION, code))
+        self.assertRegex(cam.status(), r"^S9GYRO %s: NOT INSTALLED, ERROR %d, DETAIL [0-9A-F]{8}, SECTOR [0-9A-F]{8}, CONFIG [0-9A-F]{8}\. See README\.\r\n$" % (L.VERSION, code))
 
     def test_normal_start(self):
         cam = Camera().boot()
@@ -115,6 +115,7 @@ class Boot(unittest.TestCase):
 
         def read(m):
             part = FILES["S9GYRO.DAT"][position[0]:position[0] + (m.get(2) & 0xFFFFFFFF)]
+            self.assertEqual(len(part), L.SECTOR)                      # never at or past the end
             position[0] += len(part)
             m.mem.write_bytes(m.get(1), part)
             return len(part)
@@ -133,13 +134,12 @@ class Boot(unittest.TestCase):
     def test_missing_data_file(self):
         cam = Camera(files={"S9GYRO.DAT": None}).boot()
         self.nothing_installed(cam, 5)
-        self.assertIn("DETAIL 80000012", cam.status())                 # the firmware's own error code
+        self.assertIn("DETAIL 80000012, SECTOR 11000000, CONFIG 0000000B.", cam.status())                 # the firmware's own error code
 
     def test_damaged_data_file(self):
         good = FILES["S9GYRO.DAT"]
-        for blob, code in ((good[:-16], 6), (good[:-L.SECTOR], 6), (good + b"\0", 6),
-                           (good + bytes(L.SECTOR), 6), (good + bytes(100 * L.SECTOR), 6), (good[:L.SECTOR], 6), (damaged(0), 6), (damaged(12), 6), (damaged(4), 6), (damaged(8), 7),
-                           (damaged(0x20), 7), (damaged(L.SECTOR), 7), (damaged(0x2000), 7), (damaged(len(good) - 1), 7), (good[:16], 5), (b"", 5)):
+        for blob, code in ((good[:-16], 6), (good[:-L.SECTOR], 5), (good[:L.SECTOR], 5), (damaged(0), 6), (damaged(12), 6), (damaged(4), 6), (damaged(8), 7),
+                           (damaged(0x20), 7), (damaged(L.SECTOR), 7), (damaged(0x2000), 7), (damaged(len(good) - 1), 7), (good[:16], 6), (b"", 5)):
             with self.subTest(size=len(blob), code=code):
                 self.nothing_installed(Camera(files={"S9GYRO.DAT": blob}).boot(), code)
 
@@ -157,24 +157,40 @@ class Boot(unittest.TestCase):
             for name, a, data, _f in L.segments(supervisor.code()):
                 self.assertEqual(cam.rd(a, len(data)), data, name)
 
+    def test_the_file_is_never_read_past_its_end(self):
+        """Second camera run, version 1.1: a read that starts at the end of the file fails with 0x8000000B."""
+        cam = Camera().boot()
+        self.assertEqual((cam.loader_result, len(cam.reads)), (OK, 2 * len(FILES["S9GYRO.DAT"]) // L.SECTOR))
+        cam = Camera()
+        cam.live_blocks = {HEAP: loader.MODULE_BUFFER}
+        cam.uc.mem_write(HEAP, b"A:\\S9GYRO.DAT\0")
+        cam._open([HEAP + 64, HEAP, 2, 0])
+        results = [cam._read([HEAP + 64, HEAP + 0x5C0, L.SECTOR]) for _ in range(len(FILES["S9GYRO.DAT"]) // L.SECTOR + 1)]
+        self.assertEqual((set(results[:-1]), results[-1]), ({L.SECTOR}, 0x8000000B))     # the model does what the firmware does
+
+    def test_data_after_the_announced_end_is_ignored(self):
+        for extra in (b"\0", bytes(L.SECTOR)):
+            self.assertEqual(Camera(files={"S9GYRO.DAT": FILES["S9GYRO.DAT"] + extra}).boot().loader_result, OK)
+
     def test_read_error_while_checking(self):
         for at in (1, 2, 20):
             cam = Camera()
             cam.on_read = lambda count: 0x8000000B if count == at else None
             self.nothing_installed(cam.boot(), 5)
-            self.assertIn("DETAIL 8000000B", cam.status())
+            self.assertIn("DETAIL 8000000B, SECTOR 120000%02X, " % (at - 1), cam.status())
 
     def test_read_error_or_changed_file_while_copying(self):
         sectors = len(FILES["S9GYRO.DAT"]) // L.SECTOR
         for at in (1, 2, 20):
             cam = Camera()
-            cam.on_read = lambda count: 0x8000000B if count == sectors + 1 + at else None
+            cam.on_read = lambda count: 0x8000000B if count == sectors + at else None
             cam.boot()
             self.assertEqual((cam.loader_result, cam.sites()), (OK + 5, ["original"] * 3))
+            self.assertIn("DETAIL 8000000B, SECTOR 220000%02X, " % (at - 1), cam.status())
         cam = Camera()
 
         def swap(count):
-            if count == sectors + 5:
+            if count == sectors + 4:
                 cam.open_file[1] = damaged(0x3000)
         cam.on_read = swap
         cam.boot()
