@@ -27,6 +27,9 @@ SENTINEL, STACK, STACK_SIZE, HEAP, HEAP_SIZE = 0x140000000, 0x141000000, 0x80000
 MS = 24_000
 FILES, MANIFEST = build_pack.build()
 CARD_ERROR = 0xFFFFFFFF
+#: The firmware's ALLOC serves one pool of 0x4000 bytes; each block costs 0x10 more, sizes are rounded up to 0x10.
+#: The first camera run stopped here: version 1.0 asked for 0x5900.
+POOL_SIZE, POOL_OVERHEAD = 0x4000, 0x10
 FLUSH_ICACHE = 0x11C339188                          # called by the logger's bootstrap
 EEPROM = (0x10F810000, 0x10F916400)
 
@@ -58,7 +61,7 @@ class Camera:
         self.uc = uc = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
         for a in (0x10F825000, 0x10FA4C000, 0x116AEA000, 0x11644B000, 0x116347000, 0x11F60B000, 0x1E009000, SENTINEL,
                   0x11C337000, 0x11C43D000, 0x11C873000, 0x11C9E6000, 0x11CA58000, 0x11CA59000, 0x11CA5E000, 0x11CAAB000,
-                  0x11CB24000, 0x11CB2A000, 0x11CBE9000, 0x11EE2A000, 0x11F0ED000):
+                  0x11CB23000, 0x11CB24000, 0x11CB2A000, 0x11CBE9000, 0x11EE2A000, 0x11F0ED000):
             uc.mem_map(a, 0x1000, UC_PROT_ALL)
         for a, n in ((0x11E5A0000, 0x16000), (L.REGION, L.REGION_END - L.REGION), (STACK, STACK_SIZE), (HEAP, HEAP_SIZE)):
             uc.mem_map(a, n, UC_PROT_ALL)
@@ -84,12 +87,14 @@ class Camera:
         if p09:
             self.unpack_p09()
         # behaviour the tests change
-        self.card_init, self.alloc_fails, self.post_result = 1, False, 0
+        self.card_init, self.post_result = 1, 0
+        self.heap_shift, self.allocs, self.open_file, self.reads, self.on_read = 0, [], None, [], lambda count: None
         self.on_io = lambda kind, path, n: None
         self.heap, self.live_blocks, self.jobs, self.io, self.out, self.loader_result = HEAP, {}, [], [], {}, None
         self.now, self.next_tick, self.frame_period, self.next_frame, self.k = 10_000 * MS, 0, 0, None, 0
         self.stray, self.flushed = [], set()
-        stubs = {br.CARD_INIT: self._card_init, br.CARD_READ: self._card_read, br.ALLOC: self._alloc, br.FREE: self._free,
+        stubs = {br.CARD_INIT: self._card_init, br.CARD_READ: self._card_read, L.FILE_OPEN: self._open, L.FILE_READ: self._read,
+                 L.FILE_CLOSE: self._close, br.ALLOC: self._alloc, br.FREE: self._free,
                  br.PRINTF: lambda a: 0, br.SLEEP: lambda a: 0, br.ORIGINAL_ENTRY: lambda a: 0, g.SPRINTF: self._sprintf,
                  g.JOB_POST: self._post, g.WRITE_FILE: lambda a: self._write("write", a),
                  g.APPEND_FILE: lambda a: self._write("append", a)}
@@ -137,20 +142,58 @@ class Camera:
         if data is None:
             return CARD_ERROR
         data = data[:a[2] & 0xFFFFFFFF]
+        self._into_block(a[1], a[2] & 0xFFFFFFFF)
         self.uc.mem_write(a[1], data)
         return len(data)
 
+    def _into_block(self, start, size):
+        """File data may only go into the loader's block, behind the module's code, sharing no cache line with either end."""
+        (block, length), = self.live_blocks.items()
+        code_end = block + (0 if start == block else len(self.files["S9AUTO.BIN"]))
+        assert code_end <= start and start + size <= block + length, "read outside the buffer"
+        assert start == block or (start % 64 == 0 and start + size <= (block + length) & ~63)
+
+    def _open(self, a):
+        assert a[2:4] == [2, 0] and self.open_file is None
+        data = self.files.get(self.cstr(a[1]).decode().upper().replace("A:\\", ""))
+        if data is None:
+            return 0x80000012
+        self.open_file = [a[0], data, 0]
+        self.uc.mem_write(a[0], b"\x01" * L.FILE_OBJECT)
+        return 0
+
+    def _read(self, a):
+        obj, data, pos = self.open_file
+        size = a[2] & 0xFFFFFFFF
+        assert obj == a[0]
+        self._into_block(a[1], size)
+        self.reads.append(size)
+        forced = self.on_read(len(self.reads))
+        if forced is not None:
+            return forced
+        part = data[pos:pos + size]
+        self.uc.mem_write(a[1], part)
+        self.open_file[2] = pos + len(part)
+        return len(part)
+
+    def _close(self, a):
+        assert self.open_file[0] == a[0]
+        self.open_file = None
+        return 0
+
     def _alloc(self, a):
         size = a[0] & 0xFFFFFFFF
-        if self.alloc_fails and size != 0x800:
+        self.allocs.append(size)
+        used = sum((s + 15 & ~15) + POOL_OVERHEAD for s in list(self.live_blocks.values()) + [size])
+        if used > POOL_SIZE:
             return 0
-        p, self.heap = self.heap, self.heap + (size + 0xFFF & ~0xFFF)
+        p, self.heap = self.heap + self.heap_shift, self.heap + 0x1000
         self.uc.mem_write(p, b"\xa5" * size)
         self.live_blocks[p] = size
         return p
 
     def _free(self, a):
-        del self.live_blocks[a[0]]
+        self.uc.mem_write(a[0], b"\xdd" * self.live_blocks.pop(a[0]))
         return 0
 
     def _sprintf(self, a):
@@ -211,7 +254,7 @@ class Camera:
         end = br.HOOK_SITE + 4
         self._go(br.HOOK_SITE, end, sp, 60_000_000)
         assert self.uc.reg_read(R.UC_ARM64_REG_SP) == sp
-        assert not self.live_blocks, "heap block not freed"
+        assert not self.live_blocks and self.open_file is None, "heap block not freed or file not closed"
         self.loader_result = self.u32(0x11E5AAA04)
         return self
 

@@ -24,7 +24,7 @@ from kit.s9mod import card  # noqa: E402
 from upstream import camera_probe as small  # noqa: E402
 from upstream import gyro_logger as g  # noqa: E402
 
-VERSION = "1.0"
+VERSION = "1.1"
 FW_TAG = 0x210
 
 # ---- memory --------------------------------------------------------------------
@@ -53,10 +53,14 @@ def blank_sum() -> int:
  S_LAST_W, S_WERR, S_WRITES, S_LAST_C, S_CHECKS, S_CHANGED, S_FIRST, S_VAR, S_FPS, S_JSONL, S_SEEN, S_IO, S_USED, S_ZERO) = range(0, 104, 4)
 
 # ---- firmware ----------------------------------------------------------------------
-CARD_INIT, CARD_READ, ALLOC, FREE = 0x11CB2ABE0, 0x11CB246A0, 0x11CA5EEE0, 0x11CA5EF00
+CARD_INIT, CARD_READ = 0x11CB2ABE0, 0x11CB246A0
+#: What CARD_READ itself calls: open(object, name, 2, 0), read(object, buffer, size), close(object).  A read continues where
+#: the last one ended; the firmware's console prints whole files that way in steps of 0x40 bytes.
+FILE_OPEN, FILE_READ, FILE_CLOSE, FILE_OBJECT = 0x11CB23F70, 0x11CB23BF0, 0x11CB23F30, 0x28
 P09_ANCHOR, P09_ANCHOR_QWORD = 0x11F0ED7D0, 0xA9015BF5A9BD53F3    # the OSD pack waits for the same words
 #: P06 words this repository already relies on (sd_playback_fix, OSD key hook). An active OSD changes the last one.
-FW_ANCHORS = ((0x11C873F00, 0xD10883FF), (0x11C873F20, 0x52800A00), (0x11C9E6D90, 0x97FCC734))
+FW_ANCHORS = ((0x11C873F00, 0xD10883FF), (0x11C873F20, 0x52800A00), (0x11C9E6D90, 0x97FCC734),
+              (0x11CB246C0, 0x97FFFE2C), (0x11CB246D8, 0x97FFFD46), (0x11CB246E4, 0x97FFFE13))   # CARD_READ's three calls
 
 READY_TICKS, WAIT_TICKS, CHECK_EVERY, REWRITE_EVERY, MAX_WERR = 5, 120, 10, 60, 20
 
@@ -136,11 +140,12 @@ def control_image() -> bytes:
 
 
 # ---- S9GYRO.DAT -----------------------------------------------------------------------------
-#: header: magic, payload length, payload FNV-1a32, fw tag, segment count, 3 x 0
-#: segment: u64 destination, u32 payload offset, u32 length (multiple of 16), u32 flags, u32 0
-DAT_MAGIC, DAT_HEADER, SEGMENT = 0x31525947, 0x20, 0x18        # 'GYR1'
+#: The loader reads the file in SECTOR-sized steps, so every sector stands alone.
+#: sector 0: magic, bytes after this sector, FNV-1a32 of the file from offset 0x10, fw tag, zeros
+#: others:   u64 destination, u32 length (multiple of 16), u32 flags, data
+DAT_MAGIC, SECTOR, RECORD_HEADER = 0x32525947, 0x200, 0x10     # 'GYR2'
+RECORD_DATA = SECTOR - RECORD_HEADER
 F_LOGGER = 1                                                   # not copied in CHECK mode
-DAT_MAX = 0x5800
 
 
 def segments(supervisor: bytes) -> list[tuple[str, int, bytes, int]]:
@@ -152,18 +157,14 @@ def segments(supervisor: bytes) -> list[tuple[str, int, bytes, int]]:
 
 
 def build_dat(supervisor: bytes) -> bytes:
-    segs = segments(supervisor)
-    table, blob, base = b"", b"", len(segs) * SEGMENT
-    base = (base + 15) & ~15
-    for _name, dst, data, flags in segs:
+    body = b""
+    for _name, dst, data, flags in segments(supervisor):
         data = data.ljust((len(data) + 15) & ~15, b"\0")
-        table += struct.pack("<QIIII", dst, base + len(blob), len(data), flags, 0)
-        blob += data
-    payload = table.ljust(base, b"\0") + blob
-    out = struct.pack("<8I", DAT_MAGIC, len(payload), card.fnv1a32(payload), FW_TAG, len(segs), 0, 0, 0) + payload
-    if len(out) > DAT_MAX:
-        raise ValueError("S9GYRO.DAT is too large: %d" % len(out))
-    return out
+        for off in range(0, len(data), RECORD_DATA):
+            part = data[off:off + RECORD_DATA]
+            body += (struct.pack("<QII", dst + off, len(part), flags) + part).ljust(SECTOR, b"\0")
+    pad = bytes(SECTOR - 0x10)
+    return struct.pack("<4I", DAT_MAGIC, len(body), card.fnv1a32(pad + body), FW_TAG) + pad + body
 
 
 def default_config() -> bytes:

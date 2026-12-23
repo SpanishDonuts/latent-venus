@@ -1,8 +1,8 @@
 # gyro_ibis_logger · 陀螺仪 + IBIS 记录 SD 自启包 / Gyro + IBIS logger autostart pack（DC-S9 FW 0210）
 
-> **状态：仅通过离线测试，本包尚未上机。** 记录器本体（`lumix-s9-mod` 提交 `c0e9943`）已在真机上以串口方式验证；从 SD 卡开机安装的这条路径没有。
+> **状态：1.1 版仅通过离线测试，尚未上机。** 1.0 版于 2026-12-22 首次上机：装载器正常运行，但申请内存失败（`ERROR 4`），没有安装任何东西。1.1 版不再申请内存。记录器本体（`lumix-s9-mod` 提交 `c0e9943`）已在真机上以串口方式验证。
 >
-> **Status: offline tests only, not yet tested on a camera.** The logger itself (`lumix-s9-mod` commit `c0e9943`) is camera-proven when armed over serial. Installing it from the card at power-on is not.
+> **Status: version 1.1 has passed offline tests only and has not run on a camera.** Version 1.0 had its first camera run on 2026-12-22: the loader ran, but its memory request failed (`ERROR 4`) and nothing was installed. Version 1.1 requests no memory. The logger itself (`lumix-s9-mod` commit `c0e9943`) is camera-proven when armed over serial.
 
 [中文](#中文) · [English](#english)
 
@@ -22,7 +22,7 @@
 
 ### 卡上文件（`sd_root/`）
 
-- `S9AUTO.BIN`：装载器（代码体上限 2016 B）。
+- `S9AUTO.BIN`：装载器（代码体上限 1409 B，其余空间用作读文件的缓冲）。
 - `S9GYRO.DAT`：监督程序、未改动的记录器字节、各模式数据页，带校验。
 - `S9GYRO.CFG`：文本配置，第一行为 `MODE=`。
 
@@ -43,7 +43,7 @@
 **第一步：内存检查（唯一必须先做的检查）**
 
 1. 若串口版记录器仍在运行，它会随拆电池消失；不要同时使用。
-2. 清空卡根目录的旧 `S9AUTO.BIN` 等第三方文件和旧的 `S9GYRO.TXT`，复制 `sd_root/` 的 3 个文件。
+2. 清空卡根目录的旧 `S9AUTO.BIN` 等第三方文件和旧的 `S9GYRO.TXT`，复制 `sd_root/` 的 3 个文件（从 1.0 版升级时 3 个都要换）。
 3. 关机，**拆电池 30 秒**，装回，正常开机。
 4. 正常使用约 5 分钟：录几条（含一条 1 分钟以上）、回放、进菜单、拍几张照片。停止录像后等 20 秒再关机。
 5. 读卡上的 `S9GYRO.TXT`。通过的标准：
@@ -66,7 +66,7 @@
 
 拆电池 30 秒，在电脑上删除卡里的 `S9AUTO.BIN`（或换一张卡），再开机。本包只存在于内存和 SD 卡中。相机无法启动时步骤相同。
 
-`S9GYRO: NOT INSTALLED, ERROR n`：2 固件字不符（其他固件，或 OSD 已生效）；3 钩子位置已被改动；4 内存申请失败；5 / 6 / 7 `S9GYRO.DAT` 缺失 / 格式错误 / 校验失败；8 钩子回读失败。除 8 以外，这些情况都没有改动任何固件内存。
+`S9GYRO 1.1: NOT INSTALLED, ERROR n, DETAIL xxxxxxxx`：2 固件字不符（其他固件，或 OSD 已生效）；3 钩子位置已被改动；5 / 6 / 7 `S9GYRO.DAT` 缺失或读取失败 / 格式错误（含 1.0 版旧文件）/ 校验失败；8 钩子回读失败。`DETAIL` 是最后一次检查读到的值，请原样发回。除 8 以外，这些情况都没有改动任何固件内存。
 
 ### 不能与其他包同时使用
 
@@ -93,7 +93,7 @@ It writes no flash and no EEPROM. The camera needs the [State 8 base](../../01_s
 
 ### Card files (`sd_root/`)
 
-- `S9AUTO.BIN`: the loader (body limit 2016 B).
+- `S9AUTO.BIN`: the loader (body limit 1409 B; the rest of its memory block is the file buffer).
 - `S9GYRO.DAT`: supervisor, the unchanged logger bytes and the per-mode pages, with a checksum.
 - `S9GYRO.CFG`: text configuration, first line `MODE=`.
 
@@ -114,7 +114,7 @@ With `6K30`, `4K24` and `AUTO`, memory holds about 144 s in total for all clips 
 **Step 1: memory check (the one check that has to come first)**
 
 1. If the serial version of the logger is still armed, removing the battery clears it. Do not use both.
-2. Remove old third-party files such as `S9AUTO.BIN`, and any old `S9GYRO.TXT`, from the card root. Copy the 3 files from `sd_root/`.
+2. Remove old third-party files such as `S9AUTO.BIN`, and any old `S9GYRO.TXT`, from the card root. Copy the 3 files from `sd_root/` (when updating from 1.0, replace all three).
 3. Switch off, **take the battery out for 30 seconds**, put it back, start normally.
 4. Use the camera for about 5 minutes: a few clips (one over a minute), playback, menus, a few photos. After the last recording wait 20 seconds, then switch off.
 5. Read `S9GYRO.TXT`. It passes if it says:
@@ -137,7 +137,7 @@ If `changed blocks` is not 0, or `not blank` is above 2, **do not go on to step 
 
 Take the battery out for 30 seconds, delete `S9AUTO.BIN` from the card on a computer (or use another card), and start again. The pack exists only in RAM and on the card. Do the same if the camera does not start.
 
-`S9GYRO: NOT INSTALLED, ERROR n`: 2 firmware words differ (other firmware, or the OSD is active); 3 a hook site was already changed; 4 no memory; 5 / 6 / 7 `S9GYRO.DAT` missing / malformed / checksum wrong; 8 hook readback failed. In every case except 8, no firmware memory was changed.
+`S9GYRO 1.1: NOT INSTALLED, ERROR n, DETAIL xxxxxxxx`: 2 firmware words differ (other firmware, or the OSD is active); 3 a hook site was already changed; 5 / 6 / 7 `S9GYRO.DAT` missing or unreadable / malformed (also a 1.0 file) / checksum wrong; 8 hook readback failed. `DETAIL` is the last value a check looked at; send it back unchanged. In every case except 8, no firmware memory was changed.
 
 ### Not combinable with the other packs
 
@@ -153,12 +153,14 @@ Combining needs one shared `S9AUTO.BIN` that loads several `.DAT` files in turn.
 ```text
 HOOK 0x11CA5E4C4 -> WRAPPER -> LOADER -> S9AUTO.BIN (phase 2)
   1. firmware words, hook sites (original, or this pack's own after a warm restart)
-  2. S9GYRO.CFG, then S9GYRO.DAT: length, tag, FNV-1a32       any failure so far: nothing written, S9GYRO.TXT
-  3. copy -> dc civac / ic ivau -> supervisor init -> scheduler hook
+  2. S9GYRO.CFG, then S9GYRO.DAT pass 1: length, tag, FNV-1a32      any failure so far: nothing written, S9GYRO.TXT
+  3. S9GYRO.DAT pass 2: copy -> dc civac / ic ivau, checksum again -> supervisor init -> scheduler hook
 supervisor, about once a second, in front of the logger's scheduler
   4. P09 anchor + both other sites original for 5 passes, not recording -> frame hook, live hook
   5. measured frame rate -> JSONL page for the clip about to be written; S9GYRO.TXT when the logger is idle
 ```
+
+**Why 1.0 failed.** The firmware's `ALLOC` (`0x11CA5EEE0`) serves a pool of only `0x4000` bytes, set up at `0x11CA5EEB0`. Version 1.0 asked for `0x5900`, which cannot fit even when the pool is empty; running the firmware's own allocator code offline gives the same 0. Version 1.1 reads the file 512 bytes at a time into the unused end of the `0x800` block State 8's loader has already allocated. It calls the open, read and close functions that `CARD_READ` (`0x11CB246A0`) is made of; the firmware's console prints files the same way.
 
 | Address | Use |
 | --- | --- |
@@ -180,14 +182,17 @@ python -X utf8 "./src/build_pack.py" --check
 python -X utf8 "./tests/test_gyro_ibis_logger_pack.py"
 ```
 
-Needs `keystone-engine`, `unicorn` and `capstone`. The tests run the real ARM64 bytes from the State 8 hook to the finished files and compare those with the logger's reference output. They cover a missing or damaged data file, changed hook sites, P09 late or never ready, warm restart, bad configuration, card errors and wrong frame rates. [spec/upstream](spec/upstream) holds unchanged copies from `lumix-s9-mod` (MIT), pinned in [spec/upstream.json](spec/upstream.json); `--upstream <path>` compares them with that repository.
+Needs `keystone-engine`, `unicorn` and `capstone`. The tests run the real ARM64 bytes from the State 8 hook to the finished files and compare those with the logger's reference output. They cover a missing or damaged data file, changed hook sites, P09 late or never ready, the real size of the memory pool, read errors at any point, warm restart, bad configuration, card errors and wrong frame rates. [spec/upstream](spec/upstream) holds unchanged copies from `lumix-s9-mod` (MIT), pinned in [spec/upstream.json](spec/upstream.json); `--upstream <path>` compares them with that repository.
 
 ### UNCERTAIN（真机待测 / open until tested on a camera）
+
+The first run (1.0) showed that State 8 starts `S9AUTO.BIN` in a normal boot, that the firmware words and hook sites are as expected, and that a card-root file can be written there. Still open:
 
 1. **Memory in a normal boot.** `0x11E5B8000..0x11E676000` has no known reference in the firmware image and was unchanged in service mode. Normal boot is not proven. Step 1 settles this; it cannot see something that only reads the region.
 2. **P09 timing.** When it is unpacked is unknown. The supervisor waits, and `S9GYRO.TXT` reports when it was ready.
 3. **Scheduler hook in a normal boot.** Proven only when armed over serial. Step 1 tests it; the live and frame hooks are first tested in step 2.
-4. **New code and CPU caches.** An early serial probe reset the camera because caches were not flushed before its code ran (see `ON_CAMERA_TEST_LOG.md` in `lumix-s9-mod`). This pack cleans the data cache to memory and invalidates the instruction cache before it sets each hook. The offline tests only check the loader's instruction-cache step; whether it is enough on the camera is open.
-5. **Status file timing.** Writing to the card root is proven in service mode, not in a normal boot with the camera in use.
-6. **Warm restart by the power switch.** Handled in the tests; what the camera really keeps in RAM is unknown. Use a cold start.
-7. **Offline model.** Firmware calls are stubs, and Unicorn does not model caches, other CPU cores or timing.
+4. **Reading in steps.** The three file functions are read from the firmware image; calling them one by one from this pack has not run on a camera. An error is reported as `ERROR 5`.
+5. **New code and CPU caches.** An early serial probe reset the camera because caches were not flushed before its code ran (see `ON_CAMERA_TEST_LOG.md` in `lumix-s9-mod`). This pack cleans the data cache to memory and invalidates the instruction cache before it sets each hook. The offline tests only check the loader's instruction-cache step; whether it is enough on the camera is open.
+6. **Status file timing.** Writing to the card root is proven at start-up, not later in a normal boot with the camera in use.
+7. **Warm restart by the power switch.** Handled in the tests; what the camera really keeps in RAM is unknown. Use a cold start.
+8. **Offline model.** Firmware calls are stubs, and Unicorn does not model caches, other CPU cores or timing.

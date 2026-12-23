@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 """S9AUTO.BIN：装载器（S9C1，<= 2016 B）/ the loader run by fw21-loader at phase 2.
 
-Order: firmware words and hook sites -> S9GYRO.CFG -> S9GYRO.DAT (length, tag, FNV) -> copy -> caches ->
-supervisor init -> scheduler hook.  Nothing outside its own heap buffer is written before every check has passed.
-Position independent: it runs from the State 8 loader's temporary buffer.
+Order: firmware words and hook sites -> S9GYRO.CFG -> S9GYRO.DAT, pass 1 (length, tag, FNV) -> pass 2 (copy, caches,
+FNV again) -> supervisor init -> scheduler hook.  Nothing outside its own buffer is written before pass 1 is good.
+Position independent: it runs from the State 8 loader's temporary 0x800-byte buffer.
+
+It allocates nothing.  The firmware's ALLOC (0x11CA5EEE0) serves a pool of only 0x4000 bytes, so version 1.0, which
+asked for 0x5900, always failed.  File data goes through SECTOR bytes in the unused end of that 0x800-byte buffer.
 """
 from __future__ import annotations
 
@@ -12,14 +15,15 @@ import functools
 import layout as L
 from kit.s9mod import card
 
-MAX_BODY = 0x7E0
-CFG_MAX = 0x100
-ALLOC_SIZE = L.DAT_MAX + CFG_MAX
+MODULE_BUFFER, CFG_MAX = 0x800, 0x100
+#: body + a 64-byte aligned sector buffer that shares no cache line with the code or with the next heap block
+MAX_BODY = MODULE_BUFFER - 0x10 - 63 - L.SECTOR - 48
 
 ST_OK = 0x53394700
-E_CARD, E_FIRMWARE, E_SITE, E_ALLOC, E_READ, E_HEADER, E_FNV, E_VERIFY, E_PHASE = range(1, 10)
-MESSAGE = b"S9GYRO: NOT INSTALLED, ERROR 0. See README.\r\n"
-MESSAGE_DIGIT = MESSAGE.index(b"0.")
+E_CARD, E_FIRMWARE, E_SITE, _E_ALLOC, E_READ, E_HEADER, E_FNV, E_VERIFY, E_PHASE = range(1, 10)
+MESSAGE = b"S9GYRO %s: NOT INSTALLED, ERROR 0, DETAIL 00000000. See README.\r\n" % L.VERSION.encode()
+MESSAGE_DIGIT, MESSAGE_DETAIL = MESSAGE.index(b"0, D"), MESSAGE.index(b"00000000")
+FRAME, OBJECT, DETAIL = 0xA0, 0x60, 0x90           # stack frame; the detail is the last value a check looked at
 
 
 def mov64(reg: str, value: int) -> str:
@@ -46,14 +50,17 @@ def source() -> str:
     sites = "\n".join("    .quad %#x, %#x, %#x" % s[1:] for s in L.SITES)
     anchors = "\n".join("    .quad %#x, %#x" % a for a in L.FW_ANCHORS)
     return f"""
-    sub sp, sp, #0x60
+    sub sp, sp, #{FRAME:#x}
     stp x29, x30, [sp]
     stp x19, x20, [sp, #0x10]
     stp x21, x22, [sp, #0x20]
     stp x23, x24, [sp, #0x30]
     stp x25, x26, [sp, #0x40]
-    mov x29, sp
-    mov x19, #0                        // heap buffer
+    stp x27, x28, [sp, #0x50]
+    str wzr, [sp, #{DETAIL:#x}]
+    adr x19, body_end                  // sector buffer
+    add x19, x19, #63
+    and x19, x19, #0xffffffffffffffc0
     mov w21, #{E_PHASE}
     cmp w0, #2
     b.ne done
@@ -68,6 +75,7 @@ def source() -> str:
 a_loop:
     ldp x11, x12, [x9], #16
     ldr w11, [x11]
+    str w11, [sp, #{DETAIL:#x}]
     cmp w11, w12
     b.ne fail
     subs w10, w10, #1
@@ -80,6 +88,7 @@ s_loop:
     ldp x11, x12, [x9]
     ldr x13, [x9, #16]
     ldr x11, [x11]
+    str w11, [sp, #{DETAIL:#x}]
     cmp x11, x12
     b.eq s_ok
     cmp x11, x13
@@ -91,14 +100,8 @@ s_ok:
     add w10, w10, #1
     cmp w10, #3
     b.ne s_loop
-    mov w21, #{E_ALLOC}
-    mov w0, #{ALLOC_SIZE:#x}
-    {call(L.ALLOC)}
-    cbz x0, fail
-    mov x19, x0
     // ---- S9GYRO.CFG.  Missing or not understood = memory check only ----
-    add x24, x19, #{L.DAT_MAX >> 12}, lsl #12
-    add x24, x24, #{L.DAT_MAX & 0xFFF:#x}
+    mov x24, x19
     stp xzr, xzr, [x24]
     adr x0, cfg_name
     mov x1, x24
@@ -125,38 +128,9 @@ cfg_nomark:
 cfg_known:
     mov w20, w12
 cfg_done:
-    // ---- S9GYRO.DAT ----
-    mov w21, #{E_READ}
-    adr x0, dat_name
-    mov x1, x19
-    mov w2, #{L.DAT_MAX:#x}
-    {call(L.CARD_READ)}
-    cmp w0, #{L.DAT_HEADER:#x}
-    b.le fail
-    mov w21, #{E_HEADER}
-    ldp w9, w10, [x19]
-    ldp w11, w12, [x19, #8]
-    {mov64('x13', L.DAT_MAGIC)}
-    cmp w9, w13
-    b.ne fail
-    cmp w12, #{L.FW_TAG:#x}
-    b.ne fail
-    add w13, w10, #{L.DAT_HEADER:#x}
-    cmp w13, w0
-    b.ne fail
-    mov w21, #{E_FNV}
-    add x22, x19, #{L.DAT_HEADER:#x}
-    {mov64('x9', 0x811C9DC5)}
-    {mov64('x13', 0x01000193)}
-    mov x14, x22
-f_loop:
-    ldrb w15, [x14], #1
-    eor w9, w9, w15
-    mul w9, w9, w13
-    subs w10, w10, #1
-    b.ne f_loop
-    cmp w9, w11
-    b.ne fail
+    mov w26, #0                        // pass 1: only check
+    bl stream
+    cbnz w21, fail
     // ---- every check has passed.  First undo hooks that survived a warm restart (frame, live, scheduler) ----
     add x24, x23, #48
     mov w25, #3
@@ -171,33 +145,9 @@ u_next:
     sub x24, x24, #24
     subs w25, w25, #1
     b.ne u_loop
-    // ---- copy the segments ----
-    ldr w25, [x19, #16]
-    mov x24, x22
-c_loop:
-    ldr x9, [x24]
-    ldp w10, w11, [x24, #8]
-    ldr w12, [x24, #16]
-    tst w12, #{L.F_LOGGER}
-    b.eq c_copy
-    tst w20, #0xff                     // CHECK mode: only the supervisor
-    b.eq c_next
-c_copy:
-    add x10, x22, x10
-    add x11, x9, x11
-c_words:
-    ldp x12, x13, [x10], #16
-    stp x12, x13, [x9]
-    dc civac, x9
-    dsb ish
-    ic ivau, x9
-    add x9, x9, #16
-    cmp x9, x11
-    b.lo c_words
-c_next:
-    add x24, x24, #{L.SEGMENT}
-    subs w25, w25, #1
-    b.ne c_loop
+    mov w26, #1                        // pass 2: copy
+    bl stream
+    cbnz w21, fail
     dsb ish
     isb
     mov w0, w20
@@ -208,6 +158,7 @@ c_next:
     ldr x1, [x23, #16]
     bl patch
     ldr x9, [x0]
+    str w9, [sp, #{DETAIL:#x}]
     cmp x9, x1
     b.ne fail
     mov w21, #0
@@ -216,23 +167,124 @@ fail:
     adr x1, message
     add w9, w21, #0x30
     strb w9, [x1, #{MESSAGE_DIGIT}]
+    ldr w9, [sp, #{DETAIL:#x}]
+    add x10, x1, #{MESSAGE_DETAIL + 7}
+    mov w11, #8
+h_loop:
+    and w12, w9, #15
+    add w13, w12, #0x30
+    add w14, w12, #0x37
+    cmp w12, #10
+    csel w12, w13, w14, lo
+    strb w12, [x10], #-1
+    lsr w9, w9, #4
+    subs w11, w11, #1
+    b.ne h_loop
     adr x0, txt_name
     mov w2, #{len(MESSAGE)}
     {call(L.g.WRITE_FILE)}
 done:
-    cbz x19, no_free
-    mov x0, x19
-    {call(L.FREE)}
-no_free:
     {mov64('x0', ST_OK)}
     add w0, w0, w21
     ldp x19, x20, [sp, #0x10]
     ldp x21, x22, [sp, #0x20]
     ldp x23, x24, [sp, #0x30]
     ldp x25, x26, [sp, #0x40]
+    ldp x27, x28, [sp, #0x50]
     ldp x29, x30, [sp]
-    add sp, sp, #0x60
+    add sp, sp, #{FRAME:#x}
     ret
+
+stream:                                // reads S9GYRO.DAT sector by sector; w26 != 0: copies too.  -> w21 0 or the error
+    mov x28, x30
+    mov w21, #{E_READ}
+    mov w22, #0                        // sectors read
+    {mov64('x25', 0x811C9DC5)}
+    add x0, sp, #{OBJECT:#x}
+    adr x1, dat_name
+    mov w2, #2
+    mov w3, #0
+    {call(L.FILE_OPEN)}
+    str w0, [sp, #{DETAIL:#x}]
+    tbnz w0, #31, t_ret
+t_next:
+    add x0, sp, #{OBJECT:#x}
+    mov x1, x19
+    mov w2, #{L.SECTOR:#x}
+    {call(L.FILE_READ)}
+    str w0, [sp, #{DETAIL:#x}]
+    cmp w0, #{L.SECTOR:#x}
+    b.ne t_end
+    mov x9, x19
+    add x10, x19, #{L.SECTOR:#x}
+    cbnz w22, t_length
+    mov w21, #{E_HEADER}
+    ldp w9, w24, [x19]                 // magic, length
+    ldp w27, w12, [x19, #8]            // checksum, firmware
+    {mov64('x13', L.DAT_MAGIC)}
+    cmp w9, w13
+    b.ne t_close
+    cmp w12, #{L.FW_TAG:#x}
+    b.ne t_close
+    add x9, x19, #0x10
+    b t_sum
+t_length:
+    lsr w11, w24, #9
+    cmp w22, w11                       // more sectors than announced
+    b.hi t_close
+t_sum:
+    {mov64('x13', 0x01000193)}
+t_byte:
+    ldrb w12, [x9], #1
+    eor w25, w25, w12
+    mul w25, w25, w13
+    cmp x9, x10
+    b.lo t_byte
+    cbz w26, t_done
+    cbz w22, t_done
+    ldr x9, [x19]                      // destination
+    ldp w11, w12, [x19, #8]            // length, flags
+    tst w12, #{L.F_LOGGER}
+    b.eq t_copy
+    tst w20, #0xff                     // CHECK mode: only the supervisor
+    b.eq t_done
+t_copy:
+    add x10, x19, #{L.RECORD_HEADER}
+    add x11, x9, x11                   // the 32-bit load cleared the upper half
+t_words:
+    ldp x12, x13, [x10], #16
+    stp x12, x13, [x9]
+    dc civac, x9
+    dsb ish
+    ic ivau, x9
+    add x9, x9, #16
+    cmp x9, x11
+    b.lo t_words
+t_done:
+    add w22, w22, #1
+    b t_next
+t_end:                                 // must be the exact end of the file
+    tbnz w0, #31, t_bad_read
+    cbz w22, t_close
+    cbnz w0, t_close
+    add w9, w24, #{L.SECTOR:#x}
+    lsl w11, w22, #9
+    cmp w9, w11
+    b.ne t_close
+    str w25, [sp, #{DETAIL:#x}]
+    cmp w25, w27
+    mov w9, #{E_FNV}
+    csel w21, wzr, w9, eq
+    b t_close
+t_bad_read:
+    mov w21, #{E_READ}
+t_close:
+    add x0, sp, #{OBJECT:#x}
+    {call(L.FILE_CLOSE)}
+t_ret:
+    mov x30, x28
+    ret
+
 patch:                                 // one aligned store, then both caches; keeps x0 and x1
     str x1, [x0]
     dc civac, x0
@@ -255,6 +307,7 @@ txt_name:
 message:
     {_bytes(MESSAGE)}
     .balign 4
+body_end:
 """
 
 

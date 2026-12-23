@@ -1,6 +1,6 @@
 {
   "pack": "gyro_ibis_logger",
-  "version": "1.0",
+  "version": "1.1",
   "target_firmware": "DC-S9 FW 0210",
   "camera_tested": false,
   "upstream": {
@@ -30,12 +30,12 @@
   },
   "sd_root_files": {
     "S9AUTO.BIN": {
-      "size": 1112,
-      "sha256": "6753edefb03df102f5fa0f520262b993997b0468c567aca78967173659e405c1"
+      "size": 1348,
+      "sha256": "d7c2ccf3a955d9cf1d9b4ab7b73ec0cf4d11088b3a5b48a8ff9093eedf45947e"
     },
     "S9GYRO.DAT": {
-      "size": 20256,
-      "sha256": "c5bf1d7f25eefd3523150fb921f09607f52519e65fcad4fe1aa7aa5c23f3dd48"
+      "size": 23040,
+      "sha256": "656770adbc2f996f4789fc1388967496368100ddb91cfbde4d03f8bca4c6ece6"
     },
     "S9GYRO.CFG": {
       "size": 452,
@@ -43,16 +43,16 @@
     }
   },
   "s9auto": {
-    "body_size": 1096,
-    "max_body_size": 2016,
-    "fnv1a32": "0x8FFD13E8"
+    "body_size": 1332,
+    "max_body_size": 1409,
+    "fnv1a32": "0xA95BF864"
   },
   "segments": [
     {
       "name": "supervisor",
       "address": "0x11E5BF000",
       "size": 3260,
-      "sha256": "d7232355253cec0c8ac7c4bf5dbcf881bca3723b79ed06b1541e1c0813d15170",
+      "sha256": "7fad3d47ba1058e3ee600c842b07205b2e9e48bf07b4be2942ffe06029895428",
       "in_check_mode": true
     },
     {
@@ -127,6 +127,18 @@
     {
       "address": "0x11C9E6D90",
       "value": "0x97FCC734"
+    },
+    {
+      "address": "0x11CB246C0",
+      "value": "0x97FFFE2C"
+    },
+    {
+      "address": "0x11CB246D8",
+      "value": "0x97FFFD46"
+    },
+    {
+      "address": "0x11CB246E4",
+      "value": "0x97FFFE13"
     }
   ],
   "modes": {

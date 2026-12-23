@@ -37,7 +37,6 @@ class Static(unittest.TestCase):
 
     def test_default_config_is_the_memory_check(self):
         self.assertTrue(FILES["S9GYRO.CFG"].startswith(b"MODE=CHECK\r\n"))
-        self.assertLessEqual(len(FILES["S9GYRO.CFG"]), loader.CFG_MAX * 4)
 
     def test_memory_map(self):
         used = [(a, a + len(d), n) for n, a, d, _f in L.segments(supervisor.code())]
@@ -71,12 +70,12 @@ class Static(unittest.TestCase):
 class Boot(unittest.TestCase):
     """HOOK -> State 8 wrapper -> loader -> S9AUTO -> S9GYRO.DAT -> supervisor."""
 
-    def nothing_installed(self, cam, code, message=True):
+    def nothing_installed(self, cam, code):
         self.assertEqual(cam.loader_result, OK + code)
         # not one byte outside heap, stack and State 8's own words
         self.assertEqual(cam.rd(L.REGION, L.REGION_END - L.REGION), b"\xff" * (L.REGION_END - L.REGION))
         self.assertEqual([s for s in cam.stray if not 0x11E5AA000 <= s[0] < 0x11E5AB000], [])
-        self.assertEqual(cam.status(), "S9GYRO: NOT INSTALLED, ERROR %d. See README.\r\n" % code if message else "")
+        self.assertRegex(cam.status(), r"^S9GYRO %s: NOT INSTALLED, ERROR %d, DETAIL [0-9A-F]{8}\. See README\.\r\n$" % (L.VERSION, code))
 
     def test_normal_start(self):
         cam = Camera().boot()
@@ -104,27 +103,82 @@ class Boot(unittest.TestCase):
             words[a] = v
         for _n, a, original, _w in L.SITES:
             words[a], words[a + 4] = original & 0xFFFFFFFF, original >> 32
-        blocks = [0x11F200000, 0x11F210000]
-        starts = []
+        block, starts, sizes, position = 0x11F200000, [], [], [0]
+
+        def alloc(m):
+            sizes.append(m.get(0) & 0xFFFFFFFF)
+            return block
+
+        def rewind(m):
+            position[0] = 0
+            return 0
+
+        def read(m):
+            part = FILES["S9GYRO.DAT"][position[0]:position[0] + (m.get(2) & 0xFFFFFFFF)]
+            position[0] += len(part)
+            m.mem.write_bytes(m.get(1), part)
+            return len(part)
 
         def init(m):
             starts.append(m.get(0))
             return 0
-        done = br.rehearse(dict(FILES), firmware_words=words, alloc_base=blocks[0], limit=2_000_000, extra_hooks={
-            br.ALLOC: ("ALLOC", lambda m: blocks[m.get(0) & 0xFFFFFFFF != 0x800]), br.FREE: ("FREE", lambda m: 0), L.E_INIT: ("SUPERVISOR_INIT", init)})
+        done = br.rehearse(dict(FILES), firmware_words=words, alloc_base=block, limit=2_000_000, extra_hooks={
+            br.ALLOC: ("ALLOC", alloc), br.FREE: ("FREE", lambda m: 0), L.FILE_OPEN: ("FILE_OPEN", rewind),
+            L.FILE_READ: ("FILE_READ", read), L.FILE_CLOSE: ("FILE_CLOSE", lambda m: 0), L.E_INIT: ("SUPERVISOR_INIT", init)})
         self.assertEqual((done.unknown, done.lr_mismatches, starts), ([], [], [L.M_CHECK]))
+        self.assertEqual(set(sizes), {loader.MODULE_BUFFER})
         self.assertEqual(done.memory.read(L.SITES[0][1], 8), L.SITES[0][3])
         self.assertEqual(done.memory.read(0x11E5AAA04, 4), OK)
 
     def test_missing_data_file(self):
-        self.nothing_installed(Camera(files={"S9GYRO.DAT": None}).boot(), 5)
+        cam = Camera(files={"S9GYRO.DAT": None}).boot()
+        self.nothing_installed(cam, 5)
+        self.assertIn("DETAIL 80000012", cam.status())                 # the firmware's own error code
 
     def test_damaged_data_file(self):
         good = FILES["S9GYRO.DAT"]
-        for blob, code in ((good[:-16], 6), (good + b"\0", 6), (damaged(0), 6), (damaged(12), 6), (damaged(4), 6), (damaged(8), 7),
-                           (damaged(0x20), 7), (damaged(0x2000), 7), (damaged(len(good) - 1), 7), (good[:16], 5), (b"", 5)):
+        for blob, code in ((good[:-16], 6), (good[:-L.SECTOR], 6), (good + b"\0", 6),
+                           (good + bytes(L.SECTOR), 6), (good + bytes(100 * L.SECTOR), 6), (good[:L.SECTOR], 6), (damaged(0), 6), (damaged(12), 6), (damaged(4), 6), (damaged(8), 7),
+                           (damaged(0x20), 7), (damaged(L.SECTOR), 7), (damaged(0x2000), 7), (damaged(len(good) - 1), 7), (good[:16], 5), (b"", 5)):
             with self.subTest(size=len(blob), code=code):
                 self.nothing_installed(Camera(files={"S9GYRO.DAT": blob}).boot(), code)
+
+    def test_no_memory_is_requested(self):
+        """First camera run, version 1.0: ALLOC(0x5900) returned 0, because the firmware's pool has only 0x4000 bytes."""
+        cam = Camera()
+        cam.live_blocks = {}
+        self.assertEqual(cam._alloc([0x5900]), 0)
+        for shift in (0, 16, 32, 48):                                  # the pool aligns to 16 bytes only
+            cam = Camera()
+            cam.heap_shift = shift
+            cam.boot()
+            self.assertEqual((cam.loader_result, set(cam.allocs)), (OK, {loader.MODULE_BUFFER}))
+            self.assertEqual(set(cam.reads), {L.SECTOR})
+            for name, a, data, _f in L.segments(supervisor.code()):
+                self.assertEqual(cam.rd(a, len(data)), data, name)
+
+    def test_read_error_while_checking(self):
+        for at in (1, 2, 20):
+            cam = Camera()
+            cam.on_read = lambda count: 0x8000000B if count == at else None
+            self.nothing_installed(cam.boot(), 5)
+            self.assertIn("DETAIL 8000000B", cam.status())
+
+    def test_read_error_or_changed_file_while_copying(self):
+        sectors = len(FILES["S9GYRO.DAT"]) // L.SECTOR
+        for at in (1, 2, 20):
+            cam = Camera()
+            cam.on_read = lambda count: 0x8000000B if count == sectors + 1 + at else None
+            cam.boot()
+            self.assertEqual((cam.loader_result, cam.sites()), (OK + 5, ["original"] * 3))
+        cam = Camera()
+
+        def swap(count):
+            if count == sectors + 5:
+                cam.open_file[1] = damaged(0x3000)
+        cam.on_read = swap
+        cam.boot()
+        self.assertEqual((cam.loader_result, cam.sites()), (OK + 7, ["original"] * 3))
 
     def test_changed_hook_site(self):
         for i in range(3):
@@ -152,15 +206,13 @@ class Boot(unittest.TestCase):
             cam = Camera()
             cam.uc.mem_write(a, struct.pack("<I", v ^ 0x100))
             self.nothing_installed(cam.boot(), 2)
+            self.assertIn("DETAIL %08X" % (v ^ 0x100), cam.status())
 
-    def test_card_and_heap_failures(self):
+    def test_card_failure(self):
         cam = Camera()
         cam.card_init = 0                                              # State 8's loader already stops here
         cam.boot()
         self.assertEqual((cam.sites(), cam.out), (["original"] * 3, {}))
-        cam = Camera()
-        cam.alloc_fails = True
-        self.nothing_installed(cam.boot(), 4)
 
     def test_config(self):
         for text, mode, bad in ((b"MODE=CHECK", 0, 0), (b"MODE=GCSV\n", 1, 0), (b"MODE=6K30\r\nx", 2, 0), (b"MODE=4K24", 3, 0),
