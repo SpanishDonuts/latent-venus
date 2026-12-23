@@ -1,0 +1,191 @@
+# -*- coding: utf-8 -*-
+"""gyro_ibis_logger 的地址、模式与数据文件格式 / Addresses, video modes and the S9GYRO.DAT format.
+
+The logger itself is not written here: its bytes and page builders come from the pinned copy in
+spec/upstream (lumix-s9-mod, see spec/upstream.json).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import struct
+import sys
+
+SRC_DIR = os.path.dirname(os.path.abspath(__file__))
+PACK_ROOT = os.path.dirname(SRC_DIR)
+SPEC_DIR = os.path.join(PACK_ROOT, "spec")
+BASE_DIR = os.path.join(os.path.dirname(os.path.dirname(PACK_ROOT)), "01_state8_base")
+for _p in (SPEC_DIR, BASE_DIR):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from kit.s9mod import card  # noqa: E402
+from upstream import camera_probe as small  # noqa: E402
+from upstream import gyro_logger as g  # noqa: E402
+
+VERSION = "1.0"
+FW_TAG = 0x210
+
+# ---- memory --------------------------------------------------------------------
+REGION, REGION_END = 0x11E5B6000, 0x11E676000   # everything the logger may use
+SUP_CODE, SUP_CODE_MAX = 0x11E5BF000, 0x1000    # between the logger's text buffer and its control page
+STATE, STATE_END = 0x11E5B7600, 0x11E5B7F00     # behind the logger's code
+CLIP_TAB, SUMS, TEXT = STATE + 0x100, STATE + 0x200, STATE + 0x380
+TEXT_MAX = STATE_END - TEXT
+VARIANTS, VARIANT_SIZE = 0x11E671000, 0xC00     # per-mode pages, behind the shortened sample memory
+IBIS_HZ, IBIS_SECONDS, GCSV_SECONDS = 250, 144, 240
+BLOCK, BLOCKS = 0x2000, (REGION_END - REGION) // 0x2000
+
+
+
+def blank_sum() -> int:
+    """Checksum the supervisor computes for a whole block of 0xFF (what the unused region reads after power-on)."""
+    s, m = 0, (1 << 64) - 1
+    for _ in range(BLOCK // 8):
+        s = (s ^ m) * 0x100000001B3 & m
+        s ^= s >> 29
+    return (s ^ s >> 32) & 0xFFFFFFFF
+
+
+# ---- state words (offsets from STATE) --------------------------------------------
+(S_MODE, S_CFG_BAD, S_TICKS, S_P09_BOOT, S_P09_TICK, S_INST, S_READY, S_REC, S_RECS, S_SETTLE, S_DIRTY, S_JBUSY,
+ S_LAST_W, S_WERR, S_WRITES, S_LAST_C, S_CHECKS, S_CHANGED, S_FIRST, S_VAR, S_FPS, S_JSONL, S_SEEN, S_IO, S_USED, S_ZERO) = range(0, 104, 4)
+
+# ---- firmware ----------------------------------------------------------------------
+CARD_INIT, CARD_READ, ALLOC, FREE = 0x11CB2ABE0, 0x11CB246A0, 0x11CA5EEE0, 0x11CA5EF00
+P09_ANCHOR, P09_ANCHOR_QWORD = 0x11F0ED7D0, 0xA9015BF5A9BD53F3    # the OSD pack waits for the same words
+#: P06 words this repository already relies on (sd_playback_fix, OSD key hook). An active OSD changes the last one.
+FW_ANCHORS = ((0x11C873F00, 0xD10883FF), (0x11C873F20, 0x52800A00), (0x11C9E6D90, 0x97FCC734))
+
+READY_TICKS, WAIT_TICKS, CHECK_EVERY, REWRITE_EVERY, MAX_WERR = 5, 120, 10, 60, 20
+
+# ---- video modes ---------------------------------------------------------------------
+M_CHECK, M_GCSV, M_6K30, M_4K24, M_AUTO = range(5)
+MODES = {"CHECK": M_CHECK, "GCSV": M_GCSV, "6K30": M_6K30, "4K24": M_4K24, "AUTO": M_AUTO}
+#: page variant -> (fps, frame, crop, readout ms); variant 0 = mode unknown, no JSONL
+VIDEO = {1: ("29.97", (5952, 3968), (5952, 3968), 25.0), 2: ("23.98", (3840, 2160), (5952, 3348), 20.3)}
+
+
+def frame_ticks(variant: int) -> int:
+    num, den = g.FRAME_RATES[VIDEO[variant][0]]
+    ticks, rest = divmod(g.COUNTER_HZ * den, num)
+    assert rest == 0
+    return ticks
+
+
+NO_JSONL = (b"No JSONL was written for this clip.\r\n"
+            b"Its measured frame rate does not fit the MODE in A:\\S9GYRO.CFG, or its first frame was not seen.\r\n"
+            b"The .GCSV is valid for IBIS-off clips. The .IBS holds the raw IBIS log.\r\n")
+
+# ---- hook sites -------------------------------------------------------------------------
+E_INIT, E_TICK, E_FRAME, E_JOB = (SUP_CODE + 4 * i for i in range(4))     # branch table at the start of the supervisor
+
+
+def _armed(site: int, original: int, target: int) -> int:
+    return (original & 0xFFFFFFFF00000000) | g.branch_word(site, target)
+
+
+#: (name, site, original qword, armed qword)
+SITES = (
+    ("scheduler", small.IMU_HOOK_ADDR, small.IMU_HOOK_ORIGINAL_QWORD, _armed(small.IMU_HOOK_ADDR, small.IMU_HOOK_ORIGINAL_QWORD, E_TICK)),
+    ("live", g.IBIS_SITE, g.IBIS_ORIGINAL_QWORD, g.live_armed_qword()),
+    ("frame", g.FRAME_SITE, g.FRAME_ORIGINAL_QWORD, _armed(g.FRAME_SITE, g.FRAME_ORIGINAL_QWORD, E_FRAME)),
+)
+
+# ---- pages --------------------------------------------------------------------------------
+V_HDR_LEN, V_HDR_T0 = 0xB00, 0xB04
+
+
+def ibis_layout() -> dict:
+    return g.layout(IBIS_HZ, IBIS_SECONDS)
+
+
+def gcsv_layout() -> dict:
+    return g.layout(0, GCSV_SECONDS)
+
+
+def variant_page(variant: int) -> bytes:
+    """GCSV header (0x400) + JSONL page (0x700) + the two header words that belong to it."""
+    readout = VIDEO[variant][3] if variant else None
+    ctrl = g.build_ctrl(ibis_layout(), readout_ms=readout)
+    if variant:
+        fps, frame, crop, readout = VIDEO[variant]
+        page = g.build_json_page(fps=fps, frame=frame, crop=crop, readout_ms=readout)
+    else:
+        # The writer always creates its third file. Here that is a short .TXT: an "IBIS offset" beyond any clip
+        # makes it stop before the first frame.
+        p = bytearray(g.build_json_page())
+        p[:g.J_PRE - g.J] = NO_JSONL.ljust(g.J_PRE - g.J, b"\0")
+        name = g.FMT_JSONL.replace(b".JSONL", b".TXT")
+        p[g.J_FMT_PATH - g.J:g.J_NUM - g.J] = name.ljust(g.J_NUM - g.J_FMT_PATH, b"\0")
+        struct.pack_into("<II", p, g.J_LATE - g.J, 0x7FFFFFFF, len(NO_JSONL))
+        page = bytes(p)
+    out = ctrl[g.C_HEADER:g.C_QUEUE] + page + ctrl[g.C_HDR_LEN:g.C_HDR_LEN + 8]
+    return out.ljust(VARIANT_SIZE, b"\0")
+
+
+def control_image() -> bytes:
+    """Control page and JSONL page as installed: IBIS on, video mode unknown."""
+    p = bytearray(0x1000)
+    ctrl = g.build_ctrl(ibis_layout())
+    p[:len(ctrl)] = ctrl
+    off = g.JSON_PAGE - g.CTRL_ADDR
+    p[off:off + g.JSON_PAGE_SIZE] = variant_page(0)[0x400:0x400 + g.JSON_PAGE_SIZE]
+    return bytes(p)
+
+
+# ---- S9GYRO.DAT -----------------------------------------------------------------------------
+#: header: magic, payload length, payload FNV-1a32, fw tag, segment count, 3 x 0
+#: segment: u64 destination, u32 payload offset, u32 length (multiple of 16), u32 flags, u32 0
+DAT_MAGIC, DAT_HEADER, SEGMENT = 0x31525947, 0x20, 0x18        # 'GYR1'
+F_LOGGER = 1                                                   # not copied in CHECK mode
+DAT_MAX = 0x5800
+
+
+def segments(supervisor: bytes) -> list[tuple[str, int, bytes, int]]:
+    return [("supervisor", SUP_CODE, supervisor, 0),
+            ("bootstrap", g.BOOTSTRAP_ADDR, g.BOOTSTRAP_CODE, F_LOGGER),
+            ("logger", g.CODE_ADDR, g.LOGGER_CODE, F_LOGGER),
+            ("control", g.CTRL_ADDR, control_image(), F_LOGGER),
+            ("modes", VARIANTS, b"".join(variant_page(v) for v in range(3)), F_LOGGER)]
+
+
+def build_dat(supervisor: bytes) -> bytes:
+    segs = segments(supervisor)
+    table, blob, base = b"", b"", len(segs) * SEGMENT
+    base = (base + 15) & ~15
+    for _name, dst, data, flags in segs:
+        data = data.ljust((len(data) + 15) & ~15, b"\0")
+        table += struct.pack("<QIIII", dst, base + len(blob), len(data), flags, 0)
+        blob += data
+    payload = table.ljust(base, b"\0") + blob
+    out = struct.pack("<8I", DAT_MAGIC, len(payload), card.fnv1a32(payload), FW_TAG, len(segs), 0, 0, 0) + payload
+    if len(out) > DAT_MAX:
+        raise ValueError("S9GYRO.DAT is too large: %d" % len(out))
+    return out
+
+
+def default_config() -> bytes:
+    with open(os.path.join(SPEC_DIR, "S9GYRO.CFG"), "rb") as handle:
+        return handle.read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+
+
+# ---- pinned upstream ----------------------------------------------------------------------------
+def lf_sha256(data: bytes) -> str:
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def upstream_problems() -> list[str]:
+    """Compare the vendored files and the bytes taken from them with spec/upstream.json."""
+    with open(os.path.join(SPEC_DIR, "upstream.json"), encoding="utf-8") as handle:
+        pin = json.load(handle)
+    out = []
+    for name, want in pin["files"].items():
+        with open(os.path.join(SPEC_DIR, "upstream", name), "rb") as handle:
+            if lf_sha256(handle.read()) != want:
+                out.append("spec/upstream/%s differs from the pinned commit" % name)
+    for name, data in (("logger_code", g.LOGGER_CODE), ("bootstrap_code", g.BOOTSTRAP_CODE)):
+        if hashlib.sha256(data).hexdigest() != pin["blobs"][name]["sha256"]:
+            out.append("%s differs from the camera-proven bytes" % name)
+    return out

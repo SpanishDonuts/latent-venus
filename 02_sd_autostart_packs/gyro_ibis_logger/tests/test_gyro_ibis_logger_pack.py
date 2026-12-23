@@ -1,0 +1,409 @@
+# -*- coding: utf-8 -*-
+"""gyro_ibis_logger 离线测试 / Offline tests.  Run: python tests/test_gyro_ibis_logger_pack.py"""
+from __future__ import annotations
+
+import os
+import re
+import struct
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from camera_model import CARD_ERROR, EEPROM, FILES, HEAP, HEAP_SIZE, L, MANIFEST, Camera, br, build_pack, card, damaged, g, supervisor  # noqa: E402
+import s9auto_gyro as loader  # noqa: E402
+
+OK = loader.ST_OK
+T30, T24 = L.frame_ticks(1), L.frame_ticks(2)
+KW30 = dict(zip(("fps", "frame", "crop", "readout_ms"), L.VIDEO[1]))
+KW24 = dict(zip(("fps", "frame", "crop", "readout_ms"), L.VIDEO[2]))
+
+
+def path(file, ext="GCSV"):
+    return g.expected_path(103, file, ext)
+
+
+class Static(unittest.TestCase):
+    def test_committed_files_are_up_to_date(self):
+        self.assertEqual(build_pack.differences(), [])
+
+    def test_upstream_is_pinned(self):
+        self.assertEqual(L.upstream_problems(), [])
+
+    def test_loader_file(self):
+        module = card.parse(FILES["S9AUTO.BIN"])
+        self.assertEqual(card.verify(module), [])
+        self.assertLessEqual(len(module.body), loader.MAX_BODY)
+
+    def test_default_config_is_the_memory_check(self):
+        self.assertTrue(FILES["S9GYRO.CFG"].startswith(b"MODE=CHECK\r\n"))
+        self.assertLessEqual(len(FILES["S9GYRO.CFG"]), loader.CFG_MAX * 4)
+
+    def test_memory_map(self):
+        used = [(a, a + len(d), n) for n, a, d, _f in L.segments(supervisor.code())]
+        used += [(L.STATE, L.STATE_END, "state"), (g.TEXT_ADDR, g.TEXT_ADDR + g.TEXT_SIZE, "text"),
+                 (g.RING_ADDR, max(L.ibis_layout()["end"], L.gcsv_layout()["end"]), "samples")]
+        used.sort()
+        for (_a, end, n), (start, _e, m) in zip(used, used[1:]):
+            self.assertLessEqual(end, start, "%s overlaps %s" % (n, m))
+        self.assertGreaterEqual(used[0][0], L.REGION)                  # above State 8 and its reserved page
+        self.assertLessEqual(used[-1][1], L.REGION_END)
+        for _n, a, _o, _w in L.SITES:
+            self.assertEqual(a % 8, 0)                                 # one store changes the whole instruction pair
+        self.assertLessEqual(L.S_ZERO + 8, L.CLIP_TAB - L.STATE)
+        self.assertLessEqual(L.SUMS + 4 * L.BLOCKS, L.TEXT)
+
+    def test_only_the_first_instruction_of_a_site_changes(self):
+        for _n, _a, original, armed in L.SITES:
+            self.assertEqual(original >> 32, armed >> 32)
+
+    def test_status_text_fits(self):
+        text = sum(len(re.sub(r"%[ud]", "4294967295", v)) for v in supervisor.LINES.values()) + max(map(len, supervisor.STATES)) + 3
+        self.assertLess(text, L.TEXT_MAX)
+
+    def test_no_forbidden_address_in_the_code(self):
+        for blob in (FILES["S9AUTO.BIN"], FILES["S9GYRO.DAT"]):
+            for i in range(0, len(blob) - 7, 4):
+                v = struct.unpack_from("<Q", blob, i)[0]
+                self.assertFalse(EEPROM[0] <= v < EEPROM[1])
+
+
+class Boot(unittest.TestCase):
+    """HOOK -> State 8 wrapper -> loader -> S9AUTO -> S9GYRO.DAT -> supervisor."""
+
+    def nothing_installed(self, cam, code, message=True):
+        self.assertEqual(cam.loader_result, OK + code)
+        # not one byte outside heap, stack and State 8's own words
+        self.assertEqual(cam.rd(L.REGION, L.REGION_END - L.REGION), b"\xff" * (L.REGION_END - L.REGION))
+        self.assertEqual([s for s in cam.stray if not 0x11E5AA000 <= s[0] < 0x11E5AB000], [])
+        self.assertEqual(cam.status(), "S9GYRO: NOT INSTALLED, ERROR %d. See README.\r\n" % code if message else "")
+
+    def test_normal_start(self):
+        cam = Camera().boot()
+        self.assertEqual(cam.loader_result, OK)
+        self.assertEqual(cam.sites(), ["armed", "original", "original"])
+        self.assertEqual([s[0] for s in cam.stray if not 0x11E5AA000 <= s[0] < 0x11E5AB000], [L.SITES[0][1]])
+        for name, a, data, _f in L.segments(supervisor.code()):
+            self.assertEqual(cam.rd(a, len(data)), data, name)
+            if name in ("supervisor", "bootstrap", "logger"):
+                self.assertLessEqual(set(range(a & ~63, a + len(data), 64)), cam.flushed, name)
+        self.assertIn(L.SITES[0][1] & ~63, cam.flushed)
+        cam.tick(L.READY_TICKS - 1)
+        self.assertEqual(cam.sites(), ["armed", "original", "original"])
+        cam.tick(1)
+        self.assertEqual(cam.sites(), ["armed"] * 3)
+        cam.tick(8)
+        self.assertIn("state: logger ready", cam.status())
+        self.assertNotIn("not understood", cam.status())
+
+    def test_repository_rehearsal(self):
+        """The same start in the repository's own rehearsal machine (bootrehearsal.py)."""
+        self.assertEqual(br.scan_unsupported(card.disassemble(loader.body()[:loader.code_size()], base=HEAP)), [])
+        words = {}
+        for a, v in L.FW_ANCHORS:
+            words[a] = v
+        for _n, a, original, _w in L.SITES:
+            words[a], words[a + 4] = original & 0xFFFFFFFF, original >> 32
+        blocks = [0x11F200000, 0x11F210000]
+        starts = []
+
+        def init(m):
+            starts.append(m.get(0))
+            return 0
+        done = br.rehearse(dict(FILES), firmware_words=words, alloc_base=blocks[0], limit=2_000_000, extra_hooks={
+            br.ALLOC: ("ALLOC", lambda m: blocks[m.get(0) & 0xFFFFFFFF != 0x800]), br.FREE: ("FREE", lambda m: 0), L.E_INIT: ("SUPERVISOR_INIT", init)})
+        self.assertEqual((done.unknown, done.lr_mismatches, starts), ([], [], [L.M_CHECK]))
+        self.assertEqual(done.memory.read(L.SITES[0][1], 8), L.SITES[0][3])
+        self.assertEqual(done.memory.read(0x11E5AAA04, 4), OK)
+
+    def test_missing_data_file(self):
+        self.nothing_installed(Camera(files={"S9GYRO.DAT": None}).boot(), 5)
+
+    def test_damaged_data_file(self):
+        good = FILES["S9GYRO.DAT"]
+        for blob, code in ((good[:-16], 6), (good + b"\0", 6), (damaged(0), 6), (damaged(12), 6), (damaged(4), 6), (damaged(8), 7),
+                           (damaged(0x20), 7), (damaged(0x2000), 7), (damaged(len(good) - 1), 7), (good[:16], 5), (b"", 5)):
+            with self.subTest(size=len(blob), code=code):
+                self.nothing_installed(Camera(files={"S9GYRO.DAT": blob}).boot(), code)
+
+    def test_changed_hook_site(self):
+        for i in range(3):
+            for delta in (1, 1 << 40):
+                with self.subTest(site=L.SITES[i][0], delta=delta):
+                    cam = Camera()
+                    _n, a, original, _w = L.SITES[i]
+                    cam.uc.mem_write(a, struct.pack("<Q", original ^ delta))
+                    cam.boot()
+                    if i < 2:
+                        self.nothing_installed(cam, 3)
+                        continue
+                    self.assertEqual(cam.loader_result, OK)            # P09 may still be arriving: decided later
+                    cam.tick(12)
+                    self.assertEqual(cam.sites(), ["armed", "original", "other"])
+                    self.assertIn("a hook site has unknown contents", cam.status())
+
+    def test_the_serial_version_is_armed(self):
+        cam = Camera()
+        cam.uc.mem_write(L.small.IMU_HOOK_ADDR, struct.pack("<Q", L.small.armed_hook_qword()))
+        self.nothing_installed(cam.boot(), 3)
+
+    def test_osd_or_other_firmware(self):
+        for a, v in L.FW_ANCHORS:
+            cam = Camera()
+            cam.uc.mem_write(a, struct.pack("<I", v ^ 0x100))
+            self.nothing_installed(cam.boot(), 2)
+
+    def test_card_and_heap_failures(self):
+        cam = Camera()
+        cam.card_init = 0                                              # State 8's loader already stops here
+        cam.boot()
+        self.assertEqual((cam.sites(), cam.out), (["original"] * 3, {}))
+        cam = Camera()
+        cam.alloc_fails = True
+        self.nothing_installed(cam.boot(), 4)
+
+    def test_config(self):
+        for text, mode, bad in ((b"MODE=CHECK", 0, 0), (b"MODE=GCSV\n", 1, 0), (b"MODE=6K30\r\nx", 2, 0), (b"MODE=4K24", 3, 0),
+                                (b"MODE=AUTO", 4, 0), (b"\xef\xbb\xbfMODE=AUTO", 4, 0), (None, 0, 1), (b"", 0, 1), (b"MODE=8K30", 0, 1),
+                                (b"mode=AUTO", 0, 1), (b"MODE AUTO", 0, 1), (b"MODE=AU", 0, 1), (b"x" * 5000, 0, 1),
+                                (FILES["S9GYRO.CFG"], 0, 0)):
+            with self.subTest(text=text and text[:12]):
+                cam = Camera(mode=None, files={"S9GYRO.CFG": text}).boot()
+                self.assertEqual((cam.loader_result, cam.state(L.S_MODE), cam.state(L.S_CFG_BAD)), (OK, mode, bad))
+                cam.tick(12)
+                self.assertEqual("not understood" in cam.status(), bool(bad))
+
+
+class LateVideoModule(unittest.TestCase):
+    def test_p09_arrives_later(self):
+        for garbage in (0, L.SITES[2][2]):                             # hook site not there yet, or there before the anchor
+            cam = Camera(p09=False)
+            cam.uc.mem_write(L.SITES[2][1], struct.pack("<Q", garbage))
+            cam.boot()
+            cam.tick(40)
+            self.assertEqual(cam.sites()[:2], ["armed", "original"])
+            self.assertIn("waiting for the video module", cam.status())
+            cam.unpack_p09()
+            cam.tick(L.READY_TICKS)
+            self.assertEqual(cam.sites(), ["armed"] * 3)
+            cam.tick(8)
+            self.assertIn("ready at start 0; ready after about 41 s", cam.status())
+            gyro, _i, lag = cam.record(7704, 700, T30)
+            cam.tick(4)
+            self.assertEqual(cam.out[path(7704)], g.expected_gcsv(gyro, lag_ms=lag, readout_ms=25.0))
+
+    def test_p09_never_arrives(self):
+        cam = Camera(p09=False).boot()
+        cam.tick(L.WAIT_TICKS + 30)
+        self.assertEqual(cam.sites()[:2], ["armed", "original"])
+        self.assertIn("nothing is logged", cam.status())
+        self.assertEqual(sum(p.endswith("TXT") for _k, p, _r, _rec in cam.io), 2)
+
+    def test_not_installed_during_a_recording(self):
+        cam = Camera().boot()
+        cam.set_rec(True)
+        cam.tick(20)
+        self.assertEqual(cam.sites(), ["armed", "original", "original"])
+        self.assertEqual(cam.io, [])
+        cam.set_rec(False)
+        cam.tick(1)
+        self.assertEqual(cam.sites(), ["armed"] * 3)
+
+
+class Clips(unittest.TestCase):
+    def ready(self, mode, **kw):
+        cam = Camera(mode, **kw).boot()
+        cam.tick(12)
+        self.assertEqual(cam.sites(), ["armed"] * 3)
+        return cam
+
+    def test_known_modes(self):
+        for mode, ticks, kw in (("6K30", T30, KW30), ("4K24", T24, KW24), ("AUTO", T30, KW30), ("AUTO", T24, KW24)):
+            with self.subTest(mode=mode, fps=kw["fps"]):
+                cam = self.ready(mode)
+                gyro, ibis, lag = cam.record(7704, 1600, ticks)
+                cam.tick(12)
+                self.assertEqual(cam.out[path(7704)], g.expected_gcsv(gyro, lag_ms=lag, readout_ms=kw["readout_ms"]))
+                self.assertEqual(cam.out[path(7704, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **kw))
+                self.assertEqual(cam.out[path(7704, "IBS")][:8], g.IBIS_MAGIC)
+                self.assertNotIn(path(7704, "TXT"), cam.out)
+                self.assertIn("folder 103 file 7704, start measured 1", cam.status())
+                self.assertRegex(cam.status(), r"frame rate x1000 (2997\d|2397\d), JSONL written 1")
+                self.assertFalse(any(rec for *_x, rec in cam.io))
+
+    def test_mode_follows_the_clip(self):
+        cam = self.ready("AUTO")
+        for k, (ticks, kw) in enumerate(((T30, KW30), (T24, KW24), (T30, KW30))):
+            gyro, ibis, lag = cam.record(7704 + k, 900 + 100 * k, ticks)
+            cam.tick(4)
+            self.assertEqual(cam.out[path(7704 + k, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **kw))
+
+    def test_queued_clips_of_different_modes(self):
+        cam = self.ready("AUTO")
+        a = cam.record(7704, 900, T24)
+        b = cam.record(7705, 900, T30)
+        cam.tick(8)
+        for file, (gyro, ibis, lag), kw in ((7704, a, KW24), (7705, b, KW30)):
+            self.assertEqual(cam.out[path(file, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **kw))
+
+    def test_no_jsonl_when_the_frame_rate_does_not_fit(self):
+        t25, t24, t60 = 960_000, 1_000_000, 400_400
+        for mode, ticks, samples in (("6K30", T24, 900), ("4K24", T30, 900), ("AUTO", t25, 900), ("AUTO", t60, 900), ("4K24", t25, 900),
+                                     ("AUTO", 800_000, 6000), ("4K24", t24, 6000)):       # 30.00 and 24.00 need a longer clip
+            with self.subTest(mode=mode, ticks=ticks):
+                cam = self.ready(mode)
+                gyro, _ibis, lag = cam.record(7704, samples, ticks)
+                cam.tick(12)
+                self.assertNotIn(path(7704, "JSONL"), cam.out)
+                self.assertEqual(cam.out[path(7704, "TXT")], L.NO_JSONL)
+                self.assertEqual(cam.out[path(7704)], g.expected_gcsv(gyro, lag_ms=lag))
+                self.assertIn("JSONL written 0", cam.status())
+
+    def test_short_clip_or_missing_frames(self):
+        for samples, first in ((520, 503.2), (900, None), (900, 1700.0)):  # < 24 frames; no frame seen; first frame too late
+            cam = self.ready("AUTO")
+            cam.record(7704, samples, T30, first)
+            cam.tick(12)
+            self.assertIn(path(7704), cam.out)
+            self.assertNotIn(path(7704, "JSONL"), cam.out)
+            self.assertIn("JSONL written 0", cam.status())
+
+    def test_gcsv_mode(self):
+        cam = self.ready("GCSV")
+        gyro, _i, lag = cam.record(7704, 1200, T24)
+        cam.tick(12)
+        self.assertEqual(cam.out[path(7704)], g.expected_gcsv(gyro, lag_ms=lag))
+        self.assertEqual(sorted(cam.out), sorted([path(7704), "a:\\S9GYRO.TXT"]))
+        self.assertEqual(cam.u32(g.CTRL_ADDR + g.C_CAP), 500 * L.GCSV_SECONDS)
+
+    def test_status_file_never_disturbs_a_recording(self):
+        cam = self.ready("AUTO")
+        for k in range(3):
+            cam.record(7704 + k, 800, T30, tick_every=50)
+        cam.tick(30)
+        self.assertFalse(any(rec for *_x, rec in cam.io))
+        self.assertIn("clips written 3, waiting 0, not logged 0, lost 0", cam.status())
+        writes = len(cam.io)
+        cam.tick(200)
+        self.assertEqual(len(cam.io), writes)                          # idle: no card access
+
+    def test_status_waits_after_a_recording(self):
+        cam = self.ready("AUTO")
+        cam.uc.mem_write(g.DRIVE_BYTE, b"b")                           # other card slot: not logged, so the logger stays idle
+        cam.record(7704, 600, T30)
+        cam.io.clear()
+        cam.tick(2)
+        self.assertEqual(cam.io, [])
+        cam.tick(6)
+        self.assertIn("clips written 0, waiting 0, not logged 1", cam.status())
+
+    def test_status_file_errors(self):
+        cam = self.ready("AUTO")
+        cam.on_io = lambda kind, p, n: -5 if p.endswith("S9GYRO.TXT") else None
+        cam.record(7704, 800, T30)
+        cam.tick(300)
+        failed = [x for x in cam.io if x[2] == -5]
+        self.assertEqual(len(failed), L.MAX_WERR)                      # then it gives up until the next recording
+        self.assertIn(path(7704, "JSONL"), cam.out)
+        cam.on_io = lambda *a: None
+        cam.record(7705, 800, T30)
+        cam.tick(12)
+        self.assertIn("clips written 2", cam.status())
+
+    def test_worker_queue_refuses(self):
+        cam = Camera("AUTO").boot()
+        cam.post_result = 5
+        cam.tick(20)
+        self.assertEqual((cam.io, cam.state(L.S_JBUSY)), ([], 0))
+        cam.post_result = 0
+        cam.tick(2)
+        self.assertIn("logger ready", cam.status())
+
+    def test_hook_lost_later(self):
+        cam = self.ready("AUTO")
+        cam.uc.mem_write(L.SITES[1][1], struct.pack("<Q", L.SITES[1][2]))
+        cam.tick(8)
+        self.assertIn("a hook was overwritten", cam.status())
+        self.assertEqual(cam.site(1), "original")                      # reported, not fought over
+
+
+class WarmRestart(unittest.TestCase):
+    """The power switch can leave RAM and hooks in place; the loader then runs again."""
+
+    def test_restart(self):
+        for mode in ("AUTO", "CHECK"):
+            cam = Camera("AUTO").boot()
+            cam.tick(12)
+            cam.record(7704, 400, T30)                                 # not written yet: lost, as documented
+            cam.files["S9GYRO.CFG"] = b"MODE=%s" % mode.encode()
+            cam.boot()
+            self.assertEqual((cam.loader_result, cam.sites()), (OK, ["armed", "original", "original"]))
+            cam.tick(12)
+            self.assertNotIn(path(7704), cam.out)
+            if mode == "AUTO":
+                gyro, _i, lag = cam.record(7705, 900, T30)
+                cam.tick(4)
+                self.assertEqual(cam.out[path(7705)], g.expected_gcsv(gyro, lag_ms=lag, readout_ms=25.0))
+            else:
+                self.assertIn("memory check only", cam.status())
+
+    def test_restart_with_a_bad_card_leaves_the_running_logger(self):
+        cam = Camera("AUTO").boot()
+        cam.tick(12)
+        cam.files["S9GYRO.DAT"] = damaged(0x3000)
+        cam.boot()
+        self.assertEqual((cam.loader_result, cam.sites()), (OK + 7, ["armed"] * 3))
+
+
+class CheckMode(unittest.TestCase):
+    def test_clean_memory(self):
+        cam = Camera("CHECK").boot()
+        before = cam.rd(L.REGION, L.REGION_END - L.REGION)
+        for start, end in ((0, L.STATE - L.REGION), (L.STATE_END - L.REGION, L.SUP_CODE - L.REGION),
+                           (L.SUP_CODE + 0x1000 - L.REGION, len(before))):
+            self.assertEqual(before[start:end], b"\xff" * (end - start))   # only the supervisor and its state were written
+        cam.tick(25)
+        cam.set_rec(True)
+        checks = cam.state(L.S_CHECKS)
+        cam.tick(40)
+        self.assertGreater(cam.state(L.S_CHECKS), checks)              # it also checks while recording
+        cam.set_rec(False)
+        cam.tick(20)
+        self.assertEqual(cam.sites(), ["armed", "original", "original"])
+        self.assertIn("recordings seen 1", cam.status())
+        self.assertIn("blocks not blank at start 2 (2", cam.status())  # the two blocks that are only partly checked
+        self.assertRegex(cam.status(), r"memory checks \d+, changed blocks 0, first changed block -1")
+        self.assertFalse(any(rec for *_x, rec in cam.io))
+        after = cam.rd(L.REGION, len(before))
+        self.assertEqual(after[L.SUP_CODE + 0x1000 - L.REGION:], before[L.SUP_CODE + 0x1000 - L.REGION:])
+
+    def test_every_part_is_watched(self):
+        for a in (L.REGION, L.STATE - 8, g.TEXT_ADDR, L.SUP_CODE - 1, g.CTRL_ADDR, g.RING_ADDR + 0x50001, L.VARIANTS, L.REGION_END - 1):
+            cam = Camera("CHECK").boot()
+            cam.tick(5)
+            cam.uc.mem_write(a, b"\x7e")
+            cam.tick(20)
+            self.assertIn("changed blocks 1, first changed block %d\r\n" % ((a - L.REGION) // L.BLOCK), cam.status(), hex(a))
+
+    def test_memory_in_use_before_the_start(self):
+        cam = Camera("CHECK")
+        cam.uc.mem_write(L.REGION + 0x60010, bytes(0x2000))
+        cam.boot()
+        cam.tick(20)
+        self.assertIn("changed blocks 0", cam.status())
+        self.assertIn("blocks not blank at start 4 ", cam.status())
+
+    def test_a_change_that_goes_away_is_remembered(self):
+        cam = Camera("CHECK").boot()
+        cam.uc.mem_write(L.REGION + 0x40000, bytes(0x5000))
+        cam.set_rec(True)
+        cam.tick(12)
+        cam.uc.mem_write(L.REGION + 0x40000, b"\xff" * 0x5000)
+        cam.tick(12)
+        cam.set_rec(False)
+        cam.tick(15)
+        self.assertIn("changed blocks 3, first changed block 32", cam.status())
+
+
+if __name__ == "__main__":
+    unittest.main(warnings="ignore")
