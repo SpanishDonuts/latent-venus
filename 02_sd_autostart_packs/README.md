@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | `prores_alli` | DC-S9 MC8259 FW 0210 | `S9AUTO.BIN` (1520 B) + `S9PRMR.DAT` (2928 B) | 解锁 ProRes（保留 MP4 Lite）+ 43 项 All-Intra 录像档位；通过固件 `ALLOC(0x11CA5EEE0)` 动态分配堆内存，两遍预检后按序注入 5 门禁 + 12 指针 | [prores_alli/README.md](prores_alli/README.md) |
 | `sd_playback_fix` | DC-S9 MC8259 FW 0210 | `S9AUTO.BIN` (1896 B) | 修复 V60 / 闪迪 180M 等高速卡拍完按回放黑屏卡顿 3~4 秒，且真 UHS-II 卡开机直进 UHS-II（冷启首次回放秒进）；CPU0 经共享 DDR 别名遍历 CPU3 Linux 三级页表修补 `sdd.ko+0x1DE4` 与 `dfs 0x412010`，实机已验证 | [sd_playback_fix/README.md](sd_playback_fix/README.md) |
-| `gyro_ibis_logger` | DC-S9 FW 0210 | `S9AUTO.BIN` (1416 B) + `S9GYRO.DAT` (24064 B) + `S9GYRO.CFG` | 开机从 SD 卡安装陀螺仪 + IBIS 记录器，每条视频旁生成 Gyroflow 用的 `.JSONL` / `.GCSV`；默认 `MODE=CHECK` 只做内存检查。**1.3 版已上机：内存检查与 `6K30` 通过（2026-12-22）；`4K24` / `GCSV` / `AUTO` 待测**；不可与其他包或 OSD 同卡 | [gyro_ibis_logger/README.md](gyro_ibis_logger/README.md) |
+| `gyro_ibis_logger` | DC-S9 FW 0210 | `S9AUTO.BIN` (1376 B) + `S9GYRO.DAT` (28672 B) + `S9GYRO.CFG` | 开机从 SD 卡安装陀螺仪 + IBIS 记录器，每条视频旁生成 Gyroflow 用的 `.JSONL` / `.GCSV`；默认 `MODE=CHECK` 只做内存检查。**1.3 版已上机：内存检查与 `6K30` 通过（2026-12-22）；`4K24` / `GCSV` / `AUTO` 待测。当前 1.4 版新增 `4KOG60`（4K 全开门 59.94p），仅离线测试**；不可与其他包或 OSD 同卡 | [gyro_ibis_logger/README.md](gyro_ibis_logger/README.md) |
 
 ## 新增三级功能包规范
 

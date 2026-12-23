@@ -1,8 +1,12 @@
 # gyro_ibis_logger · 陀螺仪 + IBIS 记录 SD 自启包 / Gyro + IBIS logger autostart pack（DC-S9 FW 0210）
 
-> **状态：1.3 版已于 2026-12-22 在一台 DC-S9（FW 0210）上从 SD 卡运行成功。** 内存检查通过，`MODE=6K30` 录制的一条 31 秒 6K 全开门片段数据完整，机主在 Gyroflow 中确认同步。**本包尚未测试**：开启记录时 1 分钟以上的片段、连续多条、`4K24`、`GCSV` 和 `AUTO` 模式。见[真机记录](#真机记录)。
+> **当前文件是 1.4 版，仅通过离线测试，尚未上机。** 它新增 `MODE=4KOG60`（4K 全开门 59.94p + 记录），并为此改动了装载器和监督程序；记录器本体的字节和地址不变。
 >
-> **Status: version 1.3 ran successfully from the SD card on one DC-S9 (FW 0210) on 2026-12-22.** The memory check passed, a 31-second 6K open gate clip recorded with `MODE=6K30` has complete data, and the owner confirmed its sync in Gyroflow. **Not tested with this pack yet:** logging clips of a minute or more, several clips in a row, and the `4K24`, `GCSV` and `AUTO` modes. See [Camera results](#camera-results).
+> **1.3 版已于 2026-12-22 在一台 DC-S9（FW 0210）上从 SD 卡运行成功。** 内存检查通过，`MODE=6K30` 录制的一条 31 秒 6K 全开门片段数据完整，机主在 Gyroflow 中确认同步。**本包尚未测试**：开启记录时 1 分钟以上的片段、连续多条、`4K24`、`GCSV` 和 `AUTO` 模式。见[真机记录](#真机记录)。
+>
+> **The files here are version 1.4, which has passed offline tests only and has not run on a camera.** It adds `MODE=4KOG60` (4K open gate 59.94p plus logging) and changes the loader and the supervisor for it. The logger's own bytes and addresses are the same.
+>
+> **Version 1.3 ran successfully from the SD card on one DC-S9 (FW 0210) on 2026-12-22.** The memory check passed, a 31-second 6K open gate clip recorded with `MODE=6K30` has complete data, and the owner confirmed its sync in Gyroflow. **Not tested with this pack yet:** logging clips of a minute or more, several clips in a row, and the `4K24`, `GCSV` and `AUTO` modes. See [Camera results](#camera-results).
 
 [中文](#中文) · [English](#english)
 
@@ -35,6 +39,7 @@
 | `GCSV` | 只记录陀螺仪，任何视频模式，拍摄时关闭 IBIS，最长约 240 秒 |
 | `6K30` | 6K 3:2 全开门 29.97p（5952×3968） |
 | `4K24` | 4K UHD 23.98p（3840×2160） |
+| `4KOG60` | **未上机。** 加入 4K 全开门 59.94p 视频模式并记录。先读[下面一节](#4kog604k-全开门-5994p) |
 | `AUTO` | 按实测帧率在上面两种之间选择。帧率分不出画幅：只有在 29.97p 和 23.98p 下不用其他画幅时才可用 |
 
 `6K30` / `4K24` / `AUTO` 的内存共可存约 144 秒（所有还没写完的片段合计）。实测帧率与所选模式不符时只写 `GCSV` + `IBS`，不猜。
@@ -63,6 +68,39 @@
 4. 检查 `S9GYRO.TXT`：`state: logger ready`、`clips written 1`、`start measured 1`、`JSONL written 1`。
 5. 在 Gyroflow 中加载视频和 `.JSONL`，确认同步。再试一条 60 秒的、连续两条短的，以及另一种模式。
 
+### 4KOG60：4K 全开门 59.94p
+
+相机菜单里选原厂的 **MOV · 4K (3840×2160) 59.94p · H.264 4:2:2 10-bit · 200M**，得到的画面是 3:2 全幅压进 16:9。后期还原比例：`ffmpeg -i IN.MOV -c copy -aspect 3:2 OUT.mov`。视频模式来自 `lumix-s9-mod` 的 `X422_4K_5994p`（作者 @Roadless），在真机上用串口装入、录过一条 9 秒片段。**开机从 SD 卡装入、以及与记录器同时运行，都没有上机试过。**
+
+- 开机时先核对 31 个固件字的原厂值，**只要有一个不同就一个也不写**，`S9GYRO.TXT` 会写明 `NOT applied` 以及第一个不同的地址和内容。只改内存。
+- **只写 `GCSV` + `IBS`，不写 `JSONL`。** 这个模式的起始延迟和读出时间还没有测量。所以目前只有关闭 IBIS 的片段能用 `GCSV`，而且起点可能差几毫秒；开启 IBIS 的片段暂时不能在 Gyroflow 中正确使用。
+- **这个模式下不要录其他 4K 档。** 改动的传感器表和裁切表由其他 4K 档共用：
+  - 4K 48p / 50p 也会变成同样的全幅压缩画面；
+  - 4K 24/25/30p 用同一裁切改动录制时，`lumix-s9-mod` 的一次真机实验中**相机直接重启**（docs/26 第 2 轮）；
+  - 600M / 800M All-Intra 的 4K 48–60p 档会被改成 200M；
+  - 6K 3:2 全开门不使用这些表项。
+- 其他 `MODE=` 完全不写这些固件字。
+
+步骤：
+
+1. 先用 1.4 版的 `MODE=6K30` 录一条 10 秒片段，确认记录仍正常（装载器和监督程序有改动）。不需要重做 5 分钟的 `CHECK`：记录器地址没变，新增代码所在的内存已在 1.3 的检查范围内。
+2. **保持 `6K30`，在相机菜单中选好上面那个 4K 59.94p 档**，关机。这样改动生效时相机不会停在 4K 24/25/30p 档。
+3. 第一行改为 `MODE=4KOG60`，删除旧 `S9GYRO.TXT`，拆电池 30 秒，开机，等 15 秒。
+4. 把画质切到 6K 再切回 4K 59.94p 一次，看取景正常后录 5 秒并停止。取景冻结或无法停止：拆电池，换卡，不要再试。
+5. `S9GYRO.TXT` 应有 `applied, 31 of 31 firmware words in place now` 和 `frame rate x1000 59940`（±几）、`start measured 1`。
+6. 用完后拆电池 30 秒，换卡或改回其他 `MODE=`。
+
+**测量用的片段**（第 5 步通过后再录）。镜头固定在 18 mm，手动对焦，**IBIS 和电子防抖都关闭**，快门 1/250 或更快，光线充足，拍远处细节多、没有移动物体的场景。每条之间等文件写完：
+
+| 片段 | 内容 |
+| --- | --- |
+| A | 30 秒，连续上下俯仰，幅度约 15–20°，约每秒一个来回 |
+| B | 30 秒，连续左右摇摄，幅度和速度相同 |
+| C | 重复 A 一次 |
+| D | 20 秒，**打开 IBIS**，正常手持拍摄（以后核对 `JSONL` 用） |
+
+每条要保留 `.MOV`、`.GCSV`、`.IBS`、`.TXT`，再加上 `S9GYRO.TXT`。在 `lumix-s9-mod` 中对 A、B、C 运行 `python experimental_gyro_untested/analysis/mode_timing.py P103xxxx 60000/1001`（`S9_CLIPS` 指向片段文件夹）。它给出起始偏移和读出时间。因为画面被纵向压缩，`y` 行的 `width seen` 要乘以 27/32。
+
 ### 日常使用
 
 - 三个文件要一直留在卡上；格式化会删除它们，需重新复制。`sd_root/` 里的配置是 `MODE=CHECK`（不记录），复制后要改第一行。
@@ -87,7 +125,7 @@
 
 拆电池 30 秒，在电脑上删除卡里的 `S9AUTO.BIN`（或换一张卡），再开机。本包只存在于内存和 SD 卡中。相机无法启动时步骤相同。
 
-`S9GYRO 1.3: NOT INSTALLED, ERROR n, DETAIL …, SECTOR …, CONFIG …`：2 固件字不符（其他固件，或 OSD 已生效）；3 钩子位置已被改动；5 / 6 / 7 `S9GYRO.DAT` 缺失或读取失败 / 格式错误（含 1.0 版旧文件）/ 校验失败；8 钩子回读失败。请把整行原样发回：`DETAIL` 是最后一次检查读到的值；`SECTOR` 首位是第几遍（1 检查，2 复制），第二位是调用（1 打开，2 读取），其余是块号；`CONFIG` 是读取 `S9GYRO.CFG` 的结果。除 8 以外，这些情况都没有改动任何固件内存。
+`S9GYRO 1.4: NOT INSTALLED, ERROR n, DETAIL …, SECTOR …, CONFIG …`：2 固件字不符（其他固件，或 OSD 已生效）；3 钩子位置已被改动；5 / 6 / 7 `S9GYRO.DAT` 缺失或读取失败 / 格式错误（含 1.0 版旧文件）/ 校验失败；8 钩子回读失败。请把整行原样发回：`DETAIL` 是最后一次检查读到的值；`SECTOR` 首位是第几遍（1 检查，2 复制），第二位是调用（1 打开，2 读取），其余是块号；`CONFIG` 是读取 `S9GYRO.CFG` 的结果。除 8 以外，这些情况都没有改动任何固件内存。
 
 ### 不能与其他包同时使用
 
@@ -127,6 +165,7 @@ Sizes and SHA-256 are in [build_manifest.json](build_manifest.json).
 | `GCSV` | Gyro only, any video mode, shoot with IBIS off, up to about 240 s |
 | `6K30` | 6K 3:2 open gate 29.97p (5952×3968) |
 | `4K24` | 4K UHD 23.98p (3840×2160) |
+| `4KOG60` | **Not camera-tested.** Adds the 4K open gate 59.94p video mode and logs it. Read [its section](#4kog60-4k-open-gate-5994p) first |
 | `AUTO` | Picks one of those two by measured frame rate. Frame rate does not reveal the frame size, so use it only if you shoot no other size at 29.97p and 23.98p |
 
 With `6K30`, `4K24` and `AUTO`, memory holds about 144 s in total for all clips not yet written. If the measured frame rate does not fit the mode, only `GCSV` + `IBS` are written; nothing is guessed.
@@ -155,6 +194,39 @@ With `6K30`, `4K24` and `AUTO`, memory holds about 144 s in total for all clips 
 4. `S9GYRO.TXT` should say `state: logger ready`, `clips written 1`, `start measured 1`, `JSONL written 1`.
 5. Load the video and its `.JSONL` in Gyroflow and check the sync. Then try a 60-second clip, two short clips in a row, and the other mode.
 
+### 4KOG60: 4K open gate 59.94p
+
+In the camera menu choose the stock **MOV · 4K (3840×2160) 59.94p · H.264 4:2:2 10-bit · 200M**. The clip then holds the full 3:2 sensor squeezed into 16:9. To restore the proportions: `ffmpeg -i IN.MOV -c copy -aspect 3:2 OUT.mov`. The video mode is `X422_4K_5994p` from `lumix-s9-mod` (author @Roadless), which recorded one 9-second clip on a real camera after being loaded over serial. **Installing it at power-on from the card, and running it together with the logger, has not been tried on a camera.**
+
+- At power-on the stock value of all 31 firmware words is checked first. **If a single one differs, none is written**, and `S9GYRO.TXT` says `NOT applied` with the first differing address and its contents. RAM only.
+- **Only `GCSV` + `IBS` are written, no `JSONL`.** The start delay and readout time of this mode have not been measured. For now only clips shot with IBIS off are usable, through the `GCSV`, and its start may be some milliseconds off. Clips shot with IBIS on cannot be used properly in Gyroflow yet.
+- **Do not record other 4K modes while this one is active.** They share the changed sensor and crop tables:
+  - 4K 48p / 50p get the same squeezed full-sensor picture;
+  - 4K 24/25/30p with the same crop change **made the camera restart on record** in one experiment in `lumix-s9-mod` (docs/26, round 2);
+  - the 600M / 800M All-Intra 4K 48–60p entries are reduced to 200M;
+  - 6K 3:2 open gate does not use these table entries.
+- The other `MODE=` settings never write these firmware words.
+
+Steps:
+
+1. First record a 10-second clip with version 1.4 and `MODE=6K30`, to confirm that logging still works (the loader and supervisor have changed). The 5-minute `CHECK` need not be repeated: the logger's addresses are the same, and the new code lies in memory that 1.3 already checked.
+2. **Still in `6K30`, select the 4K 59.94p entry above in the camera menu**, then switch off. This way the camera does not start in a 4K 24/25/30p mode once the change is active.
+3. Change the first line to `MODE=4KOG60`, delete the old `S9GYRO.TXT`, take the battery out for 30 seconds, start, and wait 15 seconds.
+4. Switch the quality to 6K and back to 4K 59.94p once. If the live view looks normal, record 5 seconds and stop. If the live view freezes or the recording cannot be stopped: battery out, other card, and do not try again.
+5. `S9GYRO.TXT` should say `applied, 31 of 31 firmware words in place now`, `frame rate x1000 59940` (give or take a few) and `start measured 1`.
+6. When finished, take the battery out for 30 seconds and use another card or another `MODE=`.
+
+**Clips for the measurement** (only after step 5 has passed). Lens fixed at 18 mm, manual focus, **IBIS and electronic stabilization both off**, shutter 1/250 or faster, good light, a distant scene with much detail and nothing moving. Let the files finish writing after each clip:
+
+| Clip | Content |
+| --- | --- |
+| A | 30 s, continuous tilting up and down, about 15–20°, about one cycle per second |
+| B | 30 s, continuous panning left and right, same size and speed |
+| C | A once more |
+| D | 20 s with **IBIS on**, normal handheld shooting (to check the `JSONL` later) |
+
+Keep the `.MOV`, `.GCSV`, `.IBS` and `.TXT` of each, plus `S9GYRO.TXT`. In `lumix-s9-mod`, run `python experimental_gyro_untested/analysis/mode_timing.py P103xxxx 60000/1001` on A, B and C (`S9_CLIPS` points to the folder with the clips). It gives the start offset and the readout time. Because the picture is squeezed vertically, multiply `width seen` in the `y` line by 27/32.
+
 ### Everyday use
 
 - Keep the three files on the card. Formatting removes them, so copy them again afterwards. The configuration in `sd_root/` is `MODE=CHECK` (no logging); change its first line after copying.
@@ -179,7 +251,7 @@ In run 5 the data continues about 0.4 s (11 frames) past the end of the video. T
 
 Take the battery out for 30 seconds, delete `S9AUTO.BIN` from the card on a computer (or use another card), and start again. The pack exists only in RAM and on the card. Do the same if the camera does not start.
 
-`S9GYRO 1.3: NOT INSTALLED, ERROR n, DETAIL …, SECTOR …, CONFIG …`: 2 firmware words differ (other firmware, or the OSD is active); 3 a hook site was already changed; 5 / 6 / 7 `S9GYRO.DAT` missing or unreadable / malformed (also a 1.0 file) / checksum wrong; 8 hook readback failed. Send the whole line back unchanged. `DETAIL` is the last value a check looked at. In `SECTOR`, the first digit is the pass (1 check, 2 copy), the second the call (1 open, 2 read), the rest the block number. `CONFIG` is the result of reading `S9GYRO.CFG`. In every case except 8, no firmware memory was changed.
+`S9GYRO 1.4: NOT INSTALLED, ERROR n, DETAIL …, SECTOR …, CONFIG …`: 2 firmware words differ (other firmware, or the OSD is active); 3 a hook site was already changed; 5 / 6 / 7 `S9GYRO.DAT` missing or unreadable / malformed (also a 1.0 file) / checksum wrong; 8 hook readback failed. Send the whole line back unchanged. `DETAIL` is the last value a check looked at. In `SECTOR`, the first digit is the pass (1 check, 2 copy), the second the call (1 open, 2 read), the rest the block number. `CONFIG` is the result of reading `S9GYRO.CFG`. In every case except 8, no firmware memory was changed.
 
 ### Not combinable with the other packs
 
@@ -208,6 +280,10 @@ supervisor, about once a second, in front of the logger's scheduler
 
 **Noise or data.** Unused RAM on this camera powers up as `0xFF` with single bits cleared: the worst 16 bytes read back in service mode had 6 of 128 cleared. So "is it `0xFF`" says nothing about use. Version 1.3 counts the cleared bits of every 64-bit word before it writes there. A word with 16 or more counts as data. If single bits are cleared independently, even 5 % of all bits gives about 0.01 such words in the whole area, while pointers, small numbers, text, zeros and samples exceed it in one word. One such word gives `STOP`. The rule can err towards `STOP`: noise above roughly 6 %, or RAM cells that power up as 0 in groups. It can miss data that is itself almost all `0xFF`. `S9GYRO.BIN` is there to settle such cases from the bytes. The pack's own state (`0x11E5B7600..0x11E5B8000`) and code (`0x11E5BF000..0x11E5C0000`) are in that range; both tests leave them out.
 
+**The 4K 59.94p words.** The source list has 37 words, all stock values match the P06 image. Six are scratch words at `0x11E5B6000..0x11E5B60C8`, where this pack keeps its bootstrap. They are tile tables for HEVC, left over in the H.264 mode: the tool that made the list removes the HEVC tile records which would point to them, and none of the 31 firmware words and nothing in the P05, P06 and P09 images contains an address in that page. They are therefore not written, and nothing had to move. (`lumix-s9-mod` docs/26 describes them as a timing block; no reference supports that.) The other 31: six sensor table words (4K 48–60p from the APS-C readout `0x0E` to the full-width 2×2 binned readout `0x08`), eight crop table words (to 5952×3968), sixteen encoder bit-rate words (600M / 800M All-Intra entries only, the 200M entry is stock) and one instruction, the live view width in 4K (1920 to 1620). All are in P06, so it does not matter when P09 is ready. The address that must not be written with live view on (`0x11CC5FA70`) is not among them.
+
+**59.94p and the logger.** Gyro (500 Hz) and IBIS (250 Hz) are independent of the frame rate, so memory still holds about 144 s, and the files of a full 144-second clip are about 1.7 MB (`GCSV`) and 0.3 MB (`IBS`). One frame is exactly 400,400 counter ticks. The offline model measures 59.940 and, with made-up timing values, the logger's own `JSONL` writer numbers the frames exactly as the reference does.
+
 | Address | Use |
 | --- | --- |
 | `0x11CAABE30`, `0x11C43D3F0`, `0x11EE2AEF0` | Hooks: scheduler, live, frame (P09) |
@@ -216,7 +292,8 @@ supervisor, about once a second, in front of the logger's scheduler
 | `0x11E5B8000..0x11E5BF000` | Text buffer |
 | `0x11E5BF000..0x11E5C0000` | Supervisor |
 | `0x11E5C0000..0x11E671000` | Control pages and samples |
-| `0x11E671000..0x11E676000` | Per-mode pages |
+| `0x11E671000..0x11E674000` | Per-mode pages |
+| `0x11E674000..0x11E676000` | Code only needed for logging, and the 4K 59.94p word list |
 
 `0x11E5AAA00`, `0x11E5B4000..0x11E5B6000` and the EEPROM range `0x10F810000..0x10F9163FF` are never written by this pack.
 
@@ -228,7 +305,7 @@ python -X utf8 "./src/build_pack.py" --check
 python -X utf8 "./tests/test_gyro_ibis_logger_pack.py"
 ```
 
-Needs `keystone-engine`, `unicorn` and `capstone`. The tests run the real ARM64 bytes from the State 8 hook to the finished files and compare those with the logger's reference output. They cover a missing or damaged data file, changed hook sites, P09 late or never ready, the real size of the memory pool, read errors at any point, warm restart, bad configuration, card errors and wrong frame rates. [spec/upstream](spec/upstream) holds unchanged copies from `lumix-s9-mod` (MIT), pinned in [spec/upstream.json](spec/upstream.json); `--upstream <path>` compares them with that repository.
+Needs `keystone-engine`, `unicorn` and `capstone`. The tests run the real ARM64 bytes from the State 8 hook to the finished files and compare those with the logger's reference output. They cover a missing or damaged data file, changed hook sites, P09 late or never ready, the real size of the memory pool, read errors at any point, warm restart, bad configuration, card errors, wrong frame rates, and each of the 31 video words being different. [spec/upstream](spec/upstream) holds unchanged copies from `lumix-s9-mod` (MIT), pinned in [spec/upstream.json](spec/upstream.json); `--upstream <path>` compares them with that repository.
 
 ### UNCERTAIN（真机待测 / open until tested on a camera）
 
@@ -236,12 +313,14 @@ Needs `keystone-engine`, `unicorn` and `capstone`. The tests run the real ARM64 
 
 1. **正常开机下的内存。** `0x11E5B8000..0x11E676000` 在约 300 秒的使用中没有变化，开机内容只有上电噪声。只读取该区域的代码，或只在未出现的情况下才写入的代码，仍无法排除。
 2. **较长和连续的片段、其他模式。** `4K24`、`GCSV`、`AUTO` 以及约 144 秒的容量上限只做过离线测试。
-3. **用电源开关热重启。** 测试中已处理；相机实际保留哪些内存未知，请冷启动。
-4. **离线模型。** 固件调用是替身，Unicorn 不模拟缓存、其他 CPU 核和时序。
+3. **`4KOG60` 完全没有上机。** 开机这一刻写入传感器表是否被接受、此时实时取景是否已启动、59.94p 下画面帧钩子是否每帧触发一次、第一帧信号与曝光的关系，都要靠上机确认。
+4. **用电源开关热重启。** 测试中已处理；相机实际保留哪些内存未知，请冷启动。
+5. **离线模型。** 固件调用是替身，Unicorn 不模拟缓存、其他 CPU 核和时序。
 
 Shown on one camera: loading in a normal boot, all three hooks, reading the file in steps, writing `S9GYRO.BIN` and the status file, and a complete log of one 6K clip. Still open:
 
 1. **Memory in a normal boot.** `0x11E5B8000..0x11E676000` did not change in about 300 s of use and held only power-on noise at the start. Code that only reads the region, or that writes there only in a situation that did not occur, is not ruled out.
 2. **Longer and back-to-back clips, other modes.** `4K24`, `GCSV`, `AUTO` and the limit of about 144 s have been tested offline only.
-3. **Warm restart by the power switch.** Handled in the tests; what the camera really keeps in RAM is unknown. Use a cold start.
-4. **Offline model.** Firmware calls are stubs, and Unicorn does not model caches, other CPU cores or timing.
+3. **`4KOG60` has not run on a camera at all.** Only a camera run can show whether the sensor tables are accepted when written at this point of the start, whether live view is already running then, whether the frame hook fires once per frame at 59.94p, and how the first frame signal relates to the exposure.
+4. **Warm restart by the power switch.** Handled in the tests; what the camera really keeps in RAM is unknown. Use a cold start.
+5. **Offline model.** Firmware calls are stubs, and Unicorn does not model caches, other CPU cores or timing.

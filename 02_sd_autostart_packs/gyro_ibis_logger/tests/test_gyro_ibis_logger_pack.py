@@ -10,12 +10,13 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from camera_model import CARD_ERROR, EEPROM, FILES, HEAP, HEAP_SIZE, L, MANIFEST, Camera, br, build_pack, card, damaged, g, power_on_noise, supervisor  # noqa: E402
+from camera_model import CARD_ERROR, EEPROM, FILES, HEAP, HEAP_SIZE, L, MANIFEST, Camera, br, build_pack, card, damaged, extension, g, power_on_noise, supervisor  # noqa: E402
+from unicorn import UC_HOOK_MEM_READ  # noqa: E402
 import analyze_dump  # noqa: E402
 import s9auto_gyro as loader  # noqa: E402
 
 OK = loader.ST_OK
-T30, T24 = L.frame_ticks(1), L.frame_ticks(2)
+T30, T24, T60 = L.frame_ticks(1), L.frame_ticks(2), 400_400
 KW30 = dict(zip(("fps", "frame", "crop", "readout_ms"), L.VIDEO[1]))
 KW24 = dict(zip(("fps", "frame", "crop", "readout_ms"), L.VIDEO[2]))
 
@@ -40,7 +41,7 @@ class Static(unittest.TestCase):
         self.assertTrue(FILES["S9GYRO.CFG"].startswith(b"MODE=CHECK\r\n"))
 
     def test_memory_map(self):
-        used = [(a, a + len(d), n) for n, a, d, _f in L.segments(supervisor.code())]
+        used = [(a, a + len(d), n) for n, a, d, _f in L.segments(supervisor.code(), extension.code())]
         used += [(L.STATE, L.STATE_END, "state"), (g.TEXT_ADDR, g.TEXT_ADDR + g.TEXT_SIZE, "text"),
                  (g.RING_ADDR, max(L.ibis_layout()["end"], L.gcsv_layout()["end"]), "samples")]
         used.sort()
@@ -58,8 +59,12 @@ class Static(unittest.TestCase):
             self.assertEqual(original >> 32, armed >> 32)
 
     def test_status_text_fits(self):
-        text = sum(len(re.sub(r"%[ud]", "4294967295", v)) for v in supervisor.LINES.values()) + max(map(len, supervisor.STATES)) + 3
-        self.assertLess(text, L.TEXT_MAX)
+        check = {"check", "bits", "data", "worst", "dump", "pass", "stop", "more"}
+        logging = {"clips", "last", "rate"}
+        size = lambda v: len(re.sub(r"%0?8?[udx]", "4294967295", v))
+        for skip, extra in ((logging, {}), (check, extension.LINES)):  # the two kinds of status file
+            text = sum(size(v) for k, v in supervisor.LINES.items() if k not in skip) + sum(map(size, extra.values()))
+            self.assertLess(text + max(map(len, supervisor.STATES)) + 3, L.TEXT_MAX)
 
     def test_no_forbidden_address_in_the_code(self):
         for blob in (FILES["S9AUTO.BIN"], FILES["S9GYRO.DAT"]):
@@ -83,7 +88,7 @@ class Boot(unittest.TestCase):
         self.assertEqual(cam.loader_result, OK)
         self.assertEqual(cam.sites(), ["armed", "original", "original"])
         self.assertEqual([s[0] for s in cam.stray if not 0x11E5AA000 <= s[0] < 0x11E5AB000], [L.SITES[0][1]])
-        for name, a, data, _f in L.segments(supervisor.code()):
+        for name, a, data, _f in L.segments(supervisor.code(), extension.code()):
             self.assertEqual(cam.rd(a, len(data)), data, name)
             if name in ("supervisor", "bootstrap", "logger"):
                 self.assertLessEqual(set(range(a & ~63, a + len(data), 64)), cam.flushed, name)
@@ -155,7 +160,7 @@ class Boot(unittest.TestCase):
             cam.boot()
             self.assertEqual((cam.loader_result, set(cam.allocs)), (OK, {loader.MODULE_BUFFER}))
             self.assertEqual(set(cam.reads), {L.SECTOR})
-            for name, a, data, _f in L.segments(supervisor.code()):
+            for name, a, data, _f in L.segments(supervisor.code(), extension.code()):
                 self.assertEqual(cam.rd(a, len(data)), data, name)
 
     def test_the_file_is_never_read_past_its_end(self):
@@ -233,7 +238,7 @@ class Boot(unittest.TestCase):
 
     def test_config(self):
         for text, mode, bad in ((b"MODE=CHECK", 0, 0), (b"MODE=GCSV\n", 1, 0), (b"MODE=6K30\r\nx", 2, 0), (b"MODE=4K24", 3, 0),
-                                (b"MODE=AUTO", 4, 0), (b"\xef\xbb\xbfMODE=AUTO", 4, 0), (None, 0, 1), (b"", 0, 1), (b"MODE=8K30", 0, 1),
+                                (b"MODE=AUTO", 4, 0), (b"MODE=4KOG60\r\n", 5, 0), (b"MODE=4K60", 0, 1), (b"\xef\xbb\xbfMODE=AUTO", 4, 0), (None, 0, 1), (b"", 0, 1), (b"MODE=8K30", 0, 1),
                                 (b"mode=AUTO", 0, 1), (b"MODE AUTO", 0, 1), (b"MODE=AU", 0, 1), (b"x" * 5000, 0, 1),
                                 (FILES["S9GYRO.CFG"], 0, 0)):
             with self.subTest(text=text and text[:12]):
@@ -394,6 +399,105 @@ class Clips(unittest.TestCase):
         cam.tick(8)
         self.assertIn("a hook was overwritten", cam.status())
         self.assertEqual(cam.site(1), "original")                      # reported, not fought over
+
+
+class OpenGate60(unittest.TestCase):
+    """MODE=4KOG60: 31 firmware words, checked first; GCSV + IBS, no JSONL."""
+
+    def test_word_list(self):
+        words = L.video_words()
+        other = {a for _n, a, _o, _w in L.SITES} | {a & ~7 for a, _v in L.FW_ANCHORS} | {L.P09_ANCHOR}
+        self.assertEqual((len(words), len({a for a, _s, _n in words})), (31, 31))
+        for a, stock, new in words:
+            self.assertTrue(a % 8 == 0 and 0x11C336000 <= a < 0x11E5AA000 and stock != new and a not in other, hex(a))
+
+    def test_applied(self):
+        cam = Camera("4KOG60").boot()
+        self.assertEqual((cam.loader_result, cam.video(), cam.state(L.S_VID)), (OK, (0, 31), extension.V_APPLIED))
+        outside = {s[0] for s in cam.stray if not 0x11E5AA000 <= s[0] < 0x11E5AB000}
+        self.assertEqual(outside, {a for a, _s, _n in L.video_words()} | {L.SITES[0][1]})
+        self.assertIn(0x11CA8E130 & ~63, cam.flushed)                  # the one word that is code
+        cam.tick(20)
+        self.assertEqual(cam.sites(), ["armed"] * 3)
+        self.assertIn("applied, 31 of 31 firmware words in place now", cam.status())
+        self.assertIn("no JSONL", cam.status())
+        cam.uc.mem_write(L.video_words()[3][0], bytes(8))              # overwritten later: the next status file shows it
+        cam.record(7704, 600, T60)
+        cam.tick(12)
+        self.assertIn("applied, 30 of 31 firmware words", cam.status())
+
+    def test_one_unknown_word_and_nothing_is_written(self):
+        for i, (a, stock, _new) in enumerate(L.video_words()):
+            cam = Camera("4KOG60")
+            cam.uc.mem_write(a, struct.pack("<Q", stock ^ 1 << 40))
+            cam.boot()
+            self.assertEqual((cam.video(), cam.state(L.S_VID)), ((30, 0), extension.V_REFUSED), i)
+            self.assertEqual({s[0] for s in cam.stray if not 0x11E5AA000 <= s[0] < 0x11E5AB000}, {L.SITES[0][1]})
+        cam.tick(20)
+        self.assertIn("NOT applied, nothing changed: 1 of 31 words are not stock, first %x = %016x" % (a, stock ^ 1 << 40), cam.status())
+        self.assertIn("state: logger ready", cam.status())             # logging itself still works
+
+    def test_a_word_that_does_not_keep_its_value(self):
+        cam, reads = Camera("4KOG60"), []
+        a = L.video_words()[9][0]
+
+        def on_read(uc, access, address, size, value, user):
+            reads.append(address)
+            if len(reads) == 3:                                        # compare with new, with stock, write, compare again
+                uc.mem_write(a, struct.pack("<Q", 0x1234))
+        cam.uc.hook_add(UC_HOOK_MEM_READ, on_read, begin=a, end=a + 7)
+        cam.boot()
+        self.assertEqual((cam.video(), cam.state(L.S_VID)), ((31, 0), extension.V_FAILED))
+        cam.tick(20)
+        self.assertIn("1 of 31 words did not keep the new value, first %x = %016x; undone" % (a, 0x1234), cam.status())
+
+    def test_warm_restart(self):
+        cam = Camera("4KOG60").boot()
+        cam.boot()
+        self.assertEqual((cam.video(), cam.state(L.S_VID)), ((0, 31), extension.V_APPLIED))
+        a, stock, _new = L.video_words()[0]
+        cam.uc.mem_write(a, struct.pack("<Q", stock))                  # a mixture is not accepted
+        cam.boot()
+        self.assertEqual((cam.video(), cam.state(L.S_VID), cam.state(L.S_VN)), ((1, 30), extension.V_REFUSED, 30))
+
+    def test_other_modes_leave_the_words_alone(self):
+        for mode in L.MODES:
+            if mode == "4KOG60":
+                continue
+            cam = Camera(mode)
+            for a, _s, _n in L.video_words():
+                cam.uc.mem_write(a, struct.pack("<Q", 0x55))           # whatever they hold
+            cam.boot()
+            cam.tick(20)
+            self.assertEqual({s[0] for s in cam.stray if 0x11CA8E130 <= s[0] < 0x11E5AA000 and s[0] not in [x[1] for x in L.SITES]}, set())
+            self.assertNotIn("59.94p", cam.status())
+
+    def test_clip(self):
+        for ticks, rate in ((T60, "5994\\d"), (T30, "2997\\d")):        # no JSONL either way
+            cam = Camera("4KOG60").boot()
+            cam.tick(12)
+            gyro, _i, lag = cam.record(7704, 1600, ticks)
+            cam.tick(12)
+            self.assertEqual(cam.out[path(7704)], g.expected_gcsv(gyro, lag_ms=lag))
+            self.assertEqual(cam.out[path(7704, "IBS")][:8], g.IBIS_MAGIC)
+            self.assertNotIn(path(7704, "JSONL"), cam.out)
+            self.assertEqual(cam.out[path(7704, "TXT")], L.NO_JSONL_4KOG60)
+            self.assertRegex(cam.status(), r"frame rate x1000 %s, JSONL written 0" % rate)
+            self.assertIn("start measured 1", cam.status())
+
+    def test_frame_numbers_at_59_94p(self):
+        """The logger's own JSONL writer at this rate, with made-up timing: ready for the day the timing is known."""
+        kw = dict(fps="59.94", frame=(3840, 2160), crop=(5952, 3968), readout_ms=15.0)
+        cam = Camera("4KOG60").boot()
+        cam.tick(12)
+        page = g.build_ctrl(L.ibis_layout(), readout_ms=15.0)
+        at = L.VARIANTS + 3 * L.VARIANT_SIZE
+        cam.uc.mem_write(at, page[g.C_HEADER:g.C_QUEUE] + g.build_json_page(**kw) + page[g.C_HDR_LEN:g.C_HDR_LEN + 8])
+        gyro, ibis, lag = cam.record(7704, 5000, T60)
+        cam.tick(12)
+        text = cam.out[path(7704, "JSONL")]
+        self.assertEqual(text, g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **kw))
+        self.assertGreater(text.count(b"\n"), 550)
 
 
 class WarmRestart(unittest.TestCase):

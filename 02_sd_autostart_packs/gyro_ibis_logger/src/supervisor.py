@@ -6,7 +6,7 @@ It runs in front of the unmodified logger:
          of the clip about to be written, asks for a status file.
   frame  in front of the logger's frame hook: first/last time and count of each clip's frames = its frame rate.
   job    in the camera's worker task: memory check and A:\\S9GYRO.TXT.
-In CHECK mode no logger is installed; tick and job are all that runs.
+In CHECK mode no logger is installed; tick and job are all that runs.  extension.py holds the parts only logging needs.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ STATES = ("logger ready",
 
 LINES = {
     "head": "S9GYRO %s for DC-S9 FW 0210\r\n" % L.VERSION,
-    "mode": "mode %u (0 CHECK, 1 GCSV, 2 6K30, 3 4K24, 4 AUTO)\r\n",
+    "mode": "mode %u (0 CHECK, 1 GCSV, 2 6K30, 3 4K24, 4 AUTO, 5 4KOG60)\r\n",
     "badcfg": "S9GYRO.CFG missing or not understood, using CHECK\r\n",
     "state": "state: ",
     "time": "seconds since start, about %u; recordings seen %u\r\n",
@@ -67,6 +67,7 @@ def source() -> str:
     b tick
     b frame_stub
     b job
+    b put
 
     // ==== init(w0 mode | 0x100 config not understood), called once by the loader ====
 init:
@@ -93,6 +94,11 @@ i_zero:
     {st('w0', L.S_P09_BOOT)}
     {ld('w9', L.S_MODE)}
     cbz w9, i_check
+    cmp w9, #{L.M_4KOG60}
+    b.ne i_stock
+    bl #{L.X_VIDEO:#x}
+    b i_done
+i_stock:
     cmp w9, #{L.M_GCSV}
     b.ne i_done
     {mov64('x10', g.CTRL_ADDR)}        // gyro only: no IBIS log, more seconds
@@ -291,7 +297,7 @@ k_mode:
     {ld('w9', L.S_MODE)}
     cbz w9, k_check
     bl install
-    bl choose_page
+    bl #{L.X_PAGE:#x}
     // ---- status file: only while the logger has nothing to do ----
     ldr w9, [x21, #{g.C_CLIPS:#x}]
     ldr w10, [x21, #{g.C_LOST:#x}]
@@ -427,107 +433,6 @@ h_reset:
     {st('wzr', L.S_READY)}
 h_ret:
     ldp x29, x30, [sp], #0x10
-    ret
-
-    // ---- before a clip is written: does its measured frame rate fit the declared mode? ----
-choose_page:
-    stp x29, x30, [sp, #-0x10]!
-    ldr w9, [x21, #{g.C_BUSY:#x}]
-    cbnz w9, p_ret
-    ldr w9, [x21, #{g.C_TAIL:#x}]
-    ldr w10, [x21, #{g.C_HEAD:#x}]
-    cmp w9, w10
-    b.eq p_ret
-    and w9, w9, #{g.QUEUE - 1}
-    add x10, x21, #{g.C_QUEUE:#x}
-    add x10, x10, x9, lsl #6          // the logger's clip entry
-    add x11, x19, #{L.CLIP_TAB - S:#x}
-    add x11, x11, x9, lsl #5          // our frame times
-    ldr w9, [x10]
-    cmp w9, #3
-    b.ne p_ret
-    mov w8, #0                         // page
-    mov x7, #0                         // frame rate x 1000
-    ldr x12, [x10, #{g.D_FRAME:#x}]
-    cbz x12, p_have
-    ldr x13, [x10, #{g.D_T_FIRST:#x}]
-    sub x12, x12, x13
-    {mov64('x13', g.FRAME_MAX_TICKS)}
-    cmp x12, x13
-    b.hi p_have
-    ldp x12, x13, [x11]
-    ldr w14, [x11, #16]
-    cmp w14, #24                       // too few frames to tell
-    b.lo p_have
-    sub x12, x13, x12                  // ticks between the first and the last frame
-    cbz x12, p_have
-    sub w14, w14, #1                   // frame intervals
-    {mov64('x7', g.COUNTER_HZ * 1000)}
-    mul x7, x7, x14
-    udiv x7, x7, x12
-    mov w15, #{L.frame_ticks(1) & 0xFFFF:#x}
-    movk w15, #{L.frame_ticks(1) >> 16:#x}, lsl #16
-    bl rate_fits
-    {ld('w9', L.S_MODE)}
-    cmp w9, #{L.M_4K24}
-    ccmp w0, #0, #4, ne                // 6K30 and AUTO accept 29.97p
-    b.eq p_24
-    mov w8, #1
-    b p_have
-p_24:
-    mov w15, #{L.frame_ticks(2) & 0xFFFF:#x}
-    movk w15, #{L.frame_ticks(2) >> 16:#x}, lsl #16
-    bl rate_fits
-    cbz w0, p_have
-    {ld('w9', L.S_MODE)}
-    cmp w9, #{L.M_4K24}                // 4K24 and AUTO accept 23.98p
-    b.lo p_have
-    mov w8, #2
-p_have:
-    {st('w7', L.S_FPS)}
-    ldr w9, [x10, #{g.D_I_N:#x}]       // no IBIS log, no JSONL
-    cmp w9, #2
-    csel w9, w8, wzr, hs
-    cmp w9, #0
-    cset w9, ne
-    ldr w12, [x10, #{g.D_EDGE_OK:#x}]
-    and w9, w9, w12
-    {st('w9', L.S_JSONL)}
-    {ld('w9', L.S_VAR)}
-    cmp w9, w8
-    b.eq p_ret
-    {st('w8', L.S_VAR)}
-    {mov64('x9', L.VARIANTS)}
-    mov w12, #{L.VARIANT_SIZE:#x}
-    umaddl x9, w8, w12, x9
-    add x10, x21, #{g.C_HEADER:#x}
-    add x11, x21, #{g.C_QUEUE:#x}
-p_header:
-    ldp x12, x13, [x9], #16
-    stp x12, x13, [x10], #16
-    cmp x10, x11
-    b.lo p_header
-    add x10, x21, #{g.JSON_PAGE - g.CTRL_ADDR:#x}
-    add x11, x10, #{g.JSON_PAGE_SIZE:#x}
-p_json:
-    ldp x12, x13, [x9], #16
-    stp x12, x13, [x10], #16
-    cmp x10, x11
-    b.lo p_json
-    ldr x12, [x9]
-    str x12, [x21, #{g.C_HDR_LEN:#x}]
-    dmb ish
-p_ret:
-    ldp x29, x30, [sp], #0x10
-    ret
-rate_fits:                             // x12 ticks, w14 intervals, w15 ticks per frame -> w0.  Uses x0, x1
-    umull x0, w14, w15
-    subs x0, x12, x0
-    cneg x0, x0, mi
-    {mov64('x1', 72_000)}              // 3 ms + 0.05 %: 23.98 and 24.00 differ by 0.1 %
-    add x1, x1, x12, lsr #11
-    cmp x0, x1
-    cset w0, ls
     ret
 
     // ==== frame hook, once per recorded frame; then the logger's own.  Uses x9-x13 only ====
@@ -719,6 +624,7 @@ j_result:
     mov w3, #0
     b j_last
 j_logger:
+    bl #{L.X_STATUS:#x}
     ldr w2, [x21, #{g.C_CLIPS:#x}]
     ldr w3, [x21, #{g.C_HEAD:#x}]
     ldr w9, [x21, #{g.C_TAIL:#x}]

@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import layout as L  # noqa: E402
 import s9auto_gyro as loader  # noqa: E402
+import extension  # noqa: E402
 import supervisor  # noqa: E402
 from kit.s9mod import card  # noqa: E402
 
@@ -44,25 +45,29 @@ def build() -> tuple[dict, dict]:
         problems.append("S9AUTO.BIN body too large: %d" % len(module.body))
     if problems:
         raise RuntimeError("; ".join(problems))
-    sup = supervisor.code()
-    files = {"S9AUTO.BIN": auto, "S9GYRO.DAT": L.build_dat(sup), "S9GYRO.CFG": L.default_config()}
+    sup, ext = supervisor.code(), extension.code()
+    files = {"S9AUTO.BIN": auto, "S9GYRO.DAT": L.build_dat(sup, ext), "S9GYRO.CFG": L.default_config()}
     manifest = {
         "pack": "gyro_ibis_logger",
         "version": L.VERSION,
         "target_firmware": "DC-S9 FW 0210",
-        "camera_tested": True,
-        "camera_tested_modes": ["CHECK", "6K30"],
+        "camera_tested": False,
+        "camera_tested_modes": [],
+        "camera_tested_before": {"version": "1.3", "modes": ["CHECK", "6K30"]},
         "upstream": pin(),
         "sd_root_files": {name: {"size": len(data), "sha256": sha(data)} for name, data in files.items()},
         "s9auto": {"body_size": len(module.body), "max_body_size": loader.MAX_BODY,
                    "fnv1a32": "0x%08X" % module.header.crc},
         "segments": [{"name": n, "address": "0x%X" % a, "size": len(d), "sha256": sha(d), "in_check_mode": not f & L.F_LOGGER}
-                     for n, a, d, f in L.segments(sup)],
+                     for n, a, d, f in L.segments(sup, ext)],
         "hooks": [{"name": n, "address": "0x%X" % a, "original": "0x%016X" % o, "armed": "0x%016X" % w}
                   for n, a, o, w in L.SITES],
         "memory": {"region": ["0x%X" % L.REGION, "0x%X" % L.REGION_END], "state": "0x%X" % L.STATE,
                    "capacity_seconds": {"with_ibis": L.IBIS_SECONDS, "gcsv_only": L.GCSV_SECONDS}},
         "firmware_words": [{"address": "0x%X" % a, "value": "0x%08X" % v} for a, v in L.FW_ANCHORS],
+        "video_4KOG60": {"camera_tested": False, "writes_jsonl": False, "sensor_timing_measured": False,
+                         "firmware_words": [{"address": "0x%X" % a, "stock": "0x%016X" % s, "new": "0x%016X" % n}
+                                            for a, s, n in L.video_words()]},
         "modes": {n: v for n, v in L.MODES.items()},
     }
     return files, manifest

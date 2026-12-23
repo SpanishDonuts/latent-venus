@@ -24,7 +24,7 @@ from kit.s9mod import card  # noqa: E402
 from upstream import camera_probe as small  # noqa: E402
 from upstream import gyro_logger as g  # noqa: E402
 
-VERSION = "1.3"
+VERSION = "1.4"
 FW_TAG = 0x210
 
 # ---- memory --------------------------------------------------------------------
@@ -57,7 +57,8 @@ DUMP_CHUNKS, MAX_DUMP_FAILS = (REGION_END - REGION) // DUMP_CHUNK, 5
 # ---- state words (offsets from STATE) --------------------------------------------
 (S_MODE, S_CFG_BAD, S_TICKS, S_P09_BOOT, S_P09_TICK, S_INST, S_READY, S_REC, S_RECS, S_SETTLE, S_DIRTY, S_JBUSY,
  S_LAST_W, S_WERR, S_WRITES, S_LAST_C, S_CHECKS, S_CHANGED, S_FIRST, S_VAR, S_FPS, S_JSONL, S_SEEN, S_IO,
- S_BITS, S_BMIN, S_BMAX, S_DATA, S_DBLK, S_DFIRST, S_WMAX, S_WOFF, S_DUMP, S_DFAIL, S_ZERO) = range(0, 140, 4)
+ S_BITS, S_BMIN, S_BMAX, S_DATA, S_DBLK, S_DFIRST, S_WMAX, S_WOFF, S_DUMP, S_DFAIL,
+ S_VID, S_VN, S_VADDR, S_VLO, S_VHI, S_ZERO) = range(0, 160, 4)
 
 # ---- firmware ----------------------------------------------------------------------
 CARD_INIT, CARD_READ = 0x11CB2ABE0, 0x11CB246A0
@@ -73,10 +74,19 @@ FW_ANCHORS = ((0x11C873F00, 0xD10883FF), (0x11C873F20, 0x52800A00), (0x11C9E6D90
 READY_TICKS, WAIT_TICKS, CHECK_EVERY, REWRITE_EVERY, MAX_WERR = 5, 120, 10, 60, 20
 
 # ---- video modes ---------------------------------------------------------------------
-M_CHECK, M_GCSV, M_6K30, M_4K24, M_AUTO = range(5)
-MODES = {"CHECK": M_CHECK, "GCSV": M_GCSV, "6K30": M_6K30, "4K24": M_4K24, "AUTO": M_AUTO}
+M_CHECK, M_GCSV, M_6K30, M_4K24, M_AUTO, M_4KOG60 = range(6)
+MODES = {"CHECK": M_CHECK, "GCSV": M_GCSV, "6K30": M_6K30, "4K24": M_4K24, "AUTO": M_AUTO, "4KOG60": M_4KOG60}     # the loader compares 4 letters
 #: page variant -> (fps, frame, crop, readout ms); variant 0 = mode unknown, no JSONL
 VIDEO = {1: ("29.97", (5952, 3968), (5952, 3968), 25.0), 2: ("23.98", (3840, 2160), (5952, 3348), 20.3)}
+
+
+VARIANT_4KOG60, VARIANT_COUNT = 3, 4            # 3 = like 0, but its .TXT says that this mode is not measured
+
+
+def video_words() -> list[tuple[int, int, int]]:
+    """MODE=4KOG60: (address, stock value, new value) of the 31 firmware words of the camera-proven mode."""
+    with open(os.path.join(SPEC_DIR, "video_4kog60.json"), encoding="utf-8") as handle:
+        return [(int(w["va"], 16), int(w["stock"], 16), int(w["patch"], 16)) for w in json.load(handle)["firmware_words"]]
 
 
 def frame_ticks(variant: int) -> int:
@@ -90,8 +100,17 @@ NO_JSONL = (b"No JSONL was written for this clip.\r\n"
             b"Its measured frame rate does not fit the MODE in A:\\S9GYRO.CFG, or its first frame was not seen.\r\n"
             b"The .GCSV is valid for IBIS-off clips. The .IBS holds the raw IBIS log.\r\n")
 
+NO_JSONL_4KOG60 = (b"No JSONL was written for this clip.\r\n"
+                   b"MODE=4KOG60: start delay and readout time of this video mode are not measured yet.\r\n"
+                   b"The .GCSV is for IBIS-off clips, its start may be some ms off. The .IBS holds the raw IBIS log.\r\n")
+
 # ---- hook sites -------------------------------------------------------------------------
-E_INIT, E_TICK, E_FRAME, E_JOB = (SUP_CODE + 4 * i for i in range(4))     # branch table at the start of the supervisor
+E_INIT, E_TICK, E_FRAME, E_JOB, E_PUT = (SUP_CODE + 4 * i for i in range(5))     # branch table at the start of the supervisor
+
+
+#: Second code block, only loaded when logging: behind the per-mode pages.
+EXT_CODE, EXT_CODE_MAX = 0x11E674000, 0x2000
+X_VIDEO, X_PAGE, X_STATUS = (EXT_CODE + 4 * i for i in range(3))
 
 
 def _armed(site: int, original: int, target: int) -> int:
@@ -119,19 +138,21 @@ def gcsv_layout() -> dict:
 
 def variant_page(variant: int) -> bytes:
     """GCSV header (0x400) + JSONL page (0x700) + the two header words that belong to it."""
-    readout = VIDEO[variant][3] if variant else None
+    readout = VIDEO[variant][3] if variant in VIDEO else None
+    note = NO_JSONL_4KOG60 if variant == VARIANT_4KOG60 else NO_JSONL
     ctrl = g.build_ctrl(ibis_layout(), readout_ms=readout)
-    if variant:
+    if variant in VIDEO:
         fps, frame, crop, readout = VIDEO[variant]
         page = g.build_json_page(fps=fps, frame=frame, crop=crop, readout_ms=readout)
     else:
         # The writer always creates its third file. Here that is a short .TXT: an "IBIS offset" beyond any clip
         # makes it stop before the first frame.
         p = bytearray(g.build_json_page())
-        p[:g.J_PRE - g.J] = NO_JSONL.ljust(g.J_PRE - g.J, b"\0")
+        assert len(note) <= g.J_PRE - g.J
+        p[:g.J_PRE - g.J] = note.ljust(g.J_PRE - g.J, b"\0")
         name = g.FMT_JSONL.replace(b".JSONL", b".TXT")
         p[g.J_FMT_PATH - g.J:g.J_NUM - g.J] = name.ljust(g.J_NUM - g.J_FMT_PATH, b"\0")
-        struct.pack_into("<II", p, g.J_LATE - g.J, 0x7FFFFFFF, len(NO_JSONL))
+        struct.pack_into("<II", p, g.J_LATE - g.J, 0x7FFFFFFF, len(note))
         page = bytes(p)
     out = ctrl[g.C_HEADER:g.C_QUEUE] + page + ctrl[g.C_HDR_LEN:g.C_HDR_LEN + 8]
     return out.ljust(VARIANT_SIZE, b"\0")
@@ -156,17 +177,18 @@ RECORD_DATA = SECTOR - RECORD_HEADER
 F_LOGGER = 1                                                   # not copied in CHECK mode
 
 
-def segments(supervisor: bytes) -> list[tuple[str, int, bytes, int]]:
+def segments(supervisor: bytes, extension: bytes) -> list[tuple[str, int, bytes, int]]:
     return [("supervisor", SUP_CODE, supervisor, 0),
             ("bootstrap", g.BOOTSTRAP_ADDR, g.BOOTSTRAP_CODE, F_LOGGER),
             ("logger", g.CODE_ADDR, g.LOGGER_CODE, F_LOGGER),
             ("control", g.CTRL_ADDR, control_image(), F_LOGGER),
-            ("modes", VARIANTS, b"".join(variant_page(v) for v in range(3)), F_LOGGER)]
+            ("modes", VARIANTS, b"".join(variant_page(v) for v in range(VARIANT_COUNT)), F_LOGGER),
+            ("extension", EXT_CODE, extension, F_LOGGER)]
 
 
-def build_dat(supervisor: bytes) -> bytes:
+def build_dat(supervisor: bytes, extension: bytes) -> bytes:
     body = b""
-    for _name, dst, data, flags in segments(supervisor):
+    for _name, dst, data, flags in segments(supervisor, extension):
         data = data.ljust((len(data) + 15) & ~15, b"\0")
         for off in range(0, len(data), RECORD_DATA):
             part = data[off:off + RECORD_DATA]

@@ -1,0 +1,237 @@
+{
+  "id": "4KOG60",
+  "source": {
+    "repo": "lumix-s9-mod",
+    "path": "已过实拍/X422_4K_5994p/x422_4k_5994p.json",
+    "author": "@Roadless",
+    "on_camera": "2026-12-10 真机 PASS：P1057925.MOV = H.264 High 4:2:2 3840x2160 @59.940p(60000/1001) yuv422p10le 190.5 Mbps (540 帧 / 9.0s), status OTHER 0, 起停正常"
+  },
+  "menu": "MOV · 4K (3840x2160) 59.94p · H.264 10-bit 4:2:2 · 200M [NTSC]，切走再切回一次",
+  "note": "The 6 scratch words are HEVC tile tables. Nothing in the firmware images or in the 31 firmware words points to them, so this H.264 mode cannot use them and the pack does not write them.",
+  "firmware_words": [
+    {
+      "va": "0x11CA8E130",
+      "stock": "0x5280F000B9000420",
+      "patch": "0x5280CA80B9000420",
+      "name": "fw_qword"
+    },
+    {
+      "va": "0x11D55F448",
+      "stock": "0x23C3460000000000",
+      "patch": "0x0BEBC20000000000",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55F450",
+      "stock": "0x00000000000927C0",
+      "patch": "0x0000000000030D40",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55F4A8",
+      "stock": "0x2FAF080000000000",
+      "patch": "0x0BEBC20000000000",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55F4B0",
+      "stock": "0x00000000000C3500",
+      "patch": "0x0000000000030D40",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55F688",
+      "stock": "0x23C3460000000000",
+      "patch": "0x0BEBC20000000000",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55F690",
+      "stock": "0x00000000000927C0",
+      "patch": "0x0000000000030D40",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55F6E8",
+      "stock": "0x2FAF080000000000",
+      "patch": "0x0BEBC20000000000",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55F6F0",
+      "stock": "0x00000000000C3500",
+      "patch": "0x0000000000030D40",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55FAA8",
+      "stock": "0x23C3460000000000",
+      "patch": "0x0BEBC20000000000",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55FAB0",
+      "stock": "0x00000000000927C0",
+      "patch": "0x0000000000030D40",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55FB08",
+      "stock": "0x2FAF080000000000",
+      "patch": "0x0BEBC20000000000",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D55FB10",
+      "stock": "0x00000000000C3500",
+      "patch": "0x0000000000030D40",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D5605E8",
+      "stock": "0x23C3460000000000",
+      "patch": "0x0BEBC20000000000",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D5605F0",
+      "stock": "0x00000000000927C0",
+      "patch": "0x0000000000030D40",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D560648",
+      "stock": "0x2FAF080000000000",
+      "patch": "0x0BEBC20000000000",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11D560650",
+      "stock": "0x00000000000C3500",
+      "patch": "0x0000000000030D40",
+      "name": "enc_desc"
+    },
+    {
+      "va": "0x11E3CD9E0",
+      "stock": "0x0000000E00000008",
+      "patch": "0x0000000800000008",
+      "name": "sensor_lut"
+    },
+    {
+      "va": "0x11E3CD9E8",
+      "stock": "0x0000000E0000000E",
+      "patch": "0x0000000800000008",
+      "name": "sensor_lut"
+    },
+    {
+      "va": "0x11E3CD9F0",
+      "stock": "0x000000010000000E",
+      "patch": "0x0000000100000008",
+      "name": "sensor_lut"
+    },
+    {
+      "va": "0x11E3CDAB0",
+      "stock": "0x0000000E0000FFFF",
+      "patch": "0x000000080000FFFF",
+      "name": "sensor_lut"
+    },
+    {
+      "va": "0x11E3CDAB8",
+      "stock": "0x0000000E0000000E",
+      "patch": "0x0000000800000008",
+      "name": "sensor_lut"
+    },
+    {
+      "va": "0x11E3CDAC0",
+      "stock": "0x0000000D0000000E",
+      "patch": "0x0000000D00000008",
+      "name": "sensor_lut"
+    },
+    {
+      "va": "0x11E3D78F0",
+      "stock": "0x00000D2800001770",
+      "patch": "0x00000F8000001740",
+      "name": "isp_crop_tbl"
+    },
+    {
+      "va": "0x11E3D7958",
+      "stock": "0x00000A6000000F90",
+      "patch": "0x00000F8000001740",
+      "name": "isp_crop_tbl"
+    },
+    {
+      "va": "0x11E3D7960",
+      "stock": "0x000008C000000F90",
+      "patch": "0x00000F8000001740",
+      "name": "isp_crop_tbl"
+    },
+    {
+      "va": "0x11E3D7998",
+      "stock": "0x00000D2800001770",
+      "patch": "0x00000F8000001740",
+      "name": "isp_crop_tbl"
+    },
+    {
+      "va": "0x11E3D79D0",
+      "stock": "0x00000D2800001770",
+      "patch": "0x00000F8000001740",
+      "name": "isp_crop_tbl"
+    },
+    {
+      "va": "0x11E3D7A00",
+      "stock": "0x00000A6000000F90",
+      "patch": "0x00000F8000001740",
+      "name": "isp_crop_tbl"
+    },
+    {
+      "va": "0x11E3D7A08",
+      "stock": "0x000008C000000F90",
+      "patch": "0x00000F8000001740",
+      "name": "isp_crop_tbl"
+    },
+    {
+      "va": "0x11E3D7A78",
+      "stock": "0x00000D2800001770",
+      "patch": "0x00000F8000001740",
+      "name": "isp_crop_tbl"
+    }
+  ],
+  "not_written": [
+    {
+      "va": "0x11E5B6000",
+      "stock": "0x0000000000000000",
+      "patch": "0x00000000003C0002",
+      "name": "scr_4k_ctu"
+    },
+    {
+      "va": "0x11E5B6040",
+      "stock": "0x0000000000000000",
+      "patch": "0x0011001100110004",
+      "name": "scr_4k_ctu"
+    },
+    {
+      "va": "0x11E5B6080",
+      "stock": "0x0000000000000000",
+      "patch": "0x0009000900090008",
+      "name": "scr_4k_ctu"
+    },
+    {
+      "va": "0x11E5B6088",
+      "stock": "0x0000000000000000",
+      "patch": "0x0008000800080009",
+      "name": "scr_4k_ctu"
+    },
+    {
+      "va": "0x11E5B60C0",
+      "stock": "0x0000000000000000",
+      "patch": "0x000B000C000C0006",
+      "name": "scr_4k_ctu"
+    },
+    {
+      "va": "0x11E5B60C8",
+      "stock": "0x0000000000000000",
+      "patch": "0x00000000000B000B",
+      "name": "scr_4k_ctu"
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+# -*- coding: utf-8 -*-
+"""仅记录模式需要的代码 / the code only the logging modes need, loaded behind the per-mode pages (never in CHECK mode).
+
+  video   MODE=4KOG60, once at start: every firmware word of the video mode must hold its stock value, or none is written.
+  page    before a clip is written: selects the JSONL page that fits its measured frame rate.
+  status  MODE=4KOG60: its lines in A:\\S9GYRO.TXT.
+All three expect x19 = state; page and status also x21 = control page.
+"""
+from __future__ import annotations
+
+import functools
+
+import layout as L
+from s9auto_gyro import _bytes, assemble, mov64
+
+g = L.g
+
+V_APPLIED, V_REFUSED, V_FAILED = 1, 2, 3
+LINES = {
+    "applied": "4K open gate 59.94p: applied, %u of %u firmware words in place now\r\n",
+    "refused": "4K open gate 59.94p: NOT applied, nothing changed: %u of %u words are not stock, first 1%08x = %08x%08x\r\n",
+    "failed": "4K open gate 59.94p: NOT applied: %u of %u words did not keep the new value, first 1%08x = %08x%08x; undone\r\n",
+    "timing": "4K open gate 59.94p: sensor timing not measured yet, only GCSV and IBS are written, no JSONL\r\n",
+}
+
+
+def source() -> str:
+    strings = "\n".join("t_%s:\n    %s" % (k, _bytes(v.encode() + b"\0")) for k, v in LINES.items())
+    words = L.video_words()
+    table = "\n".join("    .quad %#x, %#x, %#x" % w for w in words)
+    S = L.STATE
+
+    def ld(reg: str, off: int) -> str:
+        return "ldr %s, [x19, #%#x]" % (reg, off)
+
+    def st(reg: str, off: int) -> str:
+        return "str %s, [x19, #%#x]" % (reg, off)
+
+    return f"""
+    b video
+    b choose_page
+    b status
+
+    // ==== MODE=4KOG60.  Uses x0-x9, x15 ====
+video:
+    mov x15, x30
+    mov w4, #16                        // all new already?  (warm restart)
+    bl v_compare
+    cbz w0, v_applied
+    mov w4, #8                         // all stock?
+    bl v_compare
+    mov w5, #{V_REFUSED}
+    cbnz w0, v_note
+    mov w4, #16
+    bl v_write
+    bl v_compare
+    cbz w0, v_applied
+    mov w5, #{V_FAILED}
+    bl v_store                         // keep what was found, then put the stock values back
+    mov w4, #8
+    bl v_write
+    ret x15
+v_applied:
+    mov w5, #{V_APPLIED}
+v_note:
+    bl v_store
+    ret x15
+v_store:                               // w5 result, w0 how many differ, x1 address and x2 value of the first
+    {st('w5', L.S_VID)}
+    {st('w0', L.S_VN)}
+    {st('w1', L.S_VADDR)}
+    {st('w2', L.S_VLO)}
+    lsr x2, x2, #32
+    {st('w2', L.S_VHI)}
+    ret
+v_compare:                             // w4 column (8 stock, 16 new) -> w0 how many differ, x1 first address, x2 its value
+    adr x3, v_table
+    mov w6, #{len(words)}
+    mov w0, #0
+    mov x1, #0
+    mov x2, #0
+v_c_loop:
+    ldr x7, [x3]
+    ldr x8, [x7]
+    ldr x9, [x3, w4, uxtw]
+    add x3, x3, #24
+    cmp x8, x9
+    b.eq v_c_next
+    cbnz w0, v_c_count
+    mov x1, x7
+    mov x2, x8
+v_c_count:
+    add w0, w0, #1
+v_c_next:
+    subs w6, w6, #1
+    b.ne v_c_loop
+    ret
+v_write:                               // w4 column; one word is code, so both caches
+    adr x3, v_table
+    mov w6, #{len(words)}
+v_w_loop:
+    ldr x7, [x3]
+    ldr x9, [x3, w4, uxtw]
+    add x3, x3, #24
+    str x9, [x7]
+    dc civac, x7
+    dsb ish
+    ic ivau, x7
+    subs w6, w6, #1
+    b.ne v_w_loop
+    dsb sy
+    isb
+    ret
+
+    // ==== status lines.  x20 end of the text, as everywhere in the job ====
+status:
+    stp x29, x30, [sp, #-0x10]!
+    {ld('w9', L.S_VID)}
+    cbz w9, x_out
+    cmp w9, #{V_APPLIED}
+    b.ne x_refused
+    mov w4, #16
+    bl v_compare
+    mov w9, #{len(words)}
+    sub w2, w9, w0
+    adr x1, t_applied
+    b x_line
+x_refused:
+    adr x1, t_refused
+    adr x2, t_failed
+    cmp w9, #{V_REFUSED}
+    csel x1, x1, x2, eq
+    {ld('w2', L.S_VN)}
+x_line:
+    mov w3, #{len(words)}
+    {ld('w4', L.S_VADDR)}
+    {ld('w5', L.S_VHI)}
+    {ld('w6', L.S_VLO)}
+    bl #{L.E_PUT:#x}
+    adr x1, t_timing
+    bl #{L.E_PUT:#x}
+x_out:
+    ldp x29, x30, [sp], #0x10
+    ret
+
+    // ---- before a clip is written: does its measured frame rate fit the declared mode? ----
+choose_page:
+    stp x29, x30, [sp, #-0x10]!
+    ldr w9, [x21, #{g.C_BUSY:#x}]
+    cbnz w9, p_ret
+    ldr w9, [x21, #{g.C_TAIL:#x}]
+    ldr w10, [x21, #{g.C_HEAD:#x}]
+    cmp w9, w10
+    b.eq p_ret
+    and w9, w9, #{g.QUEUE - 1}
+    add x10, x21, #{g.C_QUEUE:#x}
+    add x10, x10, x9, lsl #6          // the logger's clip entry
+    add x11, x19, #{L.CLIP_TAB - S:#x}
+    add x11, x11, x9, lsl #5          // our frame times
+    ldr w9, [x10]
+    cmp w9, #3
+    b.ne p_ret
+    mov w8, #0                         // page
+    mov x7, #0                         // frame rate x 1000
+    ldr x12, [x10, #{g.D_FRAME:#x}]
+    cbz x12, p_have
+    ldr x13, [x10, #{g.D_T_FIRST:#x}]
+    sub x12, x12, x13
+    {mov64('x13', g.FRAME_MAX_TICKS)}
+    cmp x12, x13
+    b.hi p_have
+    ldp x12, x13, [x11]
+    ldr w14, [x11, #16]
+    cmp w14, #24                       // too few frames to tell
+    b.lo p_have
+    sub x12, x13, x12                  // ticks between the first and the last frame
+    cbz x12, p_have
+    sub w14, w14, #1                   // frame intervals
+    {mov64('x7', g.COUNTER_HZ * 1000)}
+    mul x7, x7, x14
+    udiv x7, x7, x12
+    mov w15, #{L.frame_ticks(1) & 0xFFFF:#x}
+    movk w15, #{L.frame_ticks(1) >> 16:#x}, lsl #16
+    {ld('w9', L.S_MODE)}
+    cmp w9, #{L.M_4KOG60}
+    b.eq p_have                        // not measured: never a JSONL
+    bl rate_fits
+    {ld('w9', L.S_MODE)}
+    cmp w9, #{L.M_4K24}
+    ccmp w0, #0, #4, ne                // 6K30 and AUTO accept 29.97p
+    b.eq p_24
+    mov w8, #1
+    b p_have
+p_24:
+    mov w15, #{L.frame_ticks(2) & 0xFFFF:#x}
+    movk w15, #{L.frame_ticks(2) >> 16:#x}, lsl #16
+    bl rate_fits
+    cbz w0, p_have
+    {ld('w9', L.S_MODE)}
+    cmp w9, #{L.M_4K24}                // 4K24 and AUTO accept 23.98p
+    b.lo p_have
+    mov w8, #2
+p_have:
+    {st('w7', L.S_FPS)}
+    ldr w9, [x10, #{g.D_I_N:#x}]       // no IBIS log, no JSONL
+    cmp w9, #2
+    csel w9, w8, wzr, hs
+    cmp w9, #0
+    cset w9, ne
+    ldr w12, [x10, #{g.D_EDGE_OK:#x}]
+    and w9, w9, w12
+    {st('w9', L.S_JSONL)}
+    {ld('w9', L.S_MODE)}
+    mov w12, #{L.VARIANT_4KOG60}
+    cmp w9, #{L.M_4KOG60}
+    csel w8, w12, w8, eq
+    {ld('w9', L.S_VAR)}
+    cmp w9, w8
+    b.eq p_ret
+    {st('w8', L.S_VAR)}
+    {mov64('x9', L.VARIANTS)}
+    mov w12, #{L.VARIANT_SIZE:#x}
+    umaddl x9, w8, w12, x9
+    add x10, x21, #{g.C_HEADER:#x}
+    add x11, x21, #{g.C_QUEUE:#x}
+p_header:
+    ldp x12, x13, [x9], #16
+    stp x12, x13, [x10], #16
+    cmp x10, x11
+    b.lo p_header
+    add x10, x21, #{g.JSON_PAGE - g.CTRL_ADDR:#x}
+    add x11, x10, #{g.JSON_PAGE_SIZE:#x}
+p_json:
+    ldp x12, x13, [x9], #16
+    stp x12, x13, [x10], #16
+    cmp x10, x11
+    b.lo p_json
+    ldr x12, [x9]
+    str x12, [x21, #{g.C_HDR_LEN:#x}]
+    dmb ish
+p_ret:
+    ldp x29, x30, [sp], #0x10
+    ret
+rate_fits:                             // x12 ticks, w14 intervals, w15 ticks per frame -> w0.  Uses x0, x1
+    umull x0, w14, w15
+    subs x0, x12, x0
+    cneg x0, x0, mi
+    {mov64('x1', 72_000)}              // 3 ms + 0.05 %: 23.98 and 24.00 differ by 0.1 %
+    add x1, x1, x12, lsr #11
+    cmp x0, x1
+    cset w0, ls
+    ret
+    .balign 8
+v_table:
+{table}
+{strings}
+    .balign 4
+"""
+
+
+@functools.lru_cache(maxsize=1)
+def code() -> bytes:
+    blob = assemble(source(), L.EXT_CODE)
+    if len(blob) > L.EXT_CODE_MAX:
+        raise RuntimeError("extension is %d bytes, %d too many" % (len(blob), len(blob) - L.EXT_CODE_MAX))
+    return blob

@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(TESTS), "src"))
 
 import layout as L  # noqa: E402
 import build_pack  # noqa: E402
+import extension  # noqa: E402
 import supervisor  # noqa: E402
 from kit.s9mod import bootrehearsal as br  # noqa: E402
 from kit.s9mod import card  # noqa: E402
@@ -50,8 +51,8 @@ def power_on_noise(size: int, density: float, seed: int = 9) -> bytes:
 
 def c_printf(fmt: bytes, args: list) -> bytes:
     out, i = [], 0
-    for tok in re.split(rb"(%0?\d*[du])", fmt):
-        m = re.fullmatch(rb"%(0?)(\d*)([du])", tok)
+    for tok in re.split(rb"(%0?\d*[dux])", fmt):
+        m = re.fullmatch(rb"%(0?)(\d*)([dux])", tok)
         if not m:
             assert b"%" not in tok, fmt
             out.append(tok)
@@ -60,7 +61,7 @@ def c_printf(fmt: bytes, args: list) -> bytes:
         i += 1
         if m.group(3) == b"d" and v & 0x80000000:
             v -= 1 << 32
-        out.append(str(v).encode().rjust(int(m.group(2) or 0), b"0" if m.group(1) else b" "))
+        out.append((b"%x" % v if m.group(3) == b"x" else str(v).encode()).rjust(int(m.group(2) or 0), b"0" if m.group(1) else b" "))
     return b"".join(out)
 
 
@@ -94,6 +95,12 @@ class Camera:
         uc.mem_write(L.REGION, b"\xff" * (L.REGION_END - L.REGION))
         for a, v in L.FW_ANCHORS:
             uc.mem_write(a, struct.pack("<I", v))
+        for a, stock, _new in L.video_words():
+            try:
+                uc.mem_read(a, 8)
+            except Exception:
+                uc.mem_map(a & ~0xFFF, 0x1000, UC_PROT_ALL)
+            uc.mem_write(a, struct.pack("<Q", stock))
         for name, a, original, _armed in L.SITES[:2]:
             uc.mem_write(a, struct.pack("<Q", original))
         uc.mem_write(g.DRIVE_BYTE, b"a")
@@ -120,6 +127,7 @@ class Camera:
                 if struct.unpack_from("<I", blob, off)[0] & ~0x1F == 0xD53BE040:       # mrs xN, cntvct_el0
                     uc.hook_add(UC_HOOK_CODE, self._clock, begin=base + off, end=base + off)
         uc.hook_add(UC_HOOK_CODE, self._ic, begin=HEAP, end=HEAP + HEAP_SIZE - 1)
+        uc.hook_add(UC_HOOK_CODE, self._ic, begin=L.EXT_CODE, end=L.REGION_END - 1)
         uc.hook_add(UC_HOOK_MEM_WRITE, self._stray, begin=0, end=L.REGION - 1)
         uc.hook_add(UC_HOOK_MEM_WRITE, self._stray, begin=L.REGION_END, end=SENTINEL)
 
@@ -249,6 +257,11 @@ class Camera:
         _n, a, original, armed = L.SITES[index]
         v = struct.unpack("<Q", self.rd(a, 8))[0]
         return "original" if v == original else "armed" if v == armed else "other"
+
+    def video(self):
+        """How many of the video mode's words are (stock, new)."""
+        now = [struct.unpack("<Q", self.rd(a, 8))[0] for a, _s, _n in L.video_words()]
+        return sum(v == s for v, (_a, s, _n) in zip(now, L.video_words())), sum(v == n for v, (_a, _s, n) in zip(now, L.video_words()))
 
     def sites(self):
         return [self.site(i) for i in range(3)]

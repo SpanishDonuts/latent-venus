@@ -46,10 +46,7 @@ def _bytes(data: bytes) -> str:
 
 
 def source() -> str:
-    cfg_cases = "\n".join("""    %s
-    cmp w10, w11
-    mov w12, #%d
-    b.eq cfg_known""" % (mov64("x11", _tag(n)), v) for n, v in L.MODES.items())
+    names = "\n".join("    .word %#x" % _tag(n) for n, _v in sorted(L.MODES.items(), key=lambda m: m[1]))
     sites = "\n".join("    .quad %#x, %#x, %#x" % s[1:] for s in L.SITES)
     anchors = "\n".join("    .quad %#x, %#x" % a for a in L.FW_ANCHORS)
     return f"""
@@ -128,7 +125,15 @@ cfg_nomark:
     cmp w9, #0x3d
     b.ne cfg_done
     ldur w10, [x24, #5]
-{cfg_cases}
+    adr x11, names                     // in the order of the mode numbers
+    mov w12, #0
+c_loop:
+    ldr w13, [x11], #4
+    cmp w10, w13
+    b.eq cfg_known
+    add w12, w12, #1
+    cmp w12, #{len(L.MODES)}
+    b.ne c_loop
     b cfg_done
 cfg_known:
     mov w20, w12
@@ -309,6 +314,8 @@ sites:
 {sites}
 anchors:
 {anchors}
+names:
+{names}
 cfg_name:
     {_bytes(b"A:" + bytes([92]) + b"S9GYRO.CFG" + bytes(1))}
 dat_name:
