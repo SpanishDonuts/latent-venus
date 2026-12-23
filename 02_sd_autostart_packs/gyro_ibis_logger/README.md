@@ -121,6 +121,17 @@
 
 第 5 次的数据比视频多约 0.4 秒（11 帧），原因未查，同步不受影响。
 
+### 待办：尚未映射的视频模式
+
+完整的 `JSONL` 支持需要视频模式的启动延迟、读出时间和传感器裁切。目前只测量了 6K 全开门 29.97p 和 4K UHD 23.98p。**以下为计划，尚未开始：**
+
+- [ ] 6K 全开门 23.98p、24p、25p
+- [ ] 4K UHD 的其他帧率、C4K、3.3K 4:3、全高清
+- [ ] 4K 全开门 59.94p：`4KOG60` 可以录制，但时序尚未测量
+- [ ] 3K 全开门及其他自定义模式。本包不包含这些模式，而且它们的 HEVC 表与记录器的引导代码同在 `0x11E5B6000` 一页，须先移动其中之一
+
+在此之前，原厂模式请使用 `MODE=GCSV` 并关闭 IBIS。完整列表和每个模式的步骤见记录器的 README：https://github.com/wlxz-v/lumix-s9-mod/pull/9
+
 ### 恢复
 
 拆电池 30 秒，在电脑上删除卡里的 `S9AUTO.BIN`（或换一张卡），再开机。本包只存在于内存和 SD 卡中。相机无法启动时步骤相同。
@@ -246,6 +257,17 @@ Keep the `.MOV`, `.GCSV`, `.IBS` and `.TXT` of each, plus `S9GYRO.TXT`. In `lumi
 | 5 | 1.3, `6K30` | 5952×3968, 29.97p, 31.03 s: `GCSV` (`t0=FRAME0`) without gaps, `JSONL` with gyro and IBIS for every frame, 0 lost; in sync in Gyroflow |
 
 In run 5 the data continues about 0.4 s (11 frames) past the end of the video. The reason was not investigated; sync is not affected.
+
+### To do: video modes not mapped yet
+
+Full `JSONL` support needs the start delay, readout time and sensor crop of a video mode. These are measured only for 6K open gate 29.97p and 4K UHD 23.98p. **Planned, not started:**
+
+- [ ] 6K open gate 23.98p, 24p, 25p
+- [ ] 4K UHD at the other frame rates, C4K, 3.3K 4:3, Full HD
+- [ ] 4K open gate 59.94p: `4KOG60` records it, but its timing is not measured
+- [ ] 3K open gate and the other custom modes. This pack does not include them, and their HEVC tables share the page at `0x11E5B6000` with the logger's bootstrap, so one of the two has to move first
+
+Until then, for a stock mode, use `MODE=GCSV` with IBIS off. The full list and the steps for each mode are in the logger's README: https://github.com/wlxz-v/lumix-s9-mod/pull/9
 
 ### Recovery
 
