@@ -187,7 +187,7 @@ choose_page:
     bl rate_fits
     {ld('w9', L.S_MODE)}
     cmp w9, #{L.M_4K24}
-    ccmp w0, #0, #4, ne                // 6K30 and AUTO accept 29.97p
+    ccmp w0, #0, #4, ne                // 6K30, AUTO and 6KOG accept 29.97p
     b.eq p_24
     mov w8, #1
     b p_have
@@ -197,9 +197,12 @@ p_24:
     bl rate_fits
     cbz w0, p_have
     {ld('w9', L.S_MODE)}
-    cmp w9, #{L.M_4K24}                // 4K24 and AUTO accept 23.98p
+    cmp w9, #{L.M_4K24}                // 4K24 and AUTO accept 23.98p as 4K UHD, 6KOG as 6K
     b.lo p_have
     mov w8, #2
+    mov w12, #{L.VARIANT_6K24}
+    cmp w9, #{L.M_6KOG}
+    csel w8, w12, w8, eq
 p_have:
     {st('w7', L.S_FPS)}
     ldr w9, [x10, #{g.D_I_N:#x}]       // no IBIS log, no JSONL

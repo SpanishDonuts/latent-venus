@@ -1,6 +1,6 @@
 {
   "pack": "gyro_ibis_logger",
-  "version": "1.4",
+  "version": "1.5",
   "target_firmware": "DC-S9 FW 0210",
   "camera_tested": false,
   "camera_tested_modes": [],
@@ -38,29 +38,29 @@
   },
   "sd_root_files": {
     "S9AUTO.BIN": {
-      "size": 1376,
-      "sha256": "85bd8e05368bfeab554848271c0c44351326d80fc1fceea0a0d5986f6fe99bf0"
+      "size": 1380,
+      "sha256": "b51fe7ccde56f7d6ad29267706f14d0670bf961838645cebb631178085da3191"
     },
     "S9GYRO.DAT": {
-      "size": 28672,
-      "sha256": "03fcf84209bb190b08fc7979fe394ad6e0aa87dca61f467f5e83ab7101995abc"
+      "size": 31744,
+      "sha256": "41cbbd221d43cb77f226ea9f4a0f066dbb021a09b41d6aa63e02fd123c9b590c"
     },
     "S9GYRO.CFG": {
-      "size": 510,
-      "sha256": "2f6ae949e1d65f6eaa843e879f31e75467d6a6e1502722b0fe6bbf92dec699f0"
+      "size": 641,
+      "sha256": "168520305d133901feb134dbb46ec42df6ed03ce0668af3b103798346bcd0242"
     }
   },
   "s9auto": {
-    "body_size": 1360,
+    "body_size": 1364,
     "max_body_size": 1409,
-    "fnv1a32": "0xFCCC796B"
+    "fnv1a32": "0xB13E86C5"
   },
   "segments": [
     {
       "name": "supervisor",
       "address": "0x11E5BF000",
-      "size": 3736,
-      "sha256": "a6c3858744d15d8466af31dd1f4048263f645cc84dd0964363ff28d31c7067dc",
+      "size": 3744,
+      "sha256": "6ab090457a4b29a777cbc1efe8d8b2a8a6b88b3213e5ec53b483b1e56376fd45",
       "in_check_mode": true
     },
     {
@@ -87,15 +87,15 @@
     {
       "name": "modes",
       "address": "0x11E671000",
-      "size": 12288,
-      "sha256": "3fe48536832e74d1837a1cc50697d5ecc03f29d3ff9f7db5afa4b413368f1ee1",
+      "size": 15360,
+      "sha256": "d8b66c0c0dd2b8a1f48d15ea6a59f5e4da222ff6ed39649ddcd8c7e27c33c517",
       "in_check_mode": false
     },
     {
       "name": "extension",
-      "address": "0x11E674000",
-      "size": 1892,
-      "sha256": "0e8adb3a4f272e2a207e26e5460708f6a35a477a7a59d61d64b67f60df39f92b",
+      "address": "0x11E674C00",
+      "size": 1908,
+      "sha256": "52327d7f5164e47ac3f6057e453e09c7368b82fafdfbef1f0af183f2f6196c19",
       "in_check_mode": false
     }
   ],
@@ -324,6 +324,7 @@
     "6K30": 2,
     "4K24": 3,
     "AUTO": 4,
-    "4KOG60": 5
+    "4KOG60": 5,
+    "6KOG": 6
   }
 }

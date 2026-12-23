@@ -19,6 +19,7 @@ OK = loader.ST_OK
 T30, T24, T60 = L.frame_ticks(1), L.frame_ticks(2), 400_400
 KW30 = dict(zip(("fps", "frame", "crop", "readout_ms"), L.VIDEO[1]))
 KW24 = dict(zip(("fps", "frame", "crop", "readout_ms"), L.VIDEO[2]))
+KW6K24 = dict(zip(("fps", "frame", "crop", "readout_ms"), L.VIDEO[4]))
 
 
 def path(file, ext="GCSV"):
@@ -238,7 +239,7 @@ class Boot(unittest.TestCase):
 
     def test_config(self):
         for text, mode, bad in ((b"MODE=CHECK", 0, 0), (b"MODE=GCSV\n", 1, 0), (b"MODE=6K30\r\nx", 2, 0), (b"MODE=4K24", 3, 0),
-                                (b"MODE=AUTO", 4, 0), (b"MODE=4KOG60\r\n", 5, 0), (b"MODE=4K60", 0, 1), (b"\xef\xbb\xbfMODE=AUTO", 4, 0), (None, 0, 1), (b"", 0, 1), (b"MODE=8K30", 0, 1),
+                                (b"MODE=AUTO", 4, 0), (b"MODE=4KOG60\r\n", 5, 0), (b"MODE=6KOG\r\n", 6, 0), (b"MODE=6KOG", 6, 0), (b"MODE=6K\r\n", 0, 1), (b"MODE=6K24\r\n", 0, 1), (b"MODE=4K60", 0, 1), (b"\xef\xbb\xbfMODE=AUTO", 4, 0), (None, 0, 1), (b"", 0, 1), (b"MODE=8K30", 0, 1),
                                 (b"mode=AUTO", 0, 1), (b"MODE AUTO", 0, 1), (b"MODE=AU", 0, 1), (b"x" * 5000, 0, 1),
                                 (FILES["S9GYRO.CFG"], 0, 0)):
             with self.subTest(text=text and text[:12]):
@@ -292,7 +293,8 @@ class Clips(unittest.TestCase):
         return cam
 
     def test_known_modes(self):
-        for mode, ticks, kw in (("6K30", T30, KW30), ("4K24", T24, KW24), ("AUTO", T30, KW30), ("AUTO", T24, KW24)):
+        for mode, ticks, kw in (("6K30", T30, KW30), ("4K24", T24, KW24), ("AUTO", T30, KW30), ("AUTO", T24, KW24),
+                                ("6KOG", T30, KW30), ("6KOG", T24, KW6K24)):
             with self.subTest(mode=mode, fps=kw["fps"]):
                 cam = self.ready(mode)
                 gyro, ibis, lag = cam.record(7704, 1600, ticks)
@@ -320,9 +322,29 @@ class Clips(unittest.TestCase):
         for file, (gyro, ibis, lag), kw in ((7704, a, KW24), (7705, b, KW30)):
             self.assertEqual(cam.out[path(file, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **kw))
 
+    def test_6kog(self):
+        """Both 6K open gate rates in one mode, also when clips of both wait for the writer."""
+        self.assertEqual((KW6K24["fps"], KW6K24["frame"], KW6K24["crop"], KW6K24["readout_ms"]), ("23.98", (5952, 3968), (5952, 3968), 25.0))
+        self.assertEqual(L.VIDEO[2], ("23.98", (3840, 2160), (5952, 3348), 20.3))      # 4K24 and AUTO keep theirs
+        cam, clips = self.ready("6KOG"), []
+        for file, ticks, kw in ((7704, T24, KW6K24), (7705, T30, KW30), (7706, T24, KW6K24), (7707, 960_000, None), (7708, T30, KW30)):
+            clips.append((file, kw, cam.record(file, 900, ticks, first_ms=528.8 + 17.5 if ticks == T24 else 503.2)))
+        self.assertNotIn(path(7708), cam.out)                          # still queued: every page is chosen after the next recordings
+        cam.tick(20)
+        for file, kw, (gyro, ibis, lag) in clips:
+            if kw is None:                                             # 25p in between: no JSONL, and no effect on its neighbours
+                self.assertNotIn(path(file, "JSONL"), cam.out)
+                self.assertEqual(cam.out[path(file, "TXT")], L.NO_JSONL)
+                self.assertEqual(cam.out[path(file)], g.expected_gcsv(gyro, lag_ms=lag))
+                continue
+            self.assertEqual(cam.out[path(file, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **kw))
+            self.assertEqual(cam.out[path(file)], g.expected_gcsv(gyro, lag_ms=lag, readout_ms=25.0))
+        self.assertIn("clips written 5, waiting 0, not logged 0, lost 0", cam.status())
+
     def test_no_jsonl_when_the_frame_rate_does_not_fit(self):
         t25, t24, t60 = 960_000, 1_000_000, 400_400
         for mode, ticks, samples in (("6K30", T24, 900), ("4K24", T30, 900), ("AUTO", t25, 900), ("AUTO", t60, 900), ("4K24", t25, 900),
+                                     ("6KOG", t25, 900), ("6KOG", t60, 900), ("6KOG", 480_480, 900), ("6KOG", 800_000, 6000), ("6KOG", t24, 6000),
                                      ("AUTO", 800_000, 6000), ("4K24", t24, 6000)):       # 30.00 and 24.00 need a longer clip
             with self.subTest(mode=mode, ticks=ticks):
                 cam = self.ready(mode)

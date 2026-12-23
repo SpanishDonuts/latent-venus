@@ -59,7 +59,7 @@ Pick **one** language archive and copy its 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, 
 | `01_state8_base/` | Persistent State 8 flash base (one-time 8-step install, full rollback to State 0) | Offline 270/270 + 62/62; deployed on real body |
 | `02_sd_autostart_packs/prores_alli/` | Two-file SD autostart pack (`S9AUTO.BIN` + `S9PRMR.DAT`) unlocking ProRes & 43 All-Intra modes | Offline 11/11 rehearsal |
 | `02_sd_autostart_packs/sd_playback_fix/` | Single-file SD autostart pack (`S9AUTO.BIN`, `1,896 B`) fixing V60 / SanDisk 180M playback stalls | **Real-device verified 2026-12-20** |
-| `02_sd_autostart_packs/gyro_ibis_logger/` | SD autostart pack (`S9AUTO.BIN` + `S9GYRO.DAT` + `S9GYRO.CFG`) installing the gyro + IBIS logger for Gyroflow; not combinable with the other packs or the OSD | Memory check and `6K30` **camera-tested 2026-12-22** with 1.3; other modes, and version 1.4 with `4KOG60` (4K open gate 59.94p), offline tests only |
+| `02_sd_autostart_packs/gyro_ibis_logger/` | SD autostart pack (`S9AUTO.BIN` + `S9GYRO.DAT` + `S9GYRO.CFG`) installing the gyro + IBIS logger for Gyroflow; not combinable with the other packs or the OSD | Memory check and `6K30` **camera-tested 2026-12-22** with 1.3; other modes, and version 1.5 with `6KOG` (6K open gate 29.97p / 23.98p) and `4KOG60` (4K open gate 59.94p), offline tests only |
 | `03_osd_firmware_pack/` | Universal multi-language extended OSD (`B_RC26_EN` / `B_RC26`) + legacy 2026-12-16 archive | `B_RC26` offline verified (on-camera pending) |
 | `04_osd_developer_docs/` | 12 mirrored upstream manuals (2026-12-16 baseline; 4 bilingual core + 8 manuals) | Reference mirror (byte-identical) |
 

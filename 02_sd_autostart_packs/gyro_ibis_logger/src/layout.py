@@ -24,7 +24,7 @@ from kit.s9mod import card  # noqa: E402
 from upstream import camera_probe as small  # noqa: E402
 from upstream import gyro_logger as g  # noqa: E402
 
-VERSION = "1.4"
+VERSION = "1.5"
 FW_TAG = 0x210
 
 # ---- memory --------------------------------------------------------------------
@@ -74,13 +74,14 @@ FW_ANCHORS = ((0x11C873F00, 0xD10883FF), (0x11C873F20, 0x52800A00), (0x11C9E6D90
 READY_TICKS, WAIT_TICKS, CHECK_EVERY, REWRITE_EVERY, MAX_WERR = 5, 120, 10, 60, 20
 
 # ---- video modes ---------------------------------------------------------------------
-M_CHECK, M_GCSV, M_6K30, M_4K24, M_AUTO, M_4KOG60 = range(6)
-MODES = {"CHECK": M_CHECK, "GCSV": M_GCSV, "6K30": M_6K30, "4K24": M_4K24, "AUTO": M_AUTO, "4KOG60": M_4KOG60}     # the loader compares 4 letters
+M_CHECK, M_GCSV, M_6K30, M_4K24, M_AUTO, M_4KOG60, M_6KOG = range(7)
+MODES = {"CHECK": M_CHECK, "GCSV": M_GCSV, "6K30": M_6K30, "4K24": M_4K24, "AUTO": M_AUTO, "4KOG60": M_4KOG60, "6KOG": M_6KOG}     # the loader compares 4 letters
 #: page variant -> (fps, frame, crop, readout ms); variant 0 = mode unknown, no JSONL
-VIDEO = {1: ("29.97", (5952, 3968), (5952, 3968), 25.0), 2: ("23.98", (3840, 2160), (5952, 3348), 20.3)}
+VIDEO = {1: ("29.97", (5952, 3968), (5952, 3968), 25.0), 2: ("23.98", (3840, 2160), (5952, 3348), 20.3),
+         4: ("23.98", (5952, 3968), (5952, 3968), 25.0)}      # readout carried over from 29.97p, not measured at 23.98p
 
 
-VARIANT_4KOG60, VARIANT_COUNT = 3, 4            # 3 = like 0, but its .TXT says that this mode is not measured
+VARIANT_4KOG60, VARIANT_6K24, VARIANT_COUNT = 3, 4, 5            # 3 = like 0, but its .TXT says that this mode is not measured
 
 
 def video_words() -> list[tuple[int, int, int]]:
@@ -109,7 +110,7 @@ E_INIT, E_TICK, E_FRAME, E_JOB, E_PUT = (SUP_CODE + 4 * i for i in range(5))    
 
 
 #: Second code block, only loaded when logging: behind the per-mode pages.
-EXT_CODE, EXT_CODE_MAX = 0x11E674000, 0x2000
+EXT_CODE, EXT_CODE_MAX = 0x11E674C00, 0x1400
 X_VIDEO, X_PAGE, X_STATUS = (EXT_CODE + 4 * i for i in range(3))
 
 
