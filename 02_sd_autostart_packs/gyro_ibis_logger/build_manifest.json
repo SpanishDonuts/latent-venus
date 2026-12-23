@@ -2,7 +2,11 @@
   "pack": "gyro_ibis_logger",
   "version": "1.3",
   "target_firmware": "DC-S9 FW 0210",
-  "camera_tested": false,
+  "camera_tested": true,
+  "camera_tested_modes": [
+    "CHECK",
+    "6K30"
+  ],
   "upstream": {
     "repository": "lumix-s9-mod",
     "branch": "feat/gyro-ibis-logger",

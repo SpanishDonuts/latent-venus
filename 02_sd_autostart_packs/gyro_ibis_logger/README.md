@@ -1,8 +1,8 @@
 # gyro_ibis_logger · 陀螺仪 + IBIS 记录 SD 自启包 / Gyro + IBIS logger autostart pack（DC-S9 FW 0210）
 
-> **状态：1.3 版仅通过离线测试，尚未上机。** 1.0 和 1.1 版于 2026-12-22 上机：装载器正常运行，但分别停在 `ERROR 4`（申请内存失败）和 `ERROR 5`（多读了一次文件末尾），没有安装任何东西；两个原因都已修正。1.2 版同日上机：装载并运行，内存检查没有发现变化，但“空白”标准过严（要求每个字节都是 `0xFF`），无法判断内存里是上电噪声还是数据。1.3 版改了这个判断。尚未在本包中记录过陀螺仪。记录器本体（`lumix-s9-mod` 提交 `c0e9943`）已在真机上以串口方式验证。
+> **状态：1.3 版已于 2026-12-22 在一台 DC-S9（FW 0210）上从 SD 卡运行成功。** 内存检查通过，`MODE=6K30` 录制的一条 31 秒 6K 全开门片段数据完整，机主在 Gyroflow 中确认同步。**本包尚未测试**：开启记录时 1 分钟以上的片段、连续多条、`4K24`、`GCSV` 和 `AUTO` 模式。见[真机记录](#真机记录)。
 >
-> **Status: version 1.3 has passed offline tests only and has not run on a camera.** Versions 1.0 and 1.1 ran on a camera on 2026-12-22. The loader started, but stopped with `ERROR 4` (memory request failed) and `ERROR 5` (one read too many at the end of the file), so nothing was installed. Both causes are fixed. Version 1.2 ran the same day: it loaded, and its memory check saw no changes, but its test for unused memory was too strict (every byte had to be `0xFF`) and could not tell power-on noise from data. Version 1.3 replaces that test. This pack has not logged any gyro data on a camera yet. The logger itself (`lumix-s9-mod` commit `c0e9943`) is camera-proven when armed over serial.
+> **Status: version 1.3 ran successfully from the SD card on one DC-S9 (FW 0210) on 2026-12-22.** The memory check passed, a 31-second 6K open gate clip recorded with `MODE=6K30` has complete data, and the owner confirmed its sync in Gyroflow. **Not tested with this pack yet:** logging clips of a minute or more, several clips in a row, and the `4K24`, `GCSV` and `AUTO` modes. See [Camera results](#camera-results).
 
 [中文](#中文) · [English](#english)
 
@@ -62,6 +62,26 @@
 3. **停止录像后等文件写完再关机**：短片约 10 秒，长片更久。没写完就关机，该片段的数据丢失（视频不受影响）。
 4. 检查 `S9GYRO.TXT`：`state: logger ready`、`clips written 1`、`start measured 1`、`JSONL written 1`。
 5. 在 Gyroflow 中加载视频和 `.JSONL`，确认同步。再试一条 60 秒的、连续两条短的，以及另一种模式。
+
+### 日常使用
+
+- 三个文件要一直留在卡上；格式化会删除它们，需重新复制。`sd_root/` 里的配置是 `MODE=CHECK`（不记录），复制后要改第一行。
+- 换文件或改模式后，拆电池 30 秒再开机。
+- 开机约 15 秒后再录；录完等文件写完再关机。
+
+### 真机记录
+
+2026-12-22，同一台 DC-S9（FW 0210）：
+
+| 次 | 版本 | 结果 |
+| --- | --- | --- |
+| 1 | 1.0，`CHECK` | `ERROR 4`：申请的内存超过固件内存池，未安装 |
+| 2 | 1.1，`CHECK` | `ERROR 5`：多读了一次文件末尾，未安装 |
+| 3 | 1.2，`CHECK` | 装载并运行；“空白”标准过严，96 块全部被误判 |
+| 4 | 1.3，`CHECK` | `RESULT: PASS`：约 300 秒，30 次检查，0 处变化，3 条录像全部识别；`S9GYRO.BIN` 中没有像数据的内容 |
+| 5 | 1.3，`6K30` | 5952×3968、29.97p、31.03 秒：`GCSV`（`t0=FRAME0`）连续无缺口，`JSONL` 每帧都有陀螺仪和 IBIS，丢失 0；Gyroflow 中同步 |
+
+第 5 次的数据比视频多约 0.4 秒（11 帧），原因未查，同步不受影响。
 
 ### 恢复
 
@@ -135,6 +155,26 @@ With `6K30`, `4K24` and `AUTO`, memory holds about 144 s in total for all clips 
 4. `S9GYRO.TXT` should say `state: logger ready`, `clips written 1`, `start measured 1`, `JSONL written 1`.
 5. Load the video and its `.JSONL` in Gyroflow and check the sync. Then try a 60-second clip, two short clips in a row, and the other mode.
 
+### Everyday use
+
+- Keep the three files on the card. Formatting removes them, so copy them again afterwards. The configuration in `sd_root/` is `MODE=CHECK` (no logging); change its first line after copying.
+- After replacing files or changing the mode, take the battery out for 30 seconds before switching on.
+- Wait about 15 seconds after power-on before recording, and let the files finish writing before switching off.
+
+### Camera results
+
+2026-12-22, all on the same DC-S9 (FW 0210):
+
+| Run | Version | Result |
+| --- | --- | --- |
+| 1 | 1.0, `CHECK` | `ERROR 4`: asked for more memory than the firmware's pool holds; not installed |
+| 2 | 1.1, `CHECK` | `ERROR 5`: one read past the end of the file; not installed |
+| 3 | 1.2, `CHECK` | Loaded and ran; its test for blank memory was too strict and flagged all 96 blocks |
+| 4 | 1.3, `CHECK` | `RESULT: PASS`: about 300 s, 30 checks, 0 changes, all 3 recordings seen; nothing that looks like data in `S9GYRO.BIN` |
+| 5 | 1.3, `6K30` | 5952×3968, 29.97p, 31.03 s: `GCSV` (`t0=FRAME0`) without gaps, `JSONL` with gyro and IBIS for every frame, 0 lost; in sync in Gyroflow |
+
+In run 5 the data continues about 0.4 s (11 frames) past the end of the video. The reason was not investigated; sync is not affected.
+
 ### Recovery
 
 Take the battery out for 30 seconds, delete `S9AUTO.BIN` from the card on a computer (or use another card), and start again. The pack exists only in RAM and on the card. Do the same if the camera does not start.
@@ -192,11 +232,16 @@ Needs `keystone-engine`, `unicorn` and `capstone`. The tests run the real ARM64 
 
 ### UNCERTAIN（真机待测 / open until tested on a camera）
 
-The first two camera runs showed that State 8 starts `S9AUTO.BIN` in a normal boot, that the firmware words and hook sites are as expected, and that a card-root file can be written. The third (1.2, about 30 s, one clip) showed that the data file arrives intact, that the supervisor and its scheduler hook run, that the video module (P09) is ready at start, that a recording is noticed, and that the status file can be written later. Still open:
+真机已证明（一台相机）：正常开机装载、三个钩子、分块读文件、写 `S9GYRO.BIN` 和状态文件，以及一条 6K 片段的完整记录。仍未确定：
 
-1. **Memory in a normal boot.** `0x11E5B8000..0x11E676000` has no known reference in the firmware image and was unchanged in service mode. Normal boot is not proven. The third run saw no change in 3 checks, which is too few. Step 1 tests this; it cannot see something that only reads the region, or that writes there only in a situation that did not occur.
-2. **Live and frame hooks in a normal boot.** Proven only when armed over serial. First tested in step 2.
-3. **Writing `S9GYRO.BIN`.** 32 writes of `0x6000` bytes in one go, a few seconds after start; it stops if a recording begins and starts over later. New in 1.3, not yet run on a camera.
-4. **New code and CPU caches.** An early serial probe reset the camera because caches were not flushed before its code ran (see `ON_CAMERA_TEST_LOG.md` in `lumix-s9-mod`). This pack cleans the data cache to memory and invalidates the instruction cache before it sets each hook. The offline tests only check the loader's instruction-cache step; whether it is enough on the camera is open.
-5. **Warm restart by the power switch.** Handled in the tests; what the camera really keeps in RAM is unknown. Use a cold start.
-6. **Offline model.** Firmware calls are stubs, and Unicorn does not model caches, other CPU cores or timing.
+1. **正常开机下的内存。** `0x11E5B8000..0x11E676000` 在约 300 秒的使用中没有变化，开机内容只有上电噪声。只读取该区域的代码，或只在未出现的情况下才写入的代码，仍无法排除。
+2. **较长和连续的片段、其他模式。** `4K24`、`GCSV`、`AUTO` 以及约 144 秒的容量上限只做过离线测试。
+3. **用电源开关热重启。** 测试中已处理；相机实际保留哪些内存未知，请冷启动。
+4. **离线模型。** 固件调用是替身，Unicorn 不模拟缓存、其他 CPU 核和时序。
+
+Shown on one camera: loading in a normal boot, all three hooks, reading the file in steps, writing `S9GYRO.BIN` and the status file, and a complete log of one 6K clip. Still open:
+
+1. **Memory in a normal boot.** `0x11E5B8000..0x11E676000` did not change in about 300 s of use and held only power-on noise at the start. Code that only reads the region, or that writes there only in a situation that did not occur, is not ruled out.
+2. **Longer and back-to-back clips, other modes.** `4K24`, `GCSV`, `AUTO` and the limit of about 144 s have been tested offline only.
+3. **Warm restart by the power switch.** Handled in the tests; what the camera really keeps in RAM is unknown. Use a cold start.
+4. **Offline model.** Firmware calls are stubs, and Unicorn does not model caches, other CPU cores or timing.

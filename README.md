@@ -34,7 +34,7 @@ latent-venus/                              [根目录：总项目]
 │   └── s9.py                              CLI 入口（hookcheck 等）
 ├── 02_sd_autostart_packs/                 [② SD 卡功能自启包总目录]
 │   ├── README.md                          功能包索引与三级功能包开发规范
-│   ├── gyro_ibis_logger/                  [陀螺仪 + IBIS 记录自启包，尚未上机]
+│   ├── gyro_ibis_logger/                  [陀螺仪 + IBIS 记录自启包，6K30 已上机]
 │   │   ├── README.md                      使用说明、上机测试步骤、恢复方法
 │   │   ├── build_manifest.json            构建清单、上游提交与 SHA-256
 │   │   └── sd_root/                       S9AUTO.BIN (1,416 B) + S9GYRO.DAT (24,064 B) + S9GYRO.CFG
@@ -70,7 +70,7 @@ latent-venus/                              [根目录：总项目]
    功能补丁留在 SD 卡根目录，随插随用、随拔失效，无需反复擦写 Flash：
    - [prores_alli](02_sd_autostart_packs/prores_alli/README.md)：`S9AUTO.BIN`（1,520 B）+ `S9PRMR.DAT`（2,928 B）双文件包，解锁 ProRes 与 43 项 All-Intra 录像档位。
    - [sd_playback_fix](02_sd_autostart_packs/sd_playback_fix/README.md)：`S9AUTO.BIN`（1,896 B）单文件包，修复 V60 UHS-II / 闪迪 180M 等高速卡拍完回放黑屏卡顿 3~4 秒与冷启首次回放慢（**2026-12-20 DC-S9 2.1 真机已验证**）。
-   - [gyro_ibis_logger](02_sd_autostart_packs/gyro_ibis_logger/README.md)：开机安装陀螺仪 + IBIS 记录器，每条视频旁生成 Gyroflow 文件；默认只做内存检查（**仅离线测试，尚未上机**）。不可与其他自启包或 OSD 同卡。
+   - [gyro_ibis_logger](02_sd_autostart_packs/gyro_ibis_logger/README.md)：开机安装陀螺仪 + IBIS 记录器，每条视频旁生成 Gyroflow 文件；默认只做内存检查（**2026-12-22 真机已验证内存检查与 `6K30` 模式，其他模式待测**）。不可与其他自启包或 OSD 同卡。
 3. **通用多语言 OSD 扩展菜单固件包（[03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md)）**
    当前主推 **`B_RC26`** 通用扩展 OSD 菜单——同一套核心能力与 `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG`，**只需按需选择对应语言包解压至 SD 卡根目录**（不写机身 Flash，不同语言包与独立自启包切勿混用）：
    - **英文界面包（English UI）**：[S9_0210_B_RC26_EN.zip](03_osd_firmware_pack/S9_0210_B_RC26_EN.zip)（`37,689 B`，`S9CORE.BIN` `53,204 B`，软余量 `44 B` / 硬余量 `12,332 B`，纯 ASCII 字符串池编译，SHA-256 `22291a80…76cd3895`）
@@ -205,7 +205,7 @@ latent-venus/                              [Repository root]
 │   └── s9.py                              CLI entry (hookcheck)
 ├── 02_sd_autostart_packs/                 [2. Standalone SD-card autostart packs]
 │   ├── README.md                          Pack index and third-level pack specification
-│   ├── gyro_ibis_logger/                  [Gyro + IBIS logger pack, not yet tested on a camera]
+│   ├── gyro_ibis_logger/                  [Gyro + IBIS logger pack, 6K30 camera-tested]
 │   │   ├── README.md                      Usage, camera test plan, recovery
 │   │   ├── build_manifest.json            Build manifest, pinned upstream commit and SHA-256
 │   │   └── sd_root/                       S9AUTO.BIN (1,416 B) + S9GYRO.DAT (24,064 B) + S9GYRO.CFG
@@ -239,7 +239,7 @@ latent-venus/                              [Repository root]
 2. **Standalone SD-card autostart packs ([02_sd_autostart_packs/README.md](02_sd_autostart_packs/README.md))** — feature patches live in the SD card root: insert to enable, remove to disable, with no repeated flash writes:
    - [prores_alli](02_sd_autostart_packs/prores_alli/README.md): two-file pack (`S9AUTO.BIN` 1,520 B + `S9PRMR.DAT` 2,928 B) unlocking ProRes and 43 All-Intra video modes.
    - [sd_playback_fix](02_sd_autostart_packs/sd_playback_fix/README.md): single-file pack (`S9AUTO.BIN` 1,896 B) eliminating the 3–4 s black-screen playback stall on V60 UHS-II / SanDisk 180M UHS-I cards (**real-device verified on DC-S9 FW 2.1 on 2026-12-20**).
-   - [gyro_ibis_logger](02_sd_autostart_packs/gyro_ibis_logger/README.md): installs the gyro + IBIS logger at power-on and writes Gyroflow files next to each clip; by default it only runs a memory check (**offline tests only, not yet tested on a camera**). Cannot share a card with the other packs or the OSD.
+   - [gyro_ibis_logger](02_sd_autostart_packs/gyro_ibis_logger/README.md): installs the gyro + IBIS logger at power-on and writes Gyroflow files next to each clip; by default it only runs a memory check (**memory check and `6K30` mode camera-tested on 2026-12-22, other modes still to be tested**). Cannot share a card with the other packs or the OSD.
 3. **Universal multi-language OSD extended-menu firmware pack ([03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md))** — **`B_RC26`** ships the same extended OSD engine and `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG` payloads across languages; **pick your preferred language archive and copy its 4 files to the SD card root** (zero Flash writes; never mix language packs or standalone packs):
    - **English UI**: [S9_0210_B_RC26_EN.zip](03_osd_firmware_pack/S9_0210_B_RC26_EN.zip) (`37,689 B`, `S9CORE.BIN` `53,204 B`, `44 B` soft / `12,332 B` hard headroom, pure-ASCII string pool, SHA-256 `22291a80…76cd3895`).
    - **Chinese UI**: [S9_0210_B_RC26.zip](03_osd_firmware_pack/S9_0210_B_RC26.zip) (`37,572 B`, `S9CORE.BIN` `53,232 B`, `16 B` soft / `12,304 B` hard headroom, SHA-256 `738ed165…fa72fda5`).
