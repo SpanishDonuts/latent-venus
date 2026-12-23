@@ -1,18 +1,26 @@
 {
   "pack": "gyro_ibis_logger",
-  "version": "1.5",
+  "version": "1.6",
   "target_firmware": "DC-S9 FW 0210",
   "camera_tested": true,
   "camera_tested_modes": [
-    "6KOG"
+    "6K65"
   ],
-  "camera_tested_before": {
-    "version": "1.3",
-    "modes": [
-      "CHECK",
-      "6K30"
-    ]
-  },
+  "camera_tested_before": [
+    {
+      "version": "1.5",
+      "modes": [
+        "6KOG"
+      ]
+    },
+    {
+      "version": "1.3",
+      "modes": [
+        "CHECK",
+        "6K30"
+      ]
+    }
+  ],
   "upstream": {
     "repository": "lumix-s9-mod",
     "branch": "feat/gyro-ibis-logger",
@@ -40,29 +48,29 @@
   },
   "sd_root_files": {
     "S9AUTO.BIN": {
-      "size": 1380,
-      "sha256": "b51fe7ccde56f7d6ad29267706f14d0670bf961838645cebb631178085da3191"
+      "size": 1384,
+      "sha256": "e63e2b257010c08338bd3fc178a3f6b416556a89bc5b7c2f89e5793c963e316f"
     },
     "S9GYRO.DAT": {
-      "size": 31744,
-      "sha256": "41cbbd221d43cb77f226ea9f4a0f066dbb021a09b41d6aa63e02fd123c9b590c"
+      "size": 33280,
+      "sha256": "fd7578159fe83f2b1977df8f4fd1ac985778f59d48b76018096ea6f9c0d93625"
     },
     "S9GYRO.CFG": {
-      "size": 641,
-      "sha256": "168520305d133901feb134dbb46ec42df6ed03ce0668af3b103798346bcd0242"
+      "size": 709,
+      "sha256": "3f7537420afa38b38944fffe2f744ad0c88d836cfbae8d40d6da5291873a41d4"
     }
   },
   "s9auto": {
-    "body_size": 1364,
+    "body_size": 1368,
     "max_body_size": 1409,
-    "fnv1a32": "0xB13E86C5"
+    "fnv1a32": "0x3998BF2B"
   },
   "segments": [
     {
       "name": "supervisor",
       "address": "0x11E5BF000",
-      "size": 3744,
-      "sha256": "6ab090457a4b29a777cbc1efe8d8b2a8a6b88b3213e5ec53b483b1e56376fd45",
+      "size": 3756,
+      "sha256": "5d5274ba6478897b6f6ea1968da8ac4e6b6a5d805ab924c3fc98f65b98fa1292",
       "in_check_mode": true
     },
     {
@@ -96,8 +104,15 @@
     {
       "name": "extension",
       "address": "0x11E674C00",
-      "size": 1908,
-      "sha256": "52327d7f5164e47ac3f6057e453e09c7368b82fafdfbef1f0af183f2f6196c19",
+      "size": 2712,
+      "sha256": "2f86ef5328ee9ad68720d29e535e44956bc4d4a8d30c9d82fec71c3d8c7ccd7f",
+      "in_check_mode": false
+    },
+    {
+      "name": "tiles",
+      "address": "0x11E675FC0",
+      "size": 64,
+      "sha256": "b6b574eed8c60a622297290dacb640a2c92a1bca99d87bc13b05f2d8e6c46665",
       "in_check_mode": false
     }
   ],
@@ -320,6 +335,116 @@
       }
     ]
   },
+  "video_6K65": {
+    "camera_tested": true,
+    "camera_tested_rates_with_logger": [
+      "29.97"
+    ],
+    "writes_jsonl": true,
+    "tile_columns_address": "0x11E675FC0",
+    "firmware_words": [
+      {
+        "address": "0x11C7844F0",
+        "stock": "0xB90000205282E800",
+        "new": "0xB900002052825400"
+      },
+      {
+        "address": "0x11CA8E048",
+        "stock": "0x5282E80014091A5E",
+        "new": "0x5282540014091A5E"
+      },
+      {
+        "address": "0x11CA8E058",
+        "stock": "0x5280CA80B9000420",
+        "new": "0x5280A200B9000420"
+      },
+      {
+        "address": "0x11D568F00",
+        "stock": "0x0000174000000190",
+        "new": "0x000012A000000190"
+      },
+      {
+        "address": "0x11D568F48",
+        "stock": "0x0000B4300000007C",
+        "new": "0x000090580000007C"
+      },
+      {
+        "address": "0x11D568F60",
+        "stock": "0x0000174000000190",
+        "new": "0x000012A000000190"
+      },
+      {
+        "address": "0x11D568FA8",
+        "stock": "0x0000B4300000007C",
+        "new": "0x000090580000007C"
+      },
+      {
+        "address": "0x11D568FC0",
+        "stock": "0x0000174000000190",
+        "new": "0x000012A000000190"
+      },
+      {
+        "address": "0x11D569008",
+        "stock": "0x0000B4300000007C",
+        "new": "0x000090580000007C"
+      },
+      {
+        "address": "0x11D569020",
+        "stock": "0x0000174000000190",
+        "new": "0x000012A000000190"
+      },
+      {
+        "address": "0x11D569068",
+        "stock": "0x0000B4300000007C",
+        "new": "0x000090580000007C"
+      },
+      {
+        "address": "0x11D627E18",
+        "stock": "0x000000011D62E426",
+        "new": "0x000000011E675FC0"
+      },
+      {
+        "address": "0x11D631800",
+        "stock": "0x00000F8000000C00",
+        "new": "0x00000F8000000960"
+      },
+      {
+        "address": "0x11D631808",
+        "stock": "0x00000F8000001740",
+        "new": "0x00000F80000012A0"
+      },
+      {
+        "address": "0x11D631820",
+        "stock": "0x0000000000000C00",
+        "new": "0x0000000000000960"
+      },
+      {
+        "address": "0x11D631828",
+        "stock": "0x00000F8000000B40",
+        "new": "0x00000F8000000940"
+      },
+      {
+        "address": "0x11D631830",
+        "stock": "0x00000F8000001740",
+        "new": "0x00000F80000012A0"
+      },
+      {
+        "address": "0x11D632E60",
+        "stock": "0x00000F8000000C00",
+        "new": "0x00000F8000000960"
+      },
+      {
+        "address": "0x11D632E68",
+        "stock": "0x00000F8000000B40",
+        "new": "0x00000F8000000940"
+      },
+      {
+        "address": "0x11E3D7A38",
+        "stock": "0x00000F8000001740",
+        "new": "0x00000F80000012A0"
+      }
+    ]
+  },
   "modes": {
     "CHECK": 0,
     "GCSV": 1,
@@ -327,6 +452,7 @@
     "4K24": 3,
     "AUTO": 4,
     "4KOG60": 5,
-    "6KOG": 6
+    "6KOG": 6,
+    "6K65": 7
   }
 }

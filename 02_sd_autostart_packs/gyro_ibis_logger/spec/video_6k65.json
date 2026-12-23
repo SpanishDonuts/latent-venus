@@ -1,0 +1,118 @@
+{
+  "id": "6K65",
+  "source": {
+    "repo": "lumix-s9-mod",
+    "branch": "wip/fullheight",
+    "path": "tools/mlmode_s9_fullheight_exp.py",
+    "mode": "cs6k_full_65",
+    "on_camera": "2026-12-23, loaded over serial, without the logger: P1037826.MOV 23.98p (264 frames) and P1037827.MOV 29.97p (315 frames), HEVC Main 10 4768x3968, no decode errors"
+  },
+  "menu": "MOV, 6K (5952x3968) 29.97p or 23.98p, HEVC 4:2:0 10-bit",
+  "note": "The prototype's HEVC tile column table was at 0x11E5B6000, where this pack has its bootstrap. Here it is at 0x11E675FC0, and the one word that points to it is changed to match. Words the prototype rewrites with their stock value are left out.",
+  "tile_columns": [
+    2,
+    75
+  ],
+  "firmware_words": [
+    {
+      "va": "0x11C7844F0",
+      "stock": "0xB90000205282E800",
+      "patch": "0xB900002052825400"
+    },
+    {
+      "va": "0x11CA8E048",
+      "stock": "0x5282E80014091A5E",
+      "patch": "0x5282540014091A5E"
+    },
+    {
+      "va": "0x11CA8E058",
+      "stock": "0x5280CA80B9000420",
+      "patch": "0x5280A200B9000420"
+    },
+    {
+      "va": "0x11D568F00",
+      "stock": "0x0000174000000190",
+      "patch": "0x000012A000000190"
+    },
+    {
+      "va": "0x11D568F48",
+      "stock": "0x0000B4300000007C",
+      "patch": "0x000090580000007C"
+    },
+    {
+      "va": "0x11D568F60",
+      "stock": "0x0000174000000190",
+      "patch": "0x000012A000000190"
+    },
+    {
+      "va": "0x11D568FA8",
+      "stock": "0x0000B4300000007C",
+      "patch": "0x000090580000007C"
+    },
+    {
+      "va": "0x11D568FC0",
+      "stock": "0x0000174000000190",
+      "patch": "0x000012A000000190"
+    },
+    {
+      "va": "0x11D569008",
+      "stock": "0x0000B4300000007C",
+      "patch": "0x000090580000007C"
+    },
+    {
+      "va": "0x11D569020",
+      "stock": "0x0000174000000190",
+      "patch": "0x000012A000000190"
+    },
+    {
+      "va": "0x11D569068",
+      "stock": "0x0000B4300000007C",
+      "patch": "0x000090580000007C"
+    },
+    {
+      "va": "0x11D627E18",
+      "stock": "0x000000011D62E426",
+      "patch": "0x000000011E675FC0"
+    },
+    {
+      "va": "0x11D631800",
+      "stock": "0x00000F8000000C00",
+      "patch": "0x00000F8000000960"
+    },
+    {
+      "va": "0x11D631808",
+      "stock": "0x00000F8000001740",
+      "patch": "0x00000F80000012A0"
+    },
+    {
+      "va": "0x11D631820",
+      "stock": "0x0000000000000C00",
+      "patch": "0x0000000000000960"
+    },
+    {
+      "va": "0x11D631828",
+      "stock": "0x00000F8000000B40",
+      "patch": "0x00000F8000000940"
+    },
+    {
+      "va": "0x11D631830",
+      "stock": "0x00000F8000001740",
+      "patch": "0x00000F80000012A0"
+    },
+    {
+      "va": "0x11D632E60",
+      "stock": "0x00000F8000000C00",
+      "patch": "0x00000F8000000960"
+    },
+    {
+      "va": "0x11D632E68",
+      "stock": "0x00000F8000000B40",
+      "patch": "0x00000F8000000940"
+    },
+    {
+      "va": "0x11E3D7A38",
+      "stock": "0x00000F8000001740",
+      "patch": "0x00000F80000012A0"
+    }
+  ]
+}

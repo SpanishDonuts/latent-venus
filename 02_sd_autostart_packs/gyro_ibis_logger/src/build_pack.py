@@ -52,8 +52,8 @@ def build() -> tuple[dict, dict]:
         "version": L.VERSION,
         "target_firmware": "DC-S9 FW 0210",
         "camera_tested": True,
-        "camera_tested_modes": ["6KOG"],
-        "camera_tested_before": {"version": "1.3", "modes": ["CHECK", "6K30"]},
+        "camera_tested_modes": ["6K65"],
+        "camera_tested_before": [{"version": "1.5", "modes": ["6KOG"]}, {"version": "1.3", "modes": ["CHECK", "6K30"]}],
         "upstream": pin(),
         "sd_root_files": {name: {"size": len(data), "sha256": sha(data)} for name, data in files.items()},
         "s9auto": {"body_size": len(module.body), "max_body_size": loader.MAX_BODY,
@@ -68,6 +68,10 @@ def build() -> tuple[dict, dict]:
         "video_4KOG60": {"camera_tested": False, "writes_jsonl": False, "sensor_timing_measured": False,
                          "firmware_words": [{"address": "0x%X" % a, "stock": "0x%016X" % s, "new": "0x%016X" % n}
                                             for a, s, n in L.video_words()]},
+        "video_6K65": {"camera_tested": True, "camera_tested_rates_with_logger": ["29.97"], "writes_jsonl": True,
+                       "tile_columns_address": "0x%X" % L.TILES_65,
+                       "firmware_words": [{"address": "0x%X" % a, "stock": "0x%016X" % s, "new": "0x%016X" % n}
+                                          for a, s, n in L.video_words(L.M_6K65)]},
         "modes": {n: v for n, v in L.MODES.items()},
     }
     return files, manifest

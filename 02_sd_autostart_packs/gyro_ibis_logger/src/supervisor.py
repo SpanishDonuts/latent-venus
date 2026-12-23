@@ -25,7 +25,7 @@ STATES = ("logger ready",
 
 LINES = {
     "head": "S9GYRO %s for DC-S9 FW 0210\r\n" % L.VERSION,
-    "mode": "mode %u (0 CHECK, 1 GCSV, 2 6K30, 3 4K24, 4 AUTO, 5 4KOG60, 6 6KOG)\r\n",
+    "mode": "mode %u (0 CHECK, 1 GCSV, 2 6K30, 3 4K24, 4 AUTO, 5 4KOG60, 6 6KOG, 7 6K65)\r\n",
     "badcfg": "S9GYRO.CFG missing or not understood, using CHECK\r\n",
     "state": "state: ",
     "time": "seconds since start, about %u; recordings seen %u\r\n",
@@ -95,6 +95,7 @@ i_zero:
     {ld('w9', L.S_MODE)}
     cbz w9, i_check
     cmp w9, #{L.M_4KOG60}
+    ccmp w9, #{L.M_6K65}, #4, ne       // the two modes that install a video mode
     b.ne i_stock
     bl #{L.X_VIDEO:#x}
     b i_done

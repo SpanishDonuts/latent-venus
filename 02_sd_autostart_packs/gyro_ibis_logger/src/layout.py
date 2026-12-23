@@ -24,7 +24,7 @@ from kit.s9mod import card  # noqa: E402
 from upstream import camera_probe as small  # noqa: E402
 from upstream import gyro_logger as g  # noqa: E402
 
-VERSION = "1.5"
+VERSION = "1.6"
 FW_TAG = 0x210
 
 # ---- memory --------------------------------------------------------------------
@@ -74,8 +74,8 @@ FW_ANCHORS = ((0x11C873F00, 0xD10883FF), (0x11C873F20, 0x52800A00), (0x11C9E6D90
 READY_TICKS, WAIT_TICKS, CHECK_EVERY, REWRITE_EVERY, MAX_WERR = 5, 120, 10, 60, 20
 
 # ---- video modes ---------------------------------------------------------------------
-M_CHECK, M_GCSV, M_6K30, M_4K24, M_AUTO, M_4KOG60, M_6KOG = range(7)
-MODES = {"CHECK": M_CHECK, "GCSV": M_GCSV, "6K30": M_6K30, "4K24": M_4K24, "AUTO": M_AUTO, "4KOG60": M_4KOG60, "6KOG": M_6KOG}     # the loader compares 4 letters
+M_CHECK, M_GCSV, M_6K30, M_4K24, M_AUTO, M_4KOG60, M_6KOG, M_6K65 = range(8)
+MODES = {"CHECK": M_CHECK, "GCSV": M_GCSV, "6K30": M_6K30, "4K24": M_4K24, "AUTO": M_AUTO, "4KOG60": M_4KOG60, "6KOG": M_6KOG, "6K65": M_6K65}     # the loader compares 4 letters
 #: page variant -> (fps, frame, crop, readout ms); variant 0 = mode unknown, no JSONL
 VIDEO = {1: ("29.97", (5952, 3968), (5952, 3968), 25.0), 2: ("23.98", (3840, 2160), (5952, 3348), 20.3),
          4: ("23.98", (5952, 3968), (5952, 3968), 25.0)}      # readout carried over from 29.97p, not measured at 23.98p
@@ -84,9 +84,14 @@ VIDEO = {1: ("29.97", (5952, 3968), (5952, 3968), 25.0), 2: ("23.98", (3840, 216
 VARIANT_4KOG60, VARIANT_6K24, VARIANT_COUNT = 3, 4, 5            # 3 = like 0, but its .TXT says that this mode is not measured
 
 
-def video_words() -> list[tuple[int, int, int]]:
-    """MODE=4KOG60: (address, stock value, new value) of the 31 firmware words of the camera-proven mode."""
-    with open(os.path.join(SPEC_DIR, "video_4kog60.json"), encoding="utf-8") as handle:
+#: modes that also install a video mode -> its word list
+VIDEO_SPECS = {M_4KOG60: "video_4kog60.json", M_6K65: "video_6k65.json"}
+FULL_HEIGHT_65 = (4768, 3968)                                     # MODE=6K65: frame and sensor crop, 1:1
+
+
+def video_words(mode: int = M_4KOG60) -> list[tuple[int, int, int]]:
+    """(address, stock value, new value) of every firmware word of a camera-proven video mode."""
+    with open(os.path.join(SPEC_DIR, VIDEO_SPECS[mode]), encoding="utf-8") as handle:
         return [(int(w["va"], 16), int(w["stock"], 16), int(w["patch"], 16)) for w in json.load(handle)["firmware_words"]]
 
 
@@ -110,7 +115,9 @@ E_INIT, E_TICK, E_FRAME, E_JOB, E_PUT = (SUP_CODE + 4 * i for i in range(5))    
 
 
 #: Second code block, only loaded when logging: behind the per-mode pages.
-EXT_CODE, EXT_CODE_MAX = 0x11E674C00, 0x1400
+EXT_CODE, EXT_CODE_MAX = 0x11E674C00, 0x13C0
+#: MODE=6K65: HEVC tile columns (count, width of the first in 32-pixel blocks), alone in the last cache line of the region
+TILES_65, TILES_65_DATA = 0x11E675FC0, struct.pack("<2H", 2, 75).ljust(0x40, b"\0")
 X_VIDEO, X_PAGE, X_STATUS = (EXT_CODE + 4 * i for i in range(3))
 
 
@@ -159,6 +166,27 @@ def variant_page(variant: int) -> bytes:
     return out.ljust(VARIANT_SIZE, b"\0")
 
 
+def pages_65() -> list[tuple[int, bytes]]:
+    """MODE=6K65: (offset, bytes) that turn both 6K pages (variants 1 and 4) into pages for the 4768-wide crop.
+
+    Same sensor readout and full height, so only the frame width and the crop differ, not the readout time.
+    """
+    found = []
+    for variant in (1, VARIANT_6K24):
+        old = variant_page(variant)
+        fps, _frame, _crop, readout = VIDEO[variant]
+        new = bytearray(old)
+        new[0x400:0x400 + g.JSON_PAGE_SIZE] = g.build_json_page(fps=fps, frame=FULL_HEIGHT_65, readout_ms=readout)
+        fmt = 0x400 + g.J_FRAME - g.J                              # the per-frame text; the first line is before it
+        parts = []
+        for lo, hi in ((0, fmt), (fmt, len(old))):
+            at = [i for i in range(lo, hi) if old[i] != new[i]]
+            parts.append((at[0], bytes(new[at[0]:at[-1] + 1])))
+        found.append(parts)
+    assert found[0] == found[1]
+    return found[0]
+
+
 def control_image() -> bytes:
     """Control page and JSONL page as installed: IBIS on, video mode unknown."""
     p = bytearray(0x1000)
@@ -184,7 +212,8 @@ def segments(supervisor: bytes, extension: bytes) -> list[tuple[str, int, bytes,
             ("logger", g.CODE_ADDR, g.LOGGER_CODE, F_LOGGER),
             ("control", g.CTRL_ADDR, control_image(), F_LOGGER),
             ("modes", VARIANTS, b"".join(variant_page(v) for v in range(VARIANT_COUNT)), F_LOGGER),
-            ("extension", EXT_CODE, extension, F_LOGGER)]
+            ("extension", EXT_CODE, extension, F_LOGGER),
+            ("tiles", TILES_65, TILES_65_DATA, F_LOGGER)]
 
 
 def build_dat(supervisor: bytes, extension: bytes) -> bytes:

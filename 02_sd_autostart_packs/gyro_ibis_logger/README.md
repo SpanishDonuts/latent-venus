@@ -1,10 +1,14 @@
 # gyro_ibis_logger · 陀螺仪 + IBIS 记录 SD 自启包 / Gyro + IBIS logger autostart pack（DC-S9 FW 0210）
 
-> **当前文件是 1.5 版。`MODE=6KOG`（6K 全开门 29.97p 和 23.98p，按帧率自动选择）已于 2026-12-23 上机**：两种帧率各一条片段，都由相机写出完整的 `JSONL`，机主在 Gyroflow 中目测同步。`MODE=4KOG60`（4K 全开门 59.94p + 记录）尚未上机。记录器本体的字节和地址自 1.3 版起不变。
+> **当前文件是 1.6 版，2026-12-23 已上机：`MODE=6K65` 在 29.97p 录制一条 13.5 秒片段，视频与 `JSONL` 均完整；23.98p 未试。**它新增 `MODE=6K65`：6K 全高 6:5（4768×3968）视频模式加记录，见[说明](#6k65说明)。以下其他模式的结果来自 1.5 和 1.3 版。
+>
+> **1.5 版：`MODE=6KOG`（6K 全开门 29.97p 和 23.98p，按帧率自动选择）已于 2026-12-23 上机**：两种帧率各一条片段，都由相机写出完整的 `JSONL`，机主在 Gyroflow 中目测同步。`MODE=4KOG60`（4K 全开门 59.94p + 记录）尚未上机。记录器本体的字节和地址自 1.3 版起不变。
 >
 > **1.3 版已于 2026-12-22 在同一台 DC-S9（FW 0210）上从 SD 卡运行成功**：内存检查通过，`MODE=6K30` 录制的一条 31 秒 6K 全开门片段数据完整并同步。**本包尚未测试**：开启记录时 1 分钟以上的片段，以及 `4K24`、`GCSV`、`AUTO` 和 `4KOG60` 模式。见[真机记录](#真机记录)。
 >
-> **The files here are version 1.5. `MODE=6KOG` (6K open gate at 29.97p and 23.98p, chosen by frame rate) ran on a camera on 2026-12-23**: one clip at each rate, both with a complete `JSONL` written by the camera, and in sync by eye in Gyroflow. `MODE=4KOG60` (4K open gate 59.94p plus logging) has not run on a camera. The logger's own bytes and addresses have not changed since version 1.3.
+> **The files here are version 1.6. `MODE=6K65` ran on a camera on 2026-12-23**: one 13.5-second clip at 29.97p, with the video and `JSONL` complete. 23.98p has not been tried with it. It adds `MODE=6K65`: the 6K full-height 6:5 (4768×3968) video mode plus logging, see [its section](#6k65-6k-full-height-65). The results below for other modes are from versions 1.5 and 1.3.
+>
+> **Version 1.5: `MODE=6KOG` (6K open gate at 29.97p and 23.98p, chosen by frame rate) ran on a camera on 2026-12-23**: one clip at each rate, both with a complete `JSONL` written by the camera, and in sync by eye in Gyroflow. `MODE=4KOG60` (4K open gate 59.94p plus logging) has not run on a camera. The logger's own bytes and addresses have not changed since version 1.3.
 >
 > **Version 1.3 ran successfully from the SD card on the same DC-S9 (FW 0210) on 2026-12-22**: the memory check passed, and a 31-second 6K open gate clip recorded with `MODE=6K30` has complete data and is in sync. **Not tested with this pack yet:** logging clips of a minute or more, and the `4K24`, `GCSV`, `AUTO` and `4KOG60` modes. See [Camera results](#camera-results).
 
@@ -40,6 +44,7 @@
 | `6KOG` | **已上机。** 6K 3:2 全开门（5952×3968），29.97p 和 23.98p 都写 `JSONL`，按实测帧率自动选择，换帧率不用改卡。**只能用于 6K 全开门：**同帧率的 4K 片段会得到错误的数据 |
 | `6K30` | 6K 3:2 全开门 29.97p（5952×3968） |
 | `4K24` | 4K UHD 23.98p（3840×2160） |
+| `6K65` | **29.97p 已上机。**开机装入 6K 全高 6:5（4768×3968）视频模式并记录，29.97p 和 23.98p 都写 `JSONL`。见[说明](#6k65说明) |
 | `4KOG60` | **未上机。** 加入 4K 全开门 59.94p 视频模式并记录。先读[下面一节](#4kog604k-全开门-5994p) |
 | `AUTO` | 按实测帧率在 `6K30` 和 `4K24` 之间选择：23.98p 一律当作 4K UHD。帧率分不出画幅：只有在 29.97p 和 23.98p 下不用其他画幅时才可用 |
 
@@ -70,6 +75,19 @@
 3. **停止录像后等文件写完再关机**：短片约 10 秒，长片更久。没写完就关机，该片段的数据丢失（视频不受影响）。
 4. 检查 `S9GYRO.TXT`：`state: logger ready`、`clips written 1`、`start measured 1`、`JSONL written 1`。
 5. 在 Gyroflow 中加载视频和 `.JSONL`，确认同步。再试一条 60 秒的、连续两条短的，以及另一种模式。
+
+<a id="6k65说明"></a>
+
+### 6K65：6K 全高 6:5
+
+菜单选原厂 **MOV · 6K（5952×3968）29.97p 或 23.98p · HEVC 4:2:0 10-bit**，文件为 4768×3968。画面高度不变，左右各少约 10%；实时取景仍为 3:2。该视频模式单独经串口装入时两种帧率都已正常录制；从卡上开机装入并与记录器同时运行，已在 29.97p 上机一次。
+
+- 开机先核对 20 个固件字的原厂值，**有一个不符就一个都不写**，此时相机仍录原厂 6K，`JSONL` 也按原厂 6K 写。只写内存。
+- 与 `6KOG` 用同样的传感器读出和全高，因此起始延迟和读出时间沿用其数值；只有画幅宽度和裁切不同。
+- 装入后不要再录其他 4K 片段并使用其 `JSONL`：按帧率识别，画幅会错。
+- 关闭电子防抖。换用其他 `MODE=` 前取出电池 30 秒。
+
+步骤：第一行改为 `MODE=6K65`，删除旧的 `S9GYRO.TXT`，取出电池 30 秒，开机等 15 秒；把画质切到别的再切回；确认实时取景在动，录 10 秒；等约 10 秒再关机。`S9GYRO.TXT` 应显示 `applied, 20 of 20 firmware words in place now` 和 `JSONL written 1`。若死机：取出电池，换卡。
 
 ### 4KOG60：4K 全开门 59.94p
 
@@ -123,6 +141,7 @@
 | 5 | 1.3，`6K30` | 5952×3968、29.97p、31.03 秒：`GCSV`（`t0=FRAME0`）连续无缺口，`JSONL` 每帧都有陀螺仪和 IBIS，丢失 0；Gyroflow 中同步 |
 | 7 | 1.3，`6K30` | 5952×3968、**23.98p**、10.01 秒，IBIS 开启：按设计只写 `GCSV` + `IBS`，丢失 0。在电脑上生成的 `JSONL` 在 Gyroflow 中同步（目测，一条片段） |
 | 8 | 1.5，`6KOG` | 先后录制 5952×3968 **23.98p** 12.51 秒和 **29.97p** 13.51 秒，中途未重启、未改卡：两条的 `GCSV`（`t0=FRAME0`）都连续无缺口，`JSONL` 每帧都有陀螺仪和 IBIS，丢失 0；Gyroflow 中目测同步 |
+| 9 | 1.6，`6K65` | 4768×3968，29.97p，13.51 秒，IBIS 开启：405 帧解码无误，拼接处正常；`GCSV`（`t0=FRAME0`）无缺口，`JSONL` 每帧都有陀螺仪和 IBIS，画幅与裁切正确。机主反馈可用；Gyroflow 同步未单独记录 |
 
 第 6 次单独测试 4K 59.94p 视频模式，录制正常，但没有使用本包。第 5 次的数据比视频多约 0.4 秒（11 帧），原因未查，同步不受影响。
 
@@ -184,6 +203,7 @@ Sizes and SHA-256 are in [build_manifest.json](build_manifest.json).
 | `6KOG` | **Camera-tested.** 6K 3:2 open gate (5952×3968) at 29.97p and 23.98p: writes a `JSONL` for both, chosen by measured frame rate, so the card need not be edited to switch. **For 6K open gate only:** 4K clips at the same rates would get wrong values |
 | `6K30` | 6K 3:2 open gate 29.97p (5952×3968) |
 | `4K24` | 4K UHD 23.98p (3840×2160) |
+| `6K65` | **Camera-tested at 29.97p.** Adds the 6K full-height 6:5 (4768×3968) video mode and logs it, with a `JSONL` at 29.97p and 23.98p. Read [its section](#6k65-6k-full-height-65) first |
 | `4KOG60` | **Not camera-tested.** Adds the 4K open gate 59.94p video mode and logs it. Read [its section](#4kog60-4k-open-gate-5994p) first |
 | `AUTO` | Picks `6K30` or `4K24` by measured frame rate: 23.98p always counts as 4K UHD. Frame rate does not reveal the frame size, so use it only if you shoot no other size at 29.97p and 23.98p |
 
@@ -214,6 +234,23 @@ At 23.98p, `6KOG` uses a readout time of 25 ms, which is **carried over from 29.
 3. **After recording, wait for the files before switching off**: about 10 seconds for a short clip, longer for a long one. Data not yet written is lost; the video is not affected.
 4. `S9GYRO.TXT` should say `state: logger ready`, `clips written 1`, `start measured 1`, `JSONL written 1`.
 5. Load the video and its `.JSONL` in Gyroflow and check the sync. Then try a 60-second clip, two short clips in a row, and the other mode.
+
+### 6K65: 6K full height 6:5
+
+In the camera menu choose the stock **MOV · 6K (5952×3968) 29.97p or 23.98p · HEVC 4:2:0 10-bit**. The file is 4768×3968: full height, about 10 % less on each side. Live view stays 3:2. Loaded over serial without the logger, this video mode recorded cleanly at both rates. Installed from the card at power-on, together with the logger, it has recorded one clip at 29.97p.
+
+- At power-on the stock value of all 20 firmware words is checked. **If a single one differs, none is written**; the camera then records stock 6K, and the `JSONL` describes stock 6K. RAM only.
+- The sensor readout and height are those of `6KOG`, so its start delay and readout time are carried over. Only the frame width and crop differ.
+- Do not use the `JSONL` of 4K clips recorded in this mode: the mode goes by frame rate, so their frame size would be wrong.
+- Switch electronic stabilization off. Take the battery out for 30 seconds before using another `MODE=`.
+- The HEVC tile table moved from `0x11E5B6000` (this pack's bootstrap) to `0x11E675FC0`, the end of the logger's own memory.
+
+Steps:
+
+1. Change the first line to `MODE=6K65`, delete the old `S9GYRO.TXT`, take the battery out for 30 seconds, start, and wait 15 seconds.
+2. Switch to another quality and back once. If live view moves, record 10 seconds. If it freezes: battery out, other card.
+3. Wait about 10 seconds after recording before switching off.
+4. `S9GYRO.TXT` should say `applied, 20 of 20 firmware words in place now`, `start measured 1` and `JSONL written 1`.
 
 ### 4KOG60: 4K open gate 59.94p
 
@@ -267,6 +304,7 @@ Keep the `.MOV`, `.GCSV`, `.IBS` and `.TXT` of each, plus `S9GYRO.TXT`. In `lumi
 | 5 | 1.3, `6K30` | 5952×3968, 29.97p, 31.03 s: `GCSV` (`t0=FRAME0`) without gaps, `JSONL` with gyro and IBIS for every frame, 0 lost; in sync in Gyroflow |
 | 7 | 1.3, `6K30` | 5952×3968, **23.98p**, 10.01 s, IBIS on: only `GCSV` + `IBS`, as designed, 0 lost. A `JSONL` built on a PC is in sync in Gyroflow (by eye, one clip) |
 | 8 | 1.5, `6KOG` | 5952×3968 at **23.98p**, 12.51 s, then **29.97p**, 13.51 s, without a restart or a card change: both have a `GCSV` (`t0=FRAME0`) without gaps and a `JSONL` with gyro and IBIS for every frame, 0 lost; in sync in Gyroflow by eye |
+| 9 | 1.6, `6K65` | 4768×3968, 29.97p, 13.51 s, IBIS on: all 405 frames decode, tile boundary clean; `GCSV` (`t0=FRAME0`) without gaps, `JSONL` with gyro and IBIS for every frame and the right frame size and crop. The owner reports it working; sync in Gyroflow was not recorded separately |
 
 Run 6 tested the 4K 59.94p video mode alone; it recorded normally, but without this pack. In run 5 the data continues about 0.4 s (11 frames) past the end of the video. The reason was not investigated; sync is not affected.
 
@@ -331,7 +369,8 @@ supervisor, about once a second, in front of the logger's scheduler
 | `0x11E5BF000..0x11E5C0000` | Supervisor |
 | `0x11E5C0000..0x11E671000` | Control pages and samples |
 | `0x11E671000..0x11E674C00` | Per-mode pages |
-| `0x11E674C00..0x11E676000` | Code only needed for logging, and the 4K 59.94p word list |
+| `0x11E674C00..0x11E675FC0` | Code only needed for logging, and the word lists of both video modes |
+| `0x11E675FC0..0x11E676000` | `6K65` only: HEVC tile columns |
 
 `0x11E5AAA00`, `0x11E5B4000..0x11E5B6000` and the EEPROM range `0x10F810000..0x10F9163FF` are never written by this pack.
 

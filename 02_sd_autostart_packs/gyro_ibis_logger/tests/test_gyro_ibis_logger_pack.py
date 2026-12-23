@@ -239,7 +239,7 @@ class Boot(unittest.TestCase):
 
     def test_config(self):
         for text, mode, bad in ((b"MODE=CHECK", 0, 0), (b"MODE=GCSV\n", 1, 0), (b"MODE=6K30\r\nx", 2, 0), (b"MODE=4K24", 3, 0),
-                                (b"MODE=AUTO", 4, 0), (b"MODE=4KOG60\r\n", 5, 0), (b"MODE=6KOG\r\n", 6, 0), (b"MODE=6KOG", 6, 0), (b"MODE=6K\r\n", 0, 1), (b"MODE=6K24\r\n", 0, 1), (b"MODE=4K60", 0, 1), (b"\xef\xbb\xbfMODE=AUTO", 4, 0), (None, 0, 1), (b"", 0, 1), (b"MODE=8K30", 0, 1),
+                                (b"MODE=AUTO", 4, 0), (b"MODE=4KOG60\r\n", 5, 0), (b"MODE=6KOG\r\n", 6, 0), (b"MODE=6KOG", 6, 0), (b"MODE=6K65\r\n", 7, 0), (b"MODE=6K\r\n", 0, 1), (b"MODE=6K24\r\n", 0, 1), (b"MODE=4K60", 0, 1), (b"\xef\xbb\xbfMODE=AUTO", 4, 0), (None, 0, 1), (b"", 0, 1), (b"MODE=8K30", 0, 1),
                                 (b"mode=AUTO", 0, 1), (b"MODE AUTO", 0, 1), (b"MODE=AU", 0, 1), (b"x" * 5000, 0, 1),
                                 (FILES["S9GYRO.CFG"], 0, 0)):
             with self.subTest(text=text and text[:12]):
@@ -423,6 +423,92 @@ class Clips(unittest.TestCase):
         self.assertEqual(cam.site(1), "original")                      # reported, not fought over
 
 
+class FullHeight65(unittest.TestCase):
+    """MODE=6K65: 20 firmware words and a tile table for 4768x3968, with a complete JSONL at 29.97p and 23.98p."""
+    M, N = L.M_6K65, 20
+    KW = {T30: dict(KW30, frame=(4768, 3968), crop=(4768, 3968)), T24: dict(KW6K24, frame=(4768, 3968), crop=(4768, 3968))}
+
+    def test_word_list(self):
+        words = L.video_words(self.M)
+        other = {a for _n, a, _o, _w in L.SITES} | {a & ~7 for a, _v in L.FW_ANCHORS} | {L.P09_ANCHOR} | {a for a, _s, _n in L.video_words()}
+        self.assertEqual((len(words), len({a for a, _s, _n in words})), (self.N, self.N))
+        for a, stock, new in words:
+            self.assertTrue(a % 8 == 0 and 0x11C336000 <= a < 0x11E5AA000 and stock != new and a not in other, hex(a))
+            self.assertFalse(L.REGION <= new < L.REGION_END and new != L.TILES_65, hex(a))        # nothing points at the logger
+        self.assertEqual([a for a, _s, new in words if new == L.TILES_65], [0x11D627E18])
+        self.assertEqual((struct.unpack_from("<2H", L.TILES_65_DATA), 75 * 32 % 96), ((2, 75), 0))
+
+    def test_applied(self):
+        cam = Camera("6K65").boot()
+        self.assertEqual((cam.loader_result, cam.video(self.M), cam.video(), cam.state(L.S_VID)), (OK, (0, self.N), (31, 0), extension.V_APPLIED))
+        outside = {s[0] for s in cam.stray if not 0x11E5AA000 <= s[0] < 0x11E5AB000}
+        self.assertEqual(outside, {a for a, _s, _n in L.video_words(self.M)} | {L.SITES[0][1]})
+        for a in (0x11C7844F0, 0x11CA8E048, 0x11CA8E058):              # the words that are code
+            self.assertIn(a & ~63, cam.flushed)
+        cam.tick(20)
+        self.assertEqual(cam.sites(), ["armed"] * 3)
+        self.assertIn("6K full height 6:5, 4768x3968: applied, %d of %d firmware words in place now" % (self.N, self.N), cam.status())
+        self.assertNotIn("4K open gate 59.94p: ", cam.status())
+        self.assertNotIn("not measured", cam.status())
+        cam.record(7704, 3000, T30)
+        cam.tick(20)
+        self.assertEqual(cam.rd(L.TILES_65, 0x40), L.TILES_65_DATA)    # the logger never touches the tile table
+
+    def test_clips(self):
+        cam, clips = Camera("6K65").boot(), []
+        cam.tick(12)
+        for file, ticks in ((7704, T30), (7705, T24), (7706, 960_000), (7707, T30)):
+            clips.append((file, ticks, cam.record(file, 1600, ticks)))
+        cam.tick(20)
+        for file, ticks, (gyro, ibis, lag) in clips:
+            if ticks not in self.KW:                                   # 25p
+                self.assertEqual(cam.out[path(file, "TXT")], L.NO_JSONL)
+                self.assertNotIn(path(file, "JSONL"), cam.out)
+                continue
+            self.assertEqual(cam.out[path(file, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **self.KW[ticks]))
+            self.assertEqual(cam.out[path(file)], g.expected_gcsv(gyro, lag_ms=lag, readout_ms=25.0))
+            self.assertIn(b'"cropX":592,"cropY":0,"cropWidth":4768,"cropHeight":3968', cam.out[path(file, "JSONL")])
+        self.assertIn("clips written 4, waiting 0, not logged 0, lost 0", cam.status())
+
+    def test_one_unknown_word_and_nothing_is_written(self):
+        """Then the camera records stock 6K, so the JSONL must describe stock 6K."""
+        for i, (a, stock, _new) in enumerate(L.video_words(self.M)):
+            cam = Camera("6K65")
+            cam.uc.mem_write(a, struct.pack("<Q", stock ^ 1 << 40))
+            cam.boot()
+            self.assertEqual((cam.video(self.M), cam.state(L.S_VID)), ((self.N - 1, 0), extension.V_REFUSED), i)
+            self.assertEqual({s[0] for s in cam.stray if not 0x11E5AA000 <= s[0] < 0x11E5AB000}, {L.SITES[0][1]})
+        cam.tick(20)
+        self.assertIn("6:5, 4768x3968: NOT applied, nothing changed: 1 of %d words are not stock, first %x = %016x" % (self.N, a, stock ^ 1 << 40), cam.status())
+        gyro, ibis, lag = cam.record(7704, 1600, T30)
+        cam.tick(12)
+        self.assertEqual(cam.out[path(7704, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **KW30))
+
+    def test_a_word_that_does_not_keep_its_value(self):
+        cam, reads = Camera("6K65"), []
+        a = L.video_words(self.M)[9][0]
+
+        def on_read(uc, access, address, size, value, user):
+            reads.append(address)
+            if len(reads) == 3:
+                uc.mem_write(a, struct.pack("<Q", 0x1234))
+        cam.uc.hook_add(UC_HOOK_MEM_READ, on_read, begin=a, end=a + 7)
+        cam.boot()
+        self.assertEqual((cam.video(self.M), cam.state(L.S_VID)), ((self.N, 0), extension.V_FAILED))
+        self.assertEqual(cam.rd(L.VARIANTS + L.VARIANT_SIZE, L.VARIANT_SIZE), L.variant_page(1))
+        cam.tick(20)
+        self.assertIn("1 of %d words did not keep the new value, first %x = %016x; undone" % (self.N, a, 0x1234), cam.status())
+
+    def test_warm_restart(self):
+        cam = Camera("6K65").boot()
+        cam.boot()
+        self.assertEqual((cam.video(self.M), cam.state(L.S_VID)), ((0, self.N), extension.V_APPLIED))
+        cam.tick(12)
+        gyro, ibis, lag = cam.record(7704, 1600, T30)
+        cam.tick(12)
+        self.assertEqual(cam.out[path(7704, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **self.KW[T30]))
+
+
 class OpenGate60(unittest.TestCase):
     """MODE=4KOG60: 31 firmware words, checked first; GCSV + IBS, no JSONL."""
 
@@ -483,16 +569,17 @@ class OpenGate60(unittest.TestCase):
         self.assertEqual((cam.video(), cam.state(L.S_VID), cam.state(L.S_VN)), ((1, 30), extension.V_REFUSED, 30))
 
     def test_other_modes_leave_the_words_alone(self):
-        for mode in L.MODES:
-            if mode == "4KOG60":
+        for mode, number in L.MODES.items():
+            if number in L.VIDEO_SPECS:
                 continue
             cam = Camera(mode)
-            for a, _s, _n in L.video_words():
+            for a, _s, _n in L.video_words() + L.video_words(L.M_6K65):
                 cam.uc.mem_write(a, struct.pack("<Q", 0x55))           # whatever they hold
             cam.boot()
             cam.tick(20)
             self.assertEqual({s[0] for s in cam.stray if 0x11CA8E130 <= s[0] < 0x11E5AA000 and s[0] not in [x[1] for x in L.SITES]}, set())
             self.assertNotIn("59.94p", cam.status())
+            self.assertNotIn("6:5", cam.status())
 
     def test_clip(self):
         for ticks, rate in ((T60, "5994\\d"), (T30, "2997\\d")):        # no JSONL either way

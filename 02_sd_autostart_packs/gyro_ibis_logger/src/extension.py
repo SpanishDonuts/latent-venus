@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """仅记录模式需要的代码 / the code only the logging modes need, loaded behind the per-mode pages (never in CHECK mode).
 
-  video   MODE=4KOG60, once at start: every firmware word of the video mode must hold its stock value, or none is written.
+  video   MODE=4KOG60 and 6K65, once at start: every firmware word of the video mode must hold its stock value, or none is written.
+          6K65 then also changes the frame size in both 6K pages; without the video mode they stay as for 6KOG.
   page    before a clip is written: selects the JSONL page that fits its measured frame rate.
-  status  MODE=4KOG60: its lines in A:\\S9GYRO.TXT.
+  status  the same two modes: their lines in A:\\S9GYRO.TXT.
 All three expect x19 = state; page and status also x21 = control page.
 """
 from __future__ import annotations
@@ -17,17 +18,32 @@ g = L.g
 
 V_APPLIED, V_REFUSED, V_FAILED = 1, 2, 3
 LINES = {
-    "applied": "4K open gate 59.94p: applied, %u of %u firmware words in place now\r\n",
-    "refused": "4K open gate 59.94p: NOT applied, nothing changed: %u of %u words are not stock, first 1%08x = %08x%08x\r\n",
-    "failed": "4K open gate 59.94p: NOT applied: %u of %u words did not keep the new value, first 1%08x = %08x%08x; undone\r\n",
+    "og60": "4K open gate 59.94p: ",
+    "full65": "6K full height 6:5, 4768x3968: ",
+    "applied": "applied, %u of %u firmware words in place now\r\n",
+    "refused": "NOT applied, nothing changed: %u of %u words are not stock, first 1%08x = %08x%08x\r\n",
+    "failed": "NOT applied: %u of %u words did not keep the new value, first 1%08x = %08x%08x; undone\r\n",
     "timing": "4K open gate 59.94p: sensor timing not measured yet, only GCSV and IBS are written, no JSONL\r\n",
 }
 
 
 def source() -> str:
     strings = "\n".join("t_%s:\n    %s" % (k, _bytes(v.encode() + b"\0")) for k, v in LINES.items())
-    words = L.video_words()
-    table = "\n".join("    .quad %#x, %#x, %#x" % w for w in words)
+    words, words65 = L.video_words(), L.video_words(L.M_6K65)
+    table, table65 = ("\n".join("    .quad %#x, %#x, %#x" % w for w in ws) for ws in (words, words65))
+    parts65 = L.pages_65()
+    data65 = "\n".join("t_part%d:\n    %s" % (i, _bytes(d)) for i, (_o, d) in enumerate(parts65))
+
+    def pick(count: str) -> str:
+        """count = this mode's number of words, x3 = its table.  Uses x10, x11."""
+        return f"""{ld('w10', L.S_MODE)}
+    cmp w10, #{L.M_6K65}
+    adr x3, v_table
+    adr x11, v_table65
+    csel x3, x11, x3, eq
+    mov {count}, #{len(words)}
+    mov w11, #{len(words65)}
+    csel {count}, w11, {count}, eq"""
     S = L.STATE
 
     def ld(reg: str, off: int) -> str:
@@ -41,7 +57,7 @@ def source() -> str:
     b choose_page
     b status
 
-    // ==== MODE=4KOG60.  Uses x0-x9, x15 ====
+    // ==== MODE=4KOG60, 6K65.  Uses x0-x11, x15 ====
 video:
     mov x15, x30
     mov w4, #16                        // all new already?  (warm restart)
@@ -61,10 +77,39 @@ video:
     bl v_write
     ret x15
 v_applied:
+    {ld('w10', L.S_MODE)}
+    cmp w10, #{L.M_6K65}
+    b.ne v_plain
+    {mov64('x7', L.VARIANTS + L.VARIANT_SIZE)}
+    bl v_page
+    {mov64('x7', L.VARIANTS + L.VARIANT_6K24 * L.VARIANT_SIZE)}
+    bl v_page
+    mov w0, #0
+    mov x1, #0
+    mov x2, #0
+v_plain:
     mov w5, #{V_APPLIED}
 v_note:
     bl v_store
     ret x15
+v_page:                                // x7 page of a 6K rate: new frame width and crop
+    adr x8, t_part0
+    add x9, x7, #{parts65[0][0]:#x}
+    mov w6, #{len(parts65[0][1])}
+v_p_one:
+    ldrb w10, [x8], #1
+    strb w10, [x9], #1
+    subs w6, w6, #1
+    b.ne v_p_one
+    adr x8, t_part1
+    add x9, x7, #{parts65[1][0]:#x}
+    mov w6, #{len(parts65[1][1])}
+v_p_two:
+    ldrb w10, [x8], #1
+    strb w10, [x9], #1
+    subs w6, w6, #1
+    b.ne v_p_two
+    ret
 v_store:                               // w5 result, w0 how many differ, x1 address and x2 value of the first
     {st('w5', L.S_VID)}
     {st('w0', L.S_VN)}
@@ -74,8 +119,7 @@ v_store:                               // w5 result, w0 how many differ, x1 addr
     {st('w2', L.S_VHI)}
     ret
 v_compare:                             // w4 column (8 stock, 16 new) -> w0 how many differ, x1 first address, x2 its value
-    adr x3, v_table
-    mov w6, #{len(words)}
+    {pick('w6')}
     mov w0, #0
     mov x1, #0
     mov x2, #0
@@ -96,8 +140,7 @@ v_c_next:
     b.ne v_c_loop
     ret
 v_write:                               // w4 column; one word is code, so both caches
-    adr x3, v_table
-    mov w6, #{len(words)}
+    {pick('w6')}
 v_w_loop:
     ldr x7, [x3]
     ldr x9, [x3, w4, uxtw]
@@ -117,12 +160,20 @@ status:
     stp x29, x30, [sp, #-0x10]!
     {ld('w9', L.S_VID)}
     cbz w9, x_out
+    {ld('w10', L.S_MODE)}
+    cmp w10, #{L.M_6K65}
+    adr x1, t_og60
+    adr x2, t_full65
+    csel x1, x2, x1, eq
+    bl #{L.E_PUT:#x}
+    {ld('w9', L.S_VID)}
     cmp w9, #{V_APPLIED}
     b.ne x_refused
     mov w4, #16
     bl v_compare
-    mov w9, #{len(words)}
-    sub w2, w9, w0
+    mov w12, w0
+    {pick('w9')}
+    sub w2, w9, w12
     adr x1, t_applied
     b x_line
 x_refused:
@@ -132,11 +183,17 @@ x_refused:
     csel x1, x1, x2, eq
     {ld('w2', L.S_VN)}
 x_line:
-    mov w3, #{len(words)}
+    mov x12, x1
+    {pick('w9')}
+    mov x1, x12
+    mov w3, w9
     {ld('w4', L.S_VADDR)}
     {ld('w5', L.S_VHI)}
     {ld('w6', L.S_VLO)}
     bl #{L.E_PUT:#x}
+    {ld('w9', L.S_MODE)}
+    cmp w9, #{L.M_4KOG60}
+    b.ne x_out
     adr x1, t_timing
     bl #{L.E_PUT:#x}
 x_out:
@@ -187,7 +244,7 @@ choose_page:
     bl rate_fits
     {ld('w9', L.S_MODE)}
     cmp w9, #{L.M_4K24}
-    ccmp w0, #0, #4, ne                // 6K30, AUTO and 6KOG accept 29.97p
+    ccmp w0, #0, #4, ne                // 6K30, AUTO, 6KOG and 6K65 accept 29.97p
     b.eq p_24
     mov w8, #1
     b p_have
@@ -197,12 +254,12 @@ p_24:
     bl rate_fits
     cbz w0, p_have
     {ld('w9', L.S_MODE)}
-    cmp w9, #{L.M_4K24}                // 4K24 and AUTO accept 23.98p as 4K UHD, 6KOG as 6K
+    cmp w9, #{L.M_4K24}                // 4K24 and AUTO accept 23.98p as 4K UHD, 6KOG and 6K65 as 6K
     b.lo p_have
     mov w8, #2
     mov w12, #{L.VARIANT_6K24}
     cmp w9, #{L.M_6KOG}
-    csel w8, w12, w8, eq
+    csel w8, w12, w8, hs
 p_have:
     {st('w7', L.S_FPS)}
     ldr w9, [x10, #{g.D_I_N:#x}]       // no IBIS log, no JSONL
@@ -256,6 +313,9 @@ rate_fits:                             // x12 ticks, w14 intervals, w15 ticks pe
     .balign 8
 v_table:
 {table}
+v_table65:
+{table65}
+{data65}
 {strings}
     .balign 4
 """

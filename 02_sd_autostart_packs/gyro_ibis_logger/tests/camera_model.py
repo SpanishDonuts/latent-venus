@@ -95,7 +95,7 @@ class Camera:
         uc.mem_write(L.REGION, b"\xff" * (L.REGION_END - L.REGION))
         for a, v in L.FW_ANCHORS:
             uc.mem_write(a, struct.pack("<I", v))
-        for a, stock, _new in L.video_words():
+        for a, stock, _new in (w for m in L.VIDEO_SPECS for w in L.video_words(m)):
             try:
                 uc.mem_read(a, 8)
             except Exception:
@@ -258,10 +258,11 @@ class Camera:
         v = struct.unpack("<Q", self.rd(a, 8))[0]
         return "original" if v == original else "armed" if v == armed else "other"
 
-    def video(self):
+    def video(self, mode=L.M_4KOG60):
         """How many of the video mode's words are (stock, new)."""
-        now = [struct.unpack("<Q", self.rd(a, 8))[0] for a, _s, _n in L.video_words()]
-        return sum(v == s for v, (_a, s, _n) in zip(now, L.video_words())), sum(v == n for v, (_a, _s, n) in zip(now, L.video_words()))
+        words = L.video_words(mode)
+        now = [struct.unpack("<Q", self.rd(a, 8))[0] for a, _s, _n in words]
+        return sum(v == s for v, (_a, s, _n) in zip(now, words)), sum(v == n for v, (_a, _s, n) in zip(now, words))
 
     def sites(self):
         return [self.site(i) for i in range(3)]
