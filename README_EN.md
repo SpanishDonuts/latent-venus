@@ -1,6 +1,6 @@
 # Latent Venus — LUMIX DC-S9 (FW 0210) · State 8 Base + SD Autostart Packs + Universal Multi-Language OSD Menu
 
-[中文总览 (README.md)](README.md) · **English Edition** · [B_RC26 Release Notes](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md)
+[中文总览 (README.md)](README.md) · **English Edition** · [B_RC27 Release Notes](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
 
 ![Latent Venus B_RC26 Hero Banner](03_osd_firmware_pack/previews/promo_en_16x9.png)
 
@@ -8,33 +8,35 @@
 
 > **Sibling project**: [lumix-s9-mod](https://github.com/wlxz-v/lumix-s9-mod) focuses on **100% RAM-only runtime firmware modulation** (ProRes / All-Intra unlocks, true 0% noise reduction and sharpening, custom sensor readout modes). **latent-venus** provides the **persistent State 8 flash base**, **standalone SD-card autostart packs** (`prores_alli` and `sd_playback_fix`), and the **universal multi-language extended OSD firmware pack** (`B_RC26`, pick English or Chinese language pack).
 
-## Latest Release: `B_RC26` — Universal Multi-Language OSD Menu
+## Latest Release: `B_RC27` — Universal Multi-Language OSD Menu
+
+> **What changed in `B_RC27`**: Removed `3K 16:9 120p` (`S15` / `0x010F`) due to an **intermittent recording freeze** on real camera (`S9MOD.PKG` canonically repacked `49,136 → 46,056 B`, **`14 → 13`** profiles). Superseded `B_RC26` remains in Git history.
 
 Pick **one** language archive and copy its 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`) to the SD card root:
 
 | Language Pack | Archive | `S9CORE.BIN` | Zip SHA-256 |
 | --- | --- | ---: | --- |
-| **English UI** | [`03_osd_firmware_pack/S9_0210_B_RC26_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC26_EN.zip) (`37,689 B`) | `53,204 B` (`44 B` soft / `12,332 B` hard free) | `22291a801a8798b928a880d5c189a9d886430c34d9be552edfd8925176cd3895` |
-| **Chinese UI** | [`03_osd_firmware_pack/S9_0210_B_RC26.zip`](03_osd_firmware_pack/S9_0210_B_RC26.zip) (`37,572 B`) | `53,232 B` (`16 B` soft / `12,304 B` hard free) | `738ed165d66a2a6bff5fc04a6129eec206ff92e051c2f0270baaeb80fa72fda5` |
+| **English UI** | [`03_osd_firmware_pack/S9_0210_B_RC27_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip) (`37,267 B`) | `53,124 B` (`124 B` soft / `12,412 B` hard free) | `070847730c4be69f1c32bc93bee02a5b087c5298001af09a6c6ef7b4215d81c8` |
+| **Chinese UI** | [`03_osd_firmware_pack/S9_0210_B_RC27.zip`](03_osd_firmware_pack/S9_0210_B_RC27.zip) (`37,145 B`) | `53,148 B` (`100 B` soft / `12,388 B` hard free) | `33fc08bbfc995a384db5db6607de75c630d839ff1c79be1244550aef6d443794` |
 
-- **Full notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md)
+- **Full notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
 - **Status**: **Offline verified (Unicorn A64 emulation + static checks PASS); on-camera verification pending**
-- **English UI edition** compiles a 100% pure-ASCII string pool (enforced by a build-time zero-CJK guard) — every tab, header, badge, footer hint, status label (`READY`/`ERROR`, `ST ` prefix), setup option, and system item is in English.
 
-![B_RC26 English UI Verification](03_osd_firmware_pack/previews/RC26_EN_verify.png)
+![B_RC27 English UI Verification](03_osd_firmware_pack/previews/RC27_EN_verify.png)
 
-| What's New in `B_RC26` | Details |
+| What's in `B_RC27` | Details |
 | --- | --- |
-| **Option B Footer `W/P/S` Capsule** | Color-coded wake/plane/recovery indicator (`x=578..814, y=591..622`) replacing RC24's invisible `1×1` dots; auto-hidden in hex mode |
-| **Compact Status Default** | Defaults to `READY` / `ERROR` (EN) or `状态正常` / `状态异常` (CN), true red `#D81E28` on error, retained on confirm/running footers; toggleable to hex (`ST ` / `状态 `) |
-| **New `2xQ` Double-Tap Wake Mode** | 1st `Q` enters native QMenu; 2nd `Q` within 420 ms swallows `Q` across all 5 slots and enters the custom OSD menu (4 modes total) |
-| **Hardened SD Playback Fix** | Integrated non-blocking cold-boot CPU3 Linux `sdd.ko` + `dfs` patches + UHS-II `IPC 0x50(1)+(0)` pre-upgrade with release retry; no `POINTER=LOADER_SUB`, no 96 B report, EEPROM isolated |
-| **Curated 14-Profile Catalog** | 11 video modes (auto PAL/NTSC/24Hz carrier selection; S2 6K 3:2 fixed) + `S0B` ProRes/All-I + `S1` zero-NR + `S18` 14-bit RAW |
-| **Compact Core** | `S9CORE.BIN` = `53,204 B` (EN) / `53,232 B` (CN); zero Flash / EEPROM writes |
+| **Removed Unstable Mode** | Dropped `3K 16:9 120p` (`S15` / `0x010F`, intermittent recording freeze); `S9MOD.PKG` = `46,056 B` (`13` profiles) |
+| **Option B Footer `W/P/S` Capsule** | Color-coded wake/plane/recovery indicator (`x=578..814, y=591..622`); auto-hidden in hex mode |
+| **Compact Status Default** | `READY` / `ERROR` (EN) or `状态正常` / `状态异常` (CN), true red `#D81E28` on error; toggleable to hex |
+| **4 Wake Modes (incl. `2xQ`)** | `BACK+Q` (default) / `Q` / `2xBACK` / `2xQ` (1st `Q` opens native QMenu; 2nd `Q` within 420 ms opens custom OSD) |
+| **Hardened SD Playback Fix** | Non-blocking cold-boot CPU3 Linux `sdd.ko` + `dfs` patches + UHS-II `IPC 0x50(1)+(0)` pre-upgrade with release retry |
+| **Curated 13-Profile Catalog** | 10 video modes + `S0B` ProRes/All-I + `S1` zero-NR + `S18` 14-bit RAW |
+| **Compact Core** | `S9CORE.BIN` = `53,124 B` (EN) / `53,148 B` (CN); zero Flash / EEPROM writes |
 
-> The previous 2026-12-16 Chinese-only baseline (`03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip`, `S9MOD.TXT`, Config A/B, owner-confirmed on-camera 2026-12-16) is preserved untouched alongside `B_RC26`.
+> The previous 2026-12-16 Chinese-only baseline (`03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip`, `S9MOD.TXT`, Config A/B, owner-confirmed on-camera 2026-12-16) is preserved untouched alongside `B_RC27`.
 
-## `B_RC26` OSD Usage & Controls
+## `B_RC27` OSD Usage & Controls
 
 - **Default wake**: press **`BACK + Q` together** (level-latched; single `BACK` or `Q` passes straight through to stock firmware, and holding `BACK` across open will not accidentally close the menu).
 - **Wake options (`SETUP → WAKE KEY`, persisted across reboots)**:
@@ -48,7 +50,7 @@ Pick **one** language archive and copy its 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, 
   - **Half-press Shutter**: **confirms & commits** staged change and closes menu (or simply closes if nothing staged).
   - **`BACK` / Full Shutter / `REC`**: **cancels without writing** and closes immediately. Same-tick priority: **`FULL SHUTTER / REC` > `BACK` > `HALF SHUTTER`**.
 - **Setup defaults**: `BG STYLE = DARK` (`DARK`/`BLACK`/`GLASS`), `STATUS BAR = SHORT` (`SHORT`/`HEX`), `WAKE KEY = BACK+Q`, `AUTO LOAD = AUTO` (`AUTO`/`MANUAL`); read-only `SAFE GUARD = STRICT` and `FW ANCHOR = OK`.
-- **Status codes & `W/P/S` capsule legend**: `W` (0–3 wake gate), `P` (0–7 plane state when `W==2`), `S` (0–2 recovery sent when `W==2`); full code table in [`03_osd_firmware_pack/README.md`](03_osd_firmware_pack/README.md) and [`RELEASE_NOTES_B_RC26_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC26_EN.md).
+- **Status codes & `W/P/S` capsule legend**: `W` (0–3 wake gate), `P` (0–7 plane state when `W==2`), `S` (0–2 recovery sent when `W==2`); full code table in [`03_osd_firmware_pack/README.md`](03_osd_firmware_pack/README.md) and [`RELEASE_NOTES_B_RC27_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md).
 
 ## Components Summary
 
@@ -75,11 +77,11 @@ latent-venus/
 │   └── sd_playback_fix/                   Standalone SD playback fix pack (single S9AUTO.BIN, 1,896 B)
 ├── 03_osd_firmware_pack/
 │   ├── README.md                          Bilingual index, language selector & checksums
-│   ├── RELEASE_NOTES_B_RC26_EN.md         Detailed English release notes for B_RC26
-│   ├── S9_0210_B_RC26_EN.zip              Latest B_RC26 English UI pack (pure-ASCII, offline verified)
-│   ├── S9_0210_B_RC26_EN.json             SHA-256 manifest for B_RC26_EN (EN)
-│   ├── S9_0210_B_RC26.zip                 Latest B_RC26 Chinese UI pack (offline verified)
-│   ├── S9_0210_B_RC26.json                SHA-256 manifest for B_RC26 (CN)
+│   ├── RELEASE_NOTES_B_RC27_EN.md         Detailed English release notes for B_RC27
+│   ├── S9_0210_B_RC27_EN.zip              Latest B_RC27 English UI pack (pure-ASCII, offline verified)
+│   ├── S9_0210_B_RC27_EN.json             SHA-256 manifest for B_RC27_EN (EN)
+│   ├── S9_0210_B_RC27.zip                 Latest B_RC27 Chinese UI pack (offline verified)
+│   ├── S9_0210_B_RC27.json                SHA-256 manifest for B_RC27 (CN)
 │   ├── previews/                          Promo posters & real Unicorn OSD screenshots (EN / CN)
 │   └── S9MOD_OSD_最新固件包.zip           Legacy 2026-12-16 Chinese baseline (bytes unchanged)
 └── 04_osd_developer_docs/                 12 developer docs (2026-12-16 baseline mirror)
@@ -91,8 +93,8 @@ latent-venus/
    ```bat
    "./S9_一键刷入工具.bat" --selftest --lang en
    ```
-2. **Deploy `B_RC26` manually** (pick **one** language archive):
-   - Extract `03_osd_firmware_pack/S9_0210_B_RC26_EN.zip` (English UI) **or** `03_osd_firmware_pack/S9_0210_B_RC26.zip` (Chinese UI).
+2. **Deploy `B_RC27` manually** (pick **one** language archive):
+   - Extract `03_osd_firmware_pack/S9_0210_B_RC27_EN.zip` (English UI) **or** `03_osd_firmware_pack/S9_0210_B_RC27.zip` (Chinese UI).
    - Copy all 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`) to the SD card root.
    - **Do not** mix language packs or combine with `prores_alli`, standalone `sd_playback_fix/S9AUTO.BIN`, or legacy `S9MOD.TXT` packs.
 3. **Full cold boot (required)**:
