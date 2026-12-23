@@ -24,7 +24,7 @@ from kit.s9mod import card  # noqa: E402
 from upstream import camera_probe as small  # noqa: E402
 from upstream import gyro_logger as g  # noqa: E402
 
-VERSION = "1.6"
+VERSION = "1.7"
 FW_TAG = 0x210
 
 # ---- memory --------------------------------------------------------------------
@@ -118,7 +118,22 @@ E_INIT, E_TICK, E_FRAME, E_JOB, E_PUT = (SUP_CODE + 4 * i for i in range(5))    
 EXT_CODE, EXT_CODE_MAX = 0x11E674C00, 0x13C0
 #: MODE=6K65: HEVC tile columns (count, width of the first in 32-pixel blocks), alone in the last cache line of the region
 TILES_65, TILES_65_DATA = 0x11E675FC0, struct.pack("<2H", 2, 75).ljust(0x40, b"\0")
-X_VIDEO, X_PAGE, X_STATUS = (EXT_CODE + 4 * i for i in range(3))
+X_VIDEO, X_PAGE, X_STATUS, X_ONE_FILE = (EXT_CODE + 4 * i for i in range(4))
+
+#: Two steps of the logger's writer, with their first instruction.  The first becomes a branch to X_ONE_FILE, which goes on to
+#: either step, so a clip that gets a JSONL gets no .GCSV and .IBS.  Nothing else in the logger changes.
+W_GCSV, W_GCSV_WORD = 0x11E5B6A54, 0xB9402E84      # ldr w4, [x20, #D_NUM]
+W_JSONL, W_JSONL_WORD = 0x11E5B6C1C, 0x340015B5    # cbz w21, w_success
+
+
+def logger_image() -> bytes:
+    """The pinned logger with the one changed instruction."""
+    code = bytearray(g.LOGGER_CODE)
+    for site, word in ((W_GCSV, W_GCSV_WORD), (W_JSONL, W_JSONL_WORD)):
+        if struct.unpack_from("<I", code, site - g.CODE_ADDR)[0] != word:
+            raise RuntimeError("the logger's writer is not the expected one at 0x%X" % site)
+    struct.pack_into("<I", code, W_GCSV - g.CODE_ADDR, g.branch_word(W_GCSV, X_ONE_FILE))
+    return bytes(code)
 
 
 def _armed(site: int, original: int, target: int) -> int:
@@ -209,7 +224,7 @@ F_LOGGER = 1                                                   # not copied in C
 def segments(supervisor: bytes, extension: bytes) -> list[tuple[str, int, bytes, int]]:
     return [("supervisor", SUP_CODE, supervisor, 0),
             ("bootstrap", g.BOOTSTRAP_ADDR, g.BOOTSTRAP_CODE, F_LOGGER),
-            ("logger", g.CODE_ADDR, g.LOGGER_CODE, F_LOGGER),
+            ("logger", g.CODE_ADDR, logger_image(), F_LOGGER),
             ("control", g.CTRL_ADDR, control_image(), F_LOGGER),
             ("modes", VARIANTS, b"".join(variant_page(v) for v in range(VARIANT_COUNT)), F_LOGGER),
             ("extension", EXT_CODE, extension, F_LOGGER),

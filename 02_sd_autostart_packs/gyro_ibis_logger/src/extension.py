@@ -5,7 +5,8 @@
           6K65 then also changes the frame size in both 6K pages; without the video mode they stay as for 6KOG.
   page    before a clip is written: selects the JSONL page that fits its measured frame rate.
   status  the same two modes: their lines in A:\\S9GYRO.TXT.
-All three expect x19 = state; page and status also x21 = control page.
+  one     inside the logger's writer, before its first file: a clip that gets a JSONL gets only that; the others GCSV + IBS.
+The first three expect x19 = state; page and status also x21 = control page.  one runs with the writer's registers.
 """
 from __future__ import annotations
 
@@ -56,6 +57,7 @@ def source() -> str:
     b video
     b choose_page
     b status
+    b one_file
 
     // ==== MODE=4KOG60, 6K65.  Uses x0-x11, x15 ====
 video:
@@ -199,6 +201,17 @@ x_line:
 x_out:
     ldp x29, x30, [sp], #0x10
     ret
+
+    // ==== in the writer: x19 control page, x20 clip, w21 samples before frame 1.  Uses x4, x9 ====
+one_file:                              // S_JSONL was set for this clip by choose_page, just before the writer was posted
+    {mov64('x9', S)}
+    ldr w9, [x9, #{L.S_JSONL:#x}]
+    cbz w9, o_all
+    cbz w21, o_all                     // the writer makes no JSONL without a known start
+    b #{L.W_JSONL:#x}
+o_all:
+    ldr w4, [x20, #{g.D_NUM:#x}]       // displaced instruction
+    b #{L.W_GCSV + 4:#x}
 
     // ---- before a clip is written: does its measured frame rate fit the declared mode? ----
 choose_page:

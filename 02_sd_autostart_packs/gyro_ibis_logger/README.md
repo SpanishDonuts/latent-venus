@@ -1,14 +1,18 @@
 # gyro_ibis_logger · 陀螺仪 + IBIS 记录 SD 自启包 / Gyro + IBIS logger autostart pack（DC-S9 FW 0210）
 
-> **当前文件是 1.6 版，2026-12-23 已上机：`MODE=6K65` 在 29.97p 录制一条 13.5 秒片段，视频与 `JSONL` 均完整；23.98p 未试。**它新增 `MODE=6K65`：6K 全高 6:5（4768×3968）视频模式加记录，见[说明](#6k65说明)。以下其他模式的结果来自 1.5 和 1.3 版。
+> **当前文件是 1.7 版，2026-12-23 已上机：`MODE=6K65`、29.97p、一条 17 秒片段，视频旁只有一个完整的 `JSONL`；其他模式只用此前版本上过机。**能写 `JSONL` 的片段现在只写这一个文件，不再写 `GCSV` 和 `IBS`；写不出 `JSONL` 的片段仍保留原始文件。记录器本体只改动一条指令，其余与 1.6 版相同。
 >
-> **1.5 版：`MODE=6KOG`（6K 全开门 29.97p 和 23.98p，按帧率自动选择）已于 2026-12-23 上机**：两种帧率各一条片段，都由相机写出完整的 `JSONL`，机主在 Gyroflow 中目测同步。`MODE=4KOG60`（4K 全开门 59.94p + 记录）尚未上机。记录器本体的字节和地址自 1.3 版起不变。
+> **1.6 版，2026-12-23 已上机：`MODE=6K65` 在 29.97p 录制一条 13.5 秒片段，视频与 `JSONL` 均完整；23.98p 未试。**它新增 `MODE=6K65`：6K 全高 6:5（4768×3968）视频模式加记录，见[说明](#6k65说明)。以下其他模式的结果来自 1.5 和 1.3 版。
+>
+> **1.5 版：`MODE=6KOG`（6K 全开门 29.97p 和 23.98p，按帧率自动选择）已于 2026-12-23 上机**：两种帧率各一条片段，都由相机写出完整的 `JSONL`，机主在 Gyroflow 中目测同步。`MODE=4KOG60`（4K 全开门 59.94p + 记录）尚未上机。记录器本体的字节和地址从 1.3 版到 1.6 版不变。
 >
 > **1.3 版已于 2026-12-22 在同一台 DC-S9（FW 0210）上从 SD 卡运行成功**：内存检查通过，`MODE=6K30` 录制的一条 31 秒 6K 全开门片段数据完整并同步。**本包尚未测试**：开启记录时 1 分钟以上的片段，以及 `4K24`、`GCSV`、`AUTO` 和 `4KOG60` 模式。见[真机记录](#真机记录)。
 >
-> **The files here are version 1.6. `MODE=6K65` ran on a camera on 2026-12-23**: one 13.5-second clip at 29.97p, with the video and `JSONL` complete. 23.98p has not been tried with it. It adds `MODE=6K65`: the 6K full-height 6:5 (4768×3968) video mode plus logging, see [its section](#6k65-6k-full-height-65). The results below for other modes are from versions 1.5 and 1.3.
+> **The files here are version 1.7, run on a camera on 2026-12-23 with `MODE=6K65` at 29.97p: one 17-second clip with a single, complete `JSONL` next to it. The other modes ran on a camera only with earlier versions.** A clip that gets a `JSONL` now gets only that file, no `GCSV` and `IBS`; a clip that cannot get one keeps its raw files. One instruction of the logger itself changed, the rest is as in 1.6.
 >
-> **Version 1.5: `MODE=6KOG` (6K open gate at 29.97p and 23.98p, chosen by frame rate) ran on a camera on 2026-12-23**: one clip at each rate, both with a complete `JSONL` written by the camera, and in sync by eye in Gyroflow. `MODE=4KOG60` (4K open gate 59.94p plus logging) has not run on a camera. The logger's own bytes and addresses have not changed since version 1.3.
+> **Version 1.6: `MODE=6K65` ran on a camera on 2026-12-23**: one 13.5-second clip at 29.97p, with the video and `JSONL` complete. 23.98p has not been tried with it. It adds `MODE=6K65`: the 6K full-height 6:5 (4768×3968) video mode plus logging, see [its section](#6k65-6k-full-height-65). The results below for other modes are from versions 1.5 and 1.3.
+>
+> **Version 1.5: `MODE=6KOG` (6K open gate at 29.97p and 23.98p, chosen by frame rate) ran on a camera on 2026-12-23**: one clip at each rate, both with a complete `JSONL` written by the camera, and in sync by eye in Gyroflow. `MODE=4KOG60` (4K open gate 59.94p plus logging) has not run on a camera. The logger's own bytes and addresses did not change from version 1.3 to 1.6.
 >
 > **Version 1.3 ran successfully from the SD card on the same DC-S9 (FW 0210) on 2026-12-22**: the memory check passed, and a 31-second 6K open gate clip recorded with `MODE=6K30` has complete data and is in sync. **Not tested with this pack yet:** logging clips of a minute or more, and the `4K24`, `GCSV`, `AUTO` and `4KOG60` modes. See [Camera results](#camera-results).
 
@@ -16,13 +20,13 @@
 
 ## 中文
 
-开机时从 SD 卡把陀螺仪 + IBIS 记录器装入内存，不再需要串口。每条视频旁边生成 Gyroflow 可用的文件：
+开机时从 SD 卡把陀螺仪 + IBIS 记录器装入内存，不再需要串口。已知视频模式下，每条视频旁边只生成一个 `JSONL`；`GCSV` / `IBS` / `TXT` 只在写不出 `JSONL` 时出现：
 
 | 文件 | 内容 | 用途 |
 | --- | --- | --- |
-| `P103xxxx.JSONL` | 陀螺仪 + IBIS + 镜头，按已知视频模式计算 | IBIS 开启时在 Gyroflow 中加载 |
-| `P103xxxx.GCSV` | 500 Hz 陀螺仪 | IBIS 关闭时使用 |
-| `P103xxxx.IBS` | 250 Hz IBIS 原始数据 | 离线处理 |
+| `P103xxxx.JSONL` | 500 Hz 陀螺仪 + IBIS + 镜头，按已知视频模式计算 | 在 Gyroflow 中加载 |
+| `P103xxxx.GCSV` | 500 Hz 陀螺仪，仅在没有 `JSONL` 时，或 `MODE=GCSV` | IBIS 关闭时使用 |
+| `P103xxxx.IBS` | 250 Hz IBIS 原始数据，仅在没有 `JSONL` 时 | 离线处理 |
 | `P103xxxx.TXT` | 只在没有写 `JSONL` 时出现的一句说明 | — |
 | `S9GYRO.TXT`（根目录） | 状态：是否安装、写了几条、内存检查结果 | 出问题时先看它 |
 | `S9GYRO.BIN`（根目录，786,432 B） | 仅 `MODE=CHECK`：记录器所用内存区的一次完整副本 | 判断该内存是否空闲 |
@@ -32,7 +36,7 @@
 ### 卡上文件（`sd_root/`）
 
 - `S9AUTO.BIN`：装载器（代码体上限 1409 B，其余空间用作读文件的缓冲）。
-- `S9GYRO.DAT`：监督程序、未改动的记录器字节、各模式数据页，带校验。
+- `S9GYRO.DAT`：监督程序、记录器字节（只改动一条指令）、各模式数据页，带校验。
 - `S9GYRO.CFG`：文本配置，第一行为 `MODE=`。
 
 大小与 SHA-256 见 [build_manifest.json](build_manifest.json)。
@@ -142,6 +146,7 @@
 | 7 | 1.3，`6K30` | 5952×3968、**23.98p**、10.01 秒，IBIS 开启：按设计只写 `GCSV` + `IBS`，丢失 0。在电脑上生成的 `JSONL` 在 Gyroflow 中同步（目测，一条片段） |
 | 8 | 1.5，`6KOG` | 先后录制 5952×3968 **23.98p** 12.51 秒和 **29.97p** 13.51 秒，中途未重启、未改卡：两条的 `GCSV`（`t0=FRAME0`）都连续无缺口，`JSONL` 每帧都有陀螺仪和 IBIS，丢失 0；Gyroflow 中目测同步 |
 | 9 | 1.6，`6K65` | 4768×3968，29.97p，13.51 秒，IBIS 开启：405 帧解码无误，拼接处正常；`GCSV`（`t0=FRAME0`）无缺口，`JSONL` 每帧都有陀螺仪和 IBIS，画幅与裁切正确。机主反馈可用；Gyroflow 同步未单独记录 |
+| 10 | 1.7，`6K65` | 4768×3968，29.97p，17.02 秒，IBIS 开启：视频旁只有 `JSONL`，覆盖全部 510 个视频帧，陀螺仪无缺口，每帧 8 个 IBIS 值，丢失 0。机主反馈可用；Gyroflow 同步未单独记录 |
 
 第 6 次单独测试 4K 59.94p 视频模式，录制正常，但没有使用本包。第 5 次的数据比视频多约 0.4 秒（11 帧），原因未查，同步不受影响。
 
@@ -150,7 +155,7 @@
 完整的 `JSONL` 支持需要视频模式的启动延迟、读出时间和传感器裁切。目前只测量了 6K 全开门 29.97p 和 4K UHD 23.98p。**未打勾的为计划，尚未开始：**
 
 - [x] 6K 全开门 23.98p：`6KOG`（1.5 版，已上机；读出时间沿用 29.97p，尚未测量）
-- [ ] 6K 全开门 23.98p 的读出时间：目前沿用 29.97p 的 25 ms，需用关闭 IBIS、快门 1/250 或更快的俯仰和摇摄片段测量
+- [ ] 6K 全开门 23.98p 的读出时间：目前沿用 29.97p 的 25 ms，需用 `MODE=GCSV`、关闭 IBIS、快门 1/250 或更快的俯仰和摇摄片段测量
 - [ ] 6K 全开门 24p、25p
 - [ ] 4K UHD 的其他帧率、C4K、3.3K 4:3、全高清
 - [ ] 4K 全开门 59.94p：`4KOG60` 可以录制，但时序尚未测量
@@ -175,13 +180,13 @@
 
 ## English
 
-Installs the gyro + IBIS logger into RAM from the SD card at power-on, so no serial console is needed. It writes these next to each clip:
+Installs the gyro + IBIS logger into RAM from the SD card at power-on, so no serial console is needed. In a known video mode it writes one file next to each clip, the `JSONL`; `GCSV`, `IBS` and `TXT` appear only when no `JSONL` can be made:
 
 | File | Content | Use |
 | --- | --- | --- |
-| `P103xxxx.JSONL` | Gyro + IBIS + lens, computed for a known video mode | Load in Gyroflow for clips shot with IBIS on |
-| `P103xxxx.GCSV` | 500 Hz gyro | Clips shot with IBIS off |
-| `P103xxxx.IBS` | 250 Hz raw IBIS log | Offline processing |
+| `P103xxxx.JSONL` | 500 Hz gyro + IBIS + lens, computed for a known video mode | Load in Gyroflow |
+| `P103xxxx.GCSV` | 500 Hz gyro, only without a `JSONL` or with `MODE=GCSV` | Clips shot with IBIS off |
+| `P103xxxx.IBS` | 250 Hz raw IBIS log, only without a `JSONL` | Offline processing |
 | `P103xxxx.TXT` | A short note, only when no `JSONL` was written | — |
 | `S9GYRO.TXT` (card root) | Status: installed or not, clips written, memory check | Read this first if something is wrong |
 | `S9GYRO.BIN` (card root, 786,432 B) | `MODE=CHECK` only: one full copy of the memory the logger uses | Judging whether that memory is free |
@@ -191,7 +196,7 @@ It writes no flash and no EEPROM. The camera needs the [State 8 base](../../01_s
 ### Card files (`sd_root/`)
 
 - `S9AUTO.BIN`: the loader (body limit 1409 B; the rest of its memory block is the file buffer).
-- `S9GYRO.DAT`: supervisor, the unchanged logger bytes and the per-mode pages, with a checksum.
+- `S9GYRO.DAT`: supervisor, the logger bytes (one instruction changed) and the per-mode pages, with a checksum.
 - `S9GYRO.CFG`: text configuration, first line `MODE=`.
 
 Sizes and SHA-256 are in [build_manifest.json](build_manifest.json).
@@ -305,6 +310,7 @@ Keep the `.MOV`, `.GCSV`, `.IBS` and `.TXT` of each, plus `S9GYRO.TXT`. In `lumi
 | 7 | 1.3, `6K30` | 5952×3968, **23.98p**, 10.01 s, IBIS on: only `GCSV` + `IBS`, as designed, 0 lost. A `JSONL` built on a PC is in sync in Gyroflow (by eye, one clip) |
 | 8 | 1.5, `6KOG` | 5952×3968 at **23.98p**, 12.51 s, then **29.97p**, 13.51 s, without a restart or a card change: both have a `GCSV` (`t0=FRAME0`) without gaps and a `JSONL` with gyro and IBIS for every frame, 0 lost; in sync in Gyroflow by eye |
 | 9 | 1.6, `6K65` | 4768×3968, 29.97p, 13.51 s, IBIS on: all 405 frames decode, tile boundary clean; `GCSV` (`t0=FRAME0`) without gaps, `JSONL` with gyro and IBIS for every frame and the right frame size and crop. The owner reports it working; sync in Gyroflow was not recorded separately |
+| 10 | 1.7, `6K65` | 4768×3968, 29.97p, 17.02 s, IBIS on: only a `JSONL` next to the video, covering all 510 video frames, gyro without gaps, 8 IBIS values per frame, 0 lost. The owner reports it working; sync in Gyroflow was not recorded separately |
 
 Run 6 tested the 4K 59.94p video mode alone; it recorded normally, but without this pack. In run 5 the data continues about 0.4 s (11 frames) past the end of the video. The reason was not investigated; sync is not affected.
 
@@ -313,7 +319,7 @@ Run 6 tested the 4K 59.94p video mode alone; it recorded normally, but without t
 Full `JSONL` support needs the start delay, readout time and sensor crop of a video mode. These are measured only for 6K open gate 29.97p and 4K UHD 23.98p. **Unticked items are planned, not started:**
 
 - [x] 6K open gate 23.98p: `6KOG` (version 1.5, camera-tested; readout time carried over from 29.97p, not measured)
-- [ ] Readout time of 6K open gate 23.98p: the 25 ms are carried over from 29.97p. Measuring it needs tilt and pan clips with IBIS off at 1/250 or faster
+- [ ] Readout time of 6K open gate 23.98p: the 25 ms are carried over from 29.97p. Measuring it needs tilt and pan clips with `MODE=GCSV` and IBIS off at 1/250 or faster
 - [ ] 6K open gate 24p, 25p
 - [ ] 4K UHD at the other frame rates, C4K, 3.3K 4:3, Full HD
 - [ ] 4K open gate 59.94p: `4KOG60` records it, but its timing is not measured
@@ -358,12 +364,14 @@ supervisor, about once a second, in front of the logger's scheduler
 
 **59.94p and the logger.** Gyro (500 Hz) and IBIS (250 Hz) are independent of the frame rate, so memory still holds about 144 s, and the files of a full 144-second clip are about 1.7 MB (`GCSV`) and 0.3 MB (`IBS`). One frame is exactly 400,400 counter ticks. The offline model measures 59.940 and, with made-up timing values, the logger's own `JSONL` writer numbers the frames exactly as the reference does.
 
+**1.7 against 1.6.** The writer made `GCSV`, `IBS` and `JSONL` in that order. The instruction at `0x11E5B6A54`, where it starts the `GCSV`, is now a branch to code behind the per-mode pages. If the measured frame rate has selected a `JSONL` page and the start of the clip is known, that code goes on at the `JSONL` step (`0x11E5B6C1C`); otherwise it goes back and the writer runs as before. The `JSONL` holds the gyro samples at the full logged resolution, up to the last complete video frame, and the IBIS position resampled to 8 values per frame.
+
 **1.5 against 1.4.** The bootstrap, the logger, its control page and the per-mode pages of 1.4 are byte for byte the same. New: a page for 6K 23.98p, one more name in the loader's list, and the choice of that page. The code block behind the pages moved from `0x11E674000` to `0x11E674C00` to make room, still inside the memory that the 1.3 check covered.
 
 | Address | Use |
 | --- | --- |
 | `0x11CAABE30`, `0x11C43D3F0`, `0x11EE2AEF0` | Hooks: scheduler, live, frame (P09) |
-| `0x11E5B6000`, `0x11E5B6800` | Bootstrap and logger, bytes as in `c0e9943` |
+| `0x11E5B6000`, `0x11E5B6800` | Bootstrap and logger, bytes as in `c0e9943` except the branch at `0x11E5B6A54` |
 | `0x11E5B7600..0x11E5B7F00` | State |
 | `0x11E5B8000..0x11E5BF000` | Text buffer |
 | `0x11E5BF000..0x11E5C0000` | Supervisor |

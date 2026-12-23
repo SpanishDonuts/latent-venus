@@ -1,12 +1,18 @@
 {
   "pack": "gyro_ibis_logger",
-  "version": "1.6",
+  "version": "1.7",
   "target_firmware": "DC-S9 FW 0210",
   "camera_tested": true,
   "camera_tested_modes": [
     "6K65"
   ],
   "camera_tested_before": [
+    {
+      "version": "1.6",
+      "modes": [
+        "6K65"
+      ]
+    },
     {
       "version": "1.5",
       "modes": [
@@ -49,11 +55,11 @@
   "sd_root_files": {
     "S9AUTO.BIN": {
       "size": 1384,
-      "sha256": "e63e2b257010c08338bd3fc178a3f6b416556a89bc5b7c2f89e5793c963e316f"
+      "sha256": "5454349807bf2323395db428d736cc2a8562663e24c86b30e14d6204fa012e9a"
     },
     "S9GYRO.DAT": {
       "size": 33280,
-      "sha256": "fd7578159fe83f2b1977df8f4fd1ac985778f59d48b76018096ea6f9c0d93625"
+      "sha256": "88c685ce8fb43d7a4313fbf2094ee15f6c5aa2b532b662599ddf9eb479e07028"
     },
     "S9GYRO.CFG": {
       "size": 709,
@@ -63,14 +69,14 @@
   "s9auto": {
     "body_size": 1368,
     "max_body_size": 1409,
-    "fnv1a32": "0x3998BF2B"
+    "fnv1a32": "0xB9CFCC50"
   },
   "segments": [
     {
       "name": "supervisor",
       "address": "0x11E5BF000",
       "size": 3756,
-      "sha256": "5d5274ba6478897b6f6ea1968da8ac4e6b6a5d805ab924c3fc98f65b98fa1292",
+      "sha256": "c08e52c36bcca35f8fdfecdb33b06d96c81d547a5107bfed36625a24cd7be40d",
       "in_check_mode": true
     },
     {
@@ -84,7 +90,7 @@
       "name": "logger",
       "address": "0x11E5B6800",
       "size": 3488,
-      "sha256": "e0cf236d0afa9dde890e182cc417830bb3ca20a8f5448b324781b536f2cb72dc",
+      "sha256": "86b316cc998c30a90b1ea1808aebe802696f3143a13d9b0578f5b4eb389db18c",
       "in_check_mode": false
     },
     {
@@ -104,8 +110,8 @@
     {
       "name": "extension",
       "address": "0x11E674C00",
-      "size": 2712,
-      "sha256": "2f86ef5328ee9ad68720d29e535e44956bc4d4a8d30c9d82fec71c3d8c7ccd7f",
+      "size": 2752,
+      "sha256": "b1e689ea9b97f39802ea7ba028eaef211b9f674ac97b481741e086e421215471",
       "in_check_mode": false
     },
     {
@@ -116,6 +122,12 @@
       "in_check_mode": false
     }
   ],
+  "logger_change": {
+    "address": "0x11E5B6A54",
+    "original": "0xB9402E84",
+    "new": "0x1402F86E",
+    "effect": "a clip that gets a JSONL gets no GCSV and IBS"
+  },
   "hooks": [
     {
       "name": "scheduler",

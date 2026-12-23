@@ -26,12 +26,25 @@ def path(file, ext="GCSV"):
     return g.expected_path(103, file, ext)
 
 
+def files_of(cam, file):
+    """Extensions of the files written for a clip."""
+    return sorted(p.rsplit(".", 1)[1] for p in cam.out if p.startswith(path(file, "")))
+
+
+ONE, RAW = ["JSONL"], ["GCSV", "IBS", "TXT"]
+
+
 class Static(unittest.TestCase):
     def test_committed_files_are_up_to_date(self):
         self.assertEqual(build_pack.differences(), [])
 
     def test_upstream_is_pinned(self):
         self.assertEqual(L.upstream_problems(), [])
+
+    def test_one_instruction_of_the_logger_changes(self):
+        image = L.logger_image()
+        changed = [g.CODE_ADDR + i for i in range(0, len(image), 4) if image[i:i + 4] != g.LOGGER_CODE[i:i + 4]]
+        self.assertEqual((len(image), changed), (len(g.LOGGER_CODE), [L.W_GCSV]))
 
     def test_loader_file(self):
         module = card.parse(FILES["S9AUTO.BIN"])
@@ -263,9 +276,9 @@ class LateVideoModule(unittest.TestCase):
             self.assertEqual(cam.sites(), ["armed"] * 3)
             cam.tick(8)
             self.assertIn("ready at start 0; ready after about 41 s", cam.status())
-            gyro, _i, lag = cam.record(7704, 700, T30)
+            gyro, ibis, lag = cam.record(7704, 700, T30)
             cam.tick(4)
-            self.assertEqual(cam.out[path(7704)], g.expected_gcsv(gyro, lag_ms=lag, readout_ms=25.0))
+            self.assertEqual(cam.out[path(7704, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **KW30))
 
     def test_p09_never_arrives(self):
         cam = Camera(p09=False).boot()
@@ -299,10 +312,8 @@ class Clips(unittest.TestCase):
                 cam = self.ready(mode)
                 gyro, ibis, lag = cam.record(7704, 1600, ticks)
                 cam.tick(12)
-                self.assertEqual(cam.out[path(7704)], g.expected_gcsv(gyro, lag_ms=lag, readout_ms=kw["readout_ms"]))
+                self.assertEqual(files_of(cam, 7704), ONE)
                 self.assertEqual(cam.out[path(7704, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **kw))
-                self.assertEqual(cam.out[path(7704, "IBS")][:8], g.IBIS_MAGIC)
-                self.assertNotIn(path(7704, "TXT"), cam.out)
                 self.assertIn("folder 103 file 7704, start measured 1", cam.status())
                 self.assertRegex(cam.status(), r"frame rate x1000 (2997\d|2397\d), JSONL written 1")
                 self.assertFalse(any(rec for *_x, rec in cam.io))
@@ -336,9 +347,10 @@ class Clips(unittest.TestCase):
                 self.assertNotIn(path(file, "JSONL"), cam.out)
                 self.assertEqual(cam.out[path(file, "TXT")], L.NO_JSONL)
                 self.assertEqual(cam.out[path(file)], g.expected_gcsv(gyro, lag_ms=lag))
+                self.assertEqual(files_of(cam, file), RAW)
                 continue
             self.assertEqual(cam.out[path(file, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **kw))
-            self.assertEqual(cam.out[path(file)], g.expected_gcsv(gyro, lag_ms=lag, readout_ms=25.0))
+            self.assertEqual(files_of(cam, file), ONE)
         self.assertIn("clips written 5, waiting 0, not logged 0, lost 0", cam.status())
 
     def test_no_jsonl_when_the_frame_rate_does_not_fit(self):
@@ -350,7 +362,8 @@ class Clips(unittest.TestCase):
                 cam = self.ready(mode)
                 gyro, _ibis, lag = cam.record(7704, samples, ticks)
                 cam.tick(12)
-                self.assertNotIn(path(7704, "JSONL"), cam.out)
+                self.assertEqual(files_of(cam, 7704), RAW)
+                self.assertEqual(cam.out[path(7704, "IBS")][:8], g.IBIS_MAGIC)
                 self.assertEqual(cam.out[path(7704, "TXT")], L.NO_JSONL)
                 self.assertEqual(cam.out[path(7704)], g.expected_gcsv(gyro, lag_ms=lag))
                 self.assertIn("JSONL written 0", cam.status())
@@ -361,8 +374,32 @@ class Clips(unittest.TestCase):
             cam.record(7704, samples, T30, first)
             cam.tick(12)
             self.assertIn(path(7704), cam.out)
+            self.assertIn(path(7704, "IBS"), cam.out)
             self.assertNotIn(path(7704, "JSONL"), cam.out)
             self.assertIn("JSONL written 0", cam.status())
+
+    def test_no_known_start_keeps_the_raw_files(self):
+        """The writer itself makes no JSONL then, so the raw files must not be skipped."""
+        cam = self.ready("6KOG")
+        cam.uc.mem_write(L.W_GCSV - 4, struct.pack("<I", 0x52800015))   # mov w21, #0 instead of the store before the branch
+        cam.record(7704, 900, T30)
+        cam.tick(12)
+        self.assertIn("JSONL written 1", cam.status())                 # what choose_page expected
+        self.assertEqual(files_of(cam, 7704), ["GCSV", "IBS"])
+
+    def test_card_error_is_tried_again(self):
+        cam, count = self.ready("6KOG"), []
+
+        def on_io(kind, p, n):
+            if p.endswith(".JSONL"):
+                count.append(kind)
+                return -5 if len(count) == 2 else None
+        cam.on_io = on_io
+        gyro, ibis, lag = cam.record(7704, 1600, T30)
+        cam.tick(30)
+        self.assertEqual(count.count("write"), 2)
+        self.assertEqual(files_of(cam, 7704), ONE)
+        self.assertEqual(cam.out[path(7704, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **KW30))
 
     def test_gcsv_mode(self):
         cam = self.ready("GCSV")
@@ -466,7 +503,7 @@ class FullHeight65(unittest.TestCase):
                 self.assertNotIn(path(file, "JSONL"), cam.out)
                 continue
             self.assertEqual(cam.out[path(file, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **self.KW[ticks]))
-            self.assertEqual(cam.out[path(file)], g.expected_gcsv(gyro, lag_ms=lag, readout_ms=25.0))
+            self.assertEqual(files_of(cam, file), ONE)
             self.assertIn(b'"cropX":592,"cropY":0,"cropWidth":4768,"cropHeight":3968', cam.out[path(file, "JSONL")])
         self.assertIn("clips written 4, waiting 0, not logged 0, lost 0", cam.status())
 
@@ -621,11 +658,11 @@ class WarmRestart(unittest.TestCase):
             cam.boot()
             self.assertEqual((cam.loader_result, cam.sites()), (OK, ["armed", "original", "original"]))
             cam.tick(12)
-            self.assertNotIn(path(7704), cam.out)
+            self.assertEqual(files_of(cam, 7704), [])
             if mode == "AUTO":
-                gyro, _i, lag = cam.record(7705, 900, T30)
+                gyro, ibis, lag = cam.record(7705, 900, T30)
                 cam.tick(4)
-                self.assertEqual(cam.out[path(7705)], g.expected_gcsv(gyro, lag_ms=lag, readout_ms=25.0))
+                self.assertEqual(cam.out[path(7705, "JSONL")], g.expected_jsonl(gyro, ibis[::2], 2, lag_ms=lag, **KW30))
             else:
                 self.assertIn("memory check only", cam.status())
 
