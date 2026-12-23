@@ -2,8 +2,10 @@
   "pack": "gyro_ibis_logger",
   "version": "1.5",
   "target_firmware": "DC-S9 FW 0210",
-  "camera_tested": false,
-  "camera_tested_modes": [],
+  "camera_tested": true,
+  "camera_tested_modes": [
+    "6KOG"
+  ],
   "camera_tested_before": {
     "version": "1.3",
     "modes": [

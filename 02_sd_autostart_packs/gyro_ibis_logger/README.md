@@ -1,12 +1,12 @@
 # gyro_ibis_logger · 陀螺仪 + IBIS 记录 SD 自启包 / Gyro + IBIS logger autostart pack（DC-S9 FW 0210）
 
-> **当前文件是 1.5 版，仅通过离线测试，尚未上机。** 它新增 `MODE=6KOG`（6K 全开门 29.97p 和 23.98p，按帧率自动选择）。1.4 版新增的 `MODE=4KOG60`（4K 全开门 59.94p + 记录）以及它对装载器和监督程序的改动也没有上过机；记录器本体的字节和地址不变。
+> **当前文件是 1.5 版。`MODE=6KOG`（6K 全开门 29.97p 和 23.98p，按帧率自动选择）已于 2026-12-23 上机**：两种帧率各一条片段，都由相机写出完整的 `JSONL`，机主在 Gyroflow 中目测同步。`MODE=4KOG60`（4K 全开门 59.94p + 记录）尚未上机。记录器本体的字节和地址自 1.3 版起不变。
 >
-> **1.3 版已于 2026-12-22 在一台 DC-S9（FW 0210）上从 SD 卡运行成功。** 内存检查通过，`MODE=6K30` 录制的一条 31 秒 6K 全开门片段数据完整，机主在 Gyroflow 中确认同步。**本包尚未测试**：开启记录时 1 分钟以上的片段、连续多条、`4K24`、`GCSV` 和 `AUTO` 模式。见[真机记录](#真机记录)。
+> **1.3 版已于 2026-12-22 在同一台 DC-S9（FW 0210）上从 SD 卡运行成功**：内存检查通过，`MODE=6K30` 录制的一条 31 秒 6K 全开门片段数据完整并同步。**本包尚未测试**：开启记录时 1 分钟以上的片段，以及 `4K24`、`GCSV`、`AUTO` 和 `4KOG60` 模式。见[真机记录](#真机记录)。
 >
-> **The files here are version 1.5, which has passed offline tests only and has not run on a camera.** It adds `MODE=6KOG` (6K open gate at 29.97p and 23.98p, chosen by frame rate). `MODE=4KOG60` (4K open gate 59.94p plus logging) from version 1.4, and the loader and supervisor changes made for it, have not run on a camera either. The logger's own bytes and addresses are the same.
+> **The files here are version 1.5. `MODE=6KOG` (6K open gate at 29.97p and 23.98p, chosen by frame rate) ran on a camera on 2026-12-23**: one clip at each rate, both with a complete `JSONL` written by the camera, and in sync by eye in Gyroflow. `MODE=4KOG60` (4K open gate 59.94p plus logging) has not run on a camera. The logger's own bytes and addresses have not changed since version 1.3.
 >
-> **Version 1.3 ran successfully from the SD card on one DC-S9 (FW 0210) on 2026-12-22.** The memory check passed, a 31-second 6K open gate clip recorded with `MODE=6K30` has complete data, and the owner confirmed its sync in Gyroflow. **Not tested with this pack yet:** logging clips of a minute or more, several clips in a row, and the `4K24`, `GCSV` and `AUTO` modes. See [Camera results](#camera-results).
+> **Version 1.3 ran successfully from the SD card on the same DC-S9 (FW 0210) on 2026-12-22**: the memory check passed, and a 31-second 6K open gate clip recorded with `MODE=6K30` has complete data and is in sync. **Not tested with this pack yet:** logging clips of a minute or more, and the `4K24`, `GCSV`, `AUTO` and `4KOG60` modes. See [Camera results](#camera-results).
 
 [中文](#中文) · [English](#english)
 
@@ -37,7 +37,7 @@
 | --- | --- |
 | `CHECK`（默认） | 只检查内存，不记录。**第一次上机必须用它** |
 | `GCSV` | 只记录陀螺仪，任何视频模式，拍摄时关闭 IBIS，最长约 240 秒 |
-| `6KOG` | **未上机。** 6K 3:2 全开门（5952×3968），29.97p 和 23.98p 都写 `JSONL`，按实测帧率自动选择，换帧率不用改卡。**只能用于 6K 全开门：**同帧率的 4K 片段会得到错误的数据 |
+| `6KOG` | **已上机。** 6K 3:2 全开门（5952×3968），29.97p 和 23.98p 都写 `JSONL`，按实测帧率自动选择，换帧率不用改卡。**只能用于 6K 全开门：**同帧率的 4K 片段会得到错误的数据 |
 | `6K30` | 6K 3:2 全开门 29.97p（5952×3968） |
 | `4K24` | 4K UHD 23.98p（3840×2160） |
 | `4KOG60` | **未上机。** 加入 4K 全开门 59.94p 视频模式并记录。先读[下面一节](#4kog604k-全开门-5994p) |
@@ -45,7 +45,7 @@
 
 `6KOG` / `6K30` / `4K24` / `AUTO` 的内存共可存约 144 秒（所有还没写完的片段合计）。实测帧率与所选模式不符时只写 `GCSV` + `IBS`，不猜。
 
-`6KOG` 在 23.98p 下使用 25 ms 读出时间，这是**从 29.97p 沿用的，没有在 23.98p 下测量**。用这些数值在电脑上为一条 10 秒片段（1.3 版记录，IBIS 开启）生成的 `JSONL`，机主在 Gyroflow 中目测同步。24.00p、25p 和 30.00p 没有试过，不支持；它们和 23.98p / 29.97p 只差 0.1% 时（24.00p、30.00p），约 6 秒以内的片段分辨不出来，仍会写 `JSONL`。
+`6KOG` 在 23.98p 下使用 25 ms 读出时间，这是**从 29.97p 沿用的，没有在 23.98p 下测量**。用这些数值在电脑上为一条 10 秒片段（1.3 版记录，IBIS 开启）生成的 `JSONL`，以及 1.5 版由相机直接写出的一条 12.5 秒片段的 `JSONL`，机主在 Gyroflow 中目测都同步。24.00p、25p 和 30.00p 没有试过，不支持；它们和 23.98p / 29.97p 只差 0.1% 时（24.00p、30.00p），约 6 秒以内的片段分辨不出来，仍会写 `JSONL`。
 
 ### 上机步骤
 
@@ -122,6 +122,7 @@
 | 4 | 1.3，`CHECK` | `RESULT: PASS`：约 300 秒，30 次检查，0 处变化，3 条录像全部识别；`S9GYRO.BIN` 中没有像数据的内容 |
 | 5 | 1.3，`6K30` | 5952×3968、29.97p、31.03 秒：`GCSV`（`t0=FRAME0`）连续无缺口，`JSONL` 每帧都有陀螺仪和 IBIS，丢失 0；Gyroflow 中同步 |
 | 7 | 1.3，`6K30` | 5952×3968、**23.98p**、10.01 秒，IBIS 开启：按设计只写 `GCSV` + `IBS`，丢失 0。在电脑上生成的 `JSONL` 在 Gyroflow 中同步（目测，一条片段） |
+| 8 | 1.5，`6KOG` | 先后录制 5952×3968 **23.98p** 12.51 秒和 **29.97p** 13.51 秒，中途未重启、未改卡：两条的 `GCSV`（`t0=FRAME0`）都连续无缺口，`JSONL` 每帧都有陀螺仪和 IBIS，丢失 0；Gyroflow 中目测同步 |
 
 第 6 次单独测试 4K 59.94p 视频模式，录制正常，但没有使用本包。第 5 次的数据比视频多约 0.4 秒（11 帧），原因未查，同步不受影响。
 
@@ -129,7 +130,7 @@
 
 完整的 `JSONL` 支持需要视频模式的启动延迟、读出时间和传感器裁切。目前只测量了 6K 全开门 29.97p 和 4K UHD 23.98p。**未打勾的为计划，尚未开始：**
 
-- [x] 6K 全开门 23.98p：`6KOG` 已加入（1.5 版，未上机）
+- [x] 6K 全开门 23.98p：`6KOG`（1.5 版，已上机；读出时间沿用 29.97p，尚未测量）
 - [ ] 6K 全开门 23.98p 的读出时间：目前沿用 29.97p 的 25 ms，需用关闭 IBIS、快门 1/250 或更快的俯仰和摇摄片段测量
 - [ ] 6K 全开门 24p、25p
 - [ ] 4K UHD 的其他帧率、C4K、3.3K 4:3、全高清
@@ -180,7 +181,7 @@ Sizes and SHA-256 are in [build_manifest.json](build_manifest.json).
 | --- | --- |
 | `CHECK` (default) | Memory check only, logs nothing. **Must be the first camera test** |
 | `GCSV` | Gyro only, any video mode, shoot with IBIS off, up to about 240 s |
-| `6KOG` | **Not camera-tested.** 6K 3:2 open gate (5952×3968) at 29.97p and 23.98p: writes a `JSONL` for both, chosen by measured frame rate, so the card need not be edited to switch. **For 6K open gate only:** 4K clips at the same rates would get wrong values |
+| `6KOG` | **Camera-tested.** 6K 3:2 open gate (5952×3968) at 29.97p and 23.98p: writes a `JSONL` for both, chosen by measured frame rate, so the card need not be edited to switch. **For 6K open gate only:** 4K clips at the same rates would get wrong values |
 | `6K30` | 6K 3:2 open gate 29.97p (5952×3968) |
 | `4K24` | 4K UHD 23.98p (3840×2160) |
 | `4KOG60` | **Not camera-tested.** Adds the 4K open gate 59.94p video mode and logs it. Read [its section](#4kog60-4k-open-gate-5994p) first |
@@ -188,7 +189,7 @@ Sizes and SHA-256 are in [build_manifest.json](build_manifest.json).
 
 With `6KOG`, `6K30`, `4K24` and `AUTO`, memory holds about 144 s in total for all clips not yet written. If the measured frame rate does not fit the mode, only `GCSV` + `IBS` are written; nothing is guessed.
 
-At 23.98p, `6KOG` uses a readout time of 25 ms, which is **carried over from 29.97p, not measured at 23.98p**. A `JSONL` built with these values on a PC, for one 10-second clip logged by version 1.3 with IBIS on, looked in sync to the owner in Gyroflow. 24.00p, 25p and 30.00p have not been tried and are not supported. 24.00p and 30.00p differ from 23.98p and 29.97p by only 0.1 %, so a clip shorter than about 6 seconds cannot be told apart and still gets a `JSONL`.
+At 23.98p, `6KOG` uses a readout time of 25 ms, which is **carried over from 29.97p, not measured at 23.98p**. A `JSONL` built with these values on a PC, for one 10-second clip logged by version 1.3 with IBIS on, looked in sync to the owner in Gyroflow, and so did the `JSONL` that version 1.5 wrote in the camera for a 12.5-second clip. 24.00p, 25p and 30.00p have not been tried and are not supported. 24.00p and 30.00p differ from 23.98p and 29.97p by only 0.1 %, so a clip shorter than about 6 seconds cannot be told apart and still gets a `JSONL`.
 
 ### Camera test
 
@@ -265,6 +266,7 @@ Keep the `.MOV`, `.GCSV`, `.IBS` and `.TXT` of each, plus `S9GYRO.TXT`. In `lumi
 | 4 | 1.3, `CHECK` | `RESULT: PASS`: about 300 s, 30 checks, 0 changes, all 3 recordings seen; nothing that looks like data in `S9GYRO.BIN` |
 | 5 | 1.3, `6K30` | 5952×3968, 29.97p, 31.03 s: `GCSV` (`t0=FRAME0`) without gaps, `JSONL` with gyro and IBIS for every frame, 0 lost; in sync in Gyroflow |
 | 7 | 1.3, `6K30` | 5952×3968, **23.98p**, 10.01 s, IBIS on: only `GCSV` + `IBS`, as designed, 0 lost. A `JSONL` built on a PC is in sync in Gyroflow (by eye, one clip) |
+| 8 | 1.5, `6KOG` | 5952×3968 at **23.98p**, 12.51 s, then **29.97p**, 13.51 s, without a restart or a card change: both have a `GCSV` (`t0=FRAME0`) without gaps and a `JSONL` with gyro and IBIS for every frame, 0 lost; in sync in Gyroflow by eye |
 
 Run 6 tested the 4K 59.94p video mode alone; it recorded normally, but without this pack. In run 5 the data continues about 0.4 s (11 frames) past the end of the video. The reason was not investigated; sync is not affected.
 
@@ -272,7 +274,7 @@ Run 6 tested the 4K 59.94p video mode alone; it recorded normally, but without t
 
 Full `JSONL` support needs the start delay, readout time and sensor crop of a video mode. These are measured only for 6K open gate 29.97p and 4K UHD 23.98p. **Unticked items are planned, not started:**
 
-- [x] 6K open gate 23.98p: added as `6KOG` (version 1.5, not camera-tested)
+- [x] 6K open gate 23.98p: `6KOG` (version 1.5, camera-tested; readout time carried over from 29.97p, not measured)
 - [ ] Readout time of 6K open gate 23.98p: the 25 ms are carried over from 29.97p. Measuring it needs tilt and pan clips with IBIS off at 1/250 or faster
 - [ ] 6K open gate 24p, 25p
 - [ ] 4K UHD at the other frame rates, C4K, 3.3K 4:3, Full HD
@@ -348,7 +350,7 @@ Needs `keystone-engine`, `unicorn` and `capstone`. The tests run the real ARM64 
 真机已证明（一台相机）：正常开机装载、三个钩子、分块读文件、写 `S9GYRO.BIN` 和状态文件，以及一条 6K 片段的完整记录。仍未确定：
 
 1. **正常开机下的内存。** `0x11E5B8000..0x11E676000` 在约 300 秒的使用中没有变化，开机内容只有上电噪声。只读取该区域的代码，或只在未出现的情况下才写入的代码，仍无法排除。
-2. **较长和连续的片段、其他模式。** `6KOG`、`4K24`、`GCSV`、`AUTO` 以及约 144 秒的容量上限只做过离线测试。
+2. **较长的片段、其他模式。** `4K24`、`GCSV`、`AUTO` 以及约 144 秒的容量上限只做过离线测试。`6KOG` 只有每种帧率一条短片段。
 3. **`4KOG60` 完全没有上机。** 开机这一刻写入传感器表是否被接受、此时实时取景是否已启动、59.94p 下画面帧钩子是否每帧触发一次、第一帧信号与曝光的关系，都要靠上机确认。
 4. **用电源开关热重启。** 测试中已处理；相机实际保留哪些内存未知，请冷启动。
 5. **离线模型。** 固件调用是替身，Unicorn 不模拟缓存、其他 CPU 核和时序。
@@ -356,7 +358,7 @@ Needs `keystone-engine`, `unicorn` and `capstone`. The tests run the real ARM64 
 Shown on one camera: loading in a normal boot, all three hooks, reading the file in steps, writing `S9GYRO.BIN` and the status file, and a complete log of one 6K clip. Still open:
 
 1. **Memory in a normal boot.** `0x11E5B8000..0x11E676000` did not change in about 300 s of use and held only power-on noise at the start. Code that only reads the region, or that writes there only in a situation that did not occur, is not ruled out.
-2. **Longer and back-to-back clips, other modes.** `6KOG`, `4K24`, `GCSV`, `AUTO` and the limit of about 144 s have been tested offline only.
+2. **Longer clips, other modes.** `4K24`, `GCSV`, `AUTO` and the limit of about 144 s have been tested offline only. `6KOG` has one short clip at each rate.
 3. **`4KOG60` has not run on a camera at all.** Only a camera run can show whether the sensor tables are accepted when written at this point of the start, whether live view is already running then, whether the frame hook fires once per frame at 59.94p, and how the first frame signal relates to the exposure.
 4. **Warm restart by the power switch.** Handled in the tests; what the camera really keeps in RAM is unknown. Use a cold start.
 5. **Offline model.** Firmware calls are stubs, and Unicorn does not model caches, other CPU cores or timing.
