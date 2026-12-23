@@ -6,6 +6,7 @@ Firmware functions are stubs, time is virtual.  Everything the stubs assume is l
 from __future__ import annotations
 
 import os
+import random
 import re
 import struct
 import sys
@@ -35,6 +36,16 @@ READ_AT_END = 0x8000000B
 POOL_SIZE, POOL_OVERHEAD = 0x4000, 0x10
 FLUSH_ICACHE = 0x11C339188                          # called by the logger's bootstrap
 EEPROM = (0x10F810000, 0x10F916400)
+
+
+def power_on_noise(size: int, density: float, seed: int = 9) -> bytes:
+    """Unused RAM as seen on the camera: 0xFF with single bits cleared at random."""
+    rng = random.Random(seed)
+    value = bytearray(b"\xff" * size)
+    for _ in range(round(size * 8 * density)):
+        bit = rng.randrange(size * 8)
+        value[bit >> 3] &= ~(1 << (bit & 7))
+    return bytes(value)
 
 
 def c_printf(fmt: bytes, args: list) -> bytes:

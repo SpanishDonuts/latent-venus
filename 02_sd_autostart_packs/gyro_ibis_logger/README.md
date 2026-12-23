@@ -1,8 +1,8 @@
 # gyro_ibis_logger · 陀螺仪 + IBIS 记录 SD 自启包 / Gyro + IBIS logger autostart pack（DC-S9 FW 0210）
 
-> **状态：1.2 版仅通过离线测试，尚未上机。** 1.0 和 1.1 版于 2026-12-22 上机：装载器正常运行，但分别停在 `ERROR 4`（申请内存失败）和 `ERROR 5`（多读了一次文件末尾），没有安装任何东西。两个原因都已修正。记录器本体（`lumix-s9-mod` 提交 `c0e9943`）已在真机上以串口方式验证。
+> **状态：1.3 版仅通过离线测试，尚未上机。** 1.0 和 1.1 版于 2026-12-22 上机：装载器正常运行，但分别停在 `ERROR 4`（申请内存失败）和 `ERROR 5`（多读了一次文件末尾），没有安装任何东西；两个原因都已修正。1.2 版同日上机：装载并运行，内存检查没有发现变化，但“空白”标准过严（要求每个字节都是 `0xFF`），无法判断内存里是上电噪声还是数据。1.3 版改了这个判断。尚未在本包中记录过陀螺仪。记录器本体（`lumix-s9-mod` 提交 `c0e9943`）已在真机上以串口方式验证。
 >
-> **Status: version 1.2 has passed offline tests only and has not run on a camera.** Versions 1.0 and 1.1 ran on a camera on 2026-12-22. The loader started, but stopped with `ERROR 4` (memory request failed) and `ERROR 5` (one read too many at the end of the file), so nothing was installed. Both causes are fixed. The logger itself (`lumix-s9-mod` commit `c0e9943`) is camera-proven when armed over serial.
+> **Status: version 1.3 has passed offline tests only and has not run on a camera.** Versions 1.0 and 1.1 ran on a camera on 2026-12-22. The loader started, but stopped with `ERROR 4` (memory request failed) and `ERROR 5` (one read too many at the end of the file), so nothing was installed. Both causes are fixed. Version 1.2 ran the same day: it loaded, and its memory check saw no changes, but its test for unused memory was too strict (every byte had to be `0xFF`) and could not tell power-on noise from data. Version 1.3 replaces that test. This pack has not logged any gyro data on a camera yet. The logger itself (`lumix-s9-mod` commit `c0e9943`) is camera-proven when armed over serial.
 
 [中文](#中文) · [English](#english)
 
@@ -17,6 +17,7 @@
 | `P103xxxx.IBS` | 250 Hz IBIS 原始数据 | 离线处理 |
 | `P103xxxx.TXT` | 只在没有写 `JSONL` 时出现的一句说明 | — |
 | `S9GYRO.TXT`（根目录） | 状态：是否安装、写了几条、内存检查结果 | 出问题时先看它 |
+| `S9GYRO.BIN`（根目录，786,432 B） | 仅 `MODE=CHECK`：记录器所用内存区的一次完整副本 | 判断该内存是否空闲 |
 
 不写 Flash，不写 EEPROM；需要相机已安装 [State 8 底座](../../01_state8_base/README.md)。
 
@@ -43,16 +44,16 @@
 **第一步：内存检查（唯一必须先做的检查）**
 
 1. 若串口版记录器仍在运行，它会随拆电池消失；不要同时使用。
-2. 清空卡根目录的旧 `S9AUTO.BIN` 等第三方文件和旧的 `S9GYRO.TXT`，复制 `sd_root/` 的 3 个文件（升级时 3 个都要换）。
+2. 清空卡根目录的旧 `S9AUTO.BIN` 等第三方文件和旧的 `S9GYRO.TXT`、`S9GYRO.BIN`，复制 `sd_root/` 的 3 个文件（升级时 3 个都要换）。
 3. 关机，**拆电池 30 秒**，装回，正常开机。
 4. 正常使用约 5 分钟：录几条（含一条 1 分钟以上）、回放、进菜单、拍几张照片。停止录像后等 20 秒再关机。
 5. 读卡上的 `S9GYRO.TXT`。通过的标准：
-   - `memory checks` 大于 20，`changed blocks 0`
-   - `blocks not blank at start 2`
-   - `video module ready after about N s`，N 不为 0
+   - `RESULT: PASS`（至少 20 次内存检查、没有变化、没有像数据的内容、视频模块就绪、至少录过一条）
    - `recordings seen` 等于录制条数
+   - `S9GYRO.BIN parts written 32 of 32`
+6. 把 `S9GYRO.TXT` 和 `S9GYRO.BIN` 都发回，进入第二步前用 `python src/analyze_dump.py <S9GYRO.BIN>` 核对。
 
-`changed blocks` 不为 0，或 `not blank` 大于 2：**不要进入第二步**，把该文件发回。没有生成 `S9GYRO.TXT`：同样停下。
+`RESULT: STOP`：**不要进入第二步**，把两个文件发回。`RESULT: not finished`：使用时间不够、没有录像或视频模块未就绪，重做第一步。没有生成 `S9GYRO.TXT`：同样停下。
 
 **第二步：记录**
 
@@ -66,7 +67,7 @@
 
 拆电池 30 秒，在电脑上删除卡里的 `S9AUTO.BIN`（或换一张卡），再开机。本包只存在于内存和 SD 卡中。相机无法启动时步骤相同。
 
-`S9GYRO 1.2: NOT INSTALLED, ERROR n, DETAIL …, SECTOR …, CONFIG …`：2 固件字不符（其他固件，或 OSD 已生效）；3 钩子位置已被改动；5 / 6 / 7 `S9GYRO.DAT` 缺失或读取失败 / 格式错误（含 1.0 版旧文件）/ 校验失败；8 钩子回读失败。请把整行原样发回：`DETAIL` 是最后一次检查读到的值；`SECTOR` 首位是第几遍（1 检查，2 复制），第二位是调用（1 打开，2 读取），其余是块号；`CONFIG` 是读取 `S9GYRO.CFG` 的结果。除 8 以外，这些情况都没有改动任何固件内存。
+`S9GYRO 1.3: NOT INSTALLED, ERROR n, DETAIL …, SECTOR …, CONFIG …`：2 固件字不符（其他固件，或 OSD 已生效）；3 钩子位置已被改动；5 / 6 / 7 `S9GYRO.DAT` 缺失或读取失败 / 格式错误（含 1.0 版旧文件）/ 校验失败；8 钩子回读失败。请把整行原样发回：`DETAIL` 是最后一次检查读到的值；`SECTOR` 首位是第几遍（1 检查，2 复制），第二位是调用（1 打开，2 读取），其余是块号；`CONFIG` 是读取 `S9GYRO.CFG` 的结果。除 8 以外，这些情况都没有改动任何固件内存。
 
 ### 不能与其他包同时使用
 
@@ -88,6 +89,7 @@ Installs the gyro + IBIS logger into RAM from the SD card at power-on, so no ser
 | `P103xxxx.IBS` | 250 Hz raw IBIS log | Offline processing |
 | `P103xxxx.TXT` | A short note, only when no `JSONL` was written | — |
 | `S9GYRO.TXT` (card root) | Status: installed or not, clips written, memory check | Read this first if something is wrong |
+| `S9GYRO.BIN` (card root, 786,432 B) | `MODE=CHECK` only: one full copy of the memory the logger uses | Judging whether that memory is free |
 
 It writes no flash and no EEPROM. The camera needs the [State 8 base](../../01_state8_base/README.md).
 
@@ -114,16 +116,16 @@ With `6K30`, `4K24` and `AUTO`, memory holds about 144 s in total for all clips 
 **Step 1: memory check (the one check that has to come first)**
 
 1. If the serial version of the logger is still armed, removing the battery clears it. Do not use both.
-2. Remove old third-party files such as `S9AUTO.BIN`, and any old `S9GYRO.TXT`, from the card root. Copy the 3 files from `sd_root/` (when updating, replace all three).
+2. Remove old third-party files such as `S9AUTO.BIN`, and any old `S9GYRO.TXT` and `S9GYRO.BIN`, from the card root. Copy the 3 files from `sd_root/` (when updating, replace all three).
 3. Switch off, **take the battery out for 30 seconds**, put it back, start normally.
 4. Use the camera for about 5 minutes: a few clips (one over a minute), playback, menus, a few photos. After the last recording wait 20 seconds, then switch off.
 5. Read `S9GYRO.TXT`. It passes if it says:
-   - `memory checks` above 20 and `changed blocks 0`
-   - `blocks not blank at start 2`
-   - `video module ... ready after about N s` with N not 0
+   - `RESULT: PASS` (at least 20 memory checks, no change, nothing that looks like data, video module ready, at least one recording)
    - `recordings seen` equal to the number of recordings
+   - `S9GYRO.BIN parts written 32 of 32`
+6. Send back both `S9GYRO.TXT` and `S9GYRO.BIN`. Before step 2, check the copy with `python src/analyze_dump.py <S9GYRO.BIN>`.
 
-If `changed blocks` is not 0, or `not blank` is above 2, **do not go on to step 2**; send the file back. Stop as well if no `S9GYRO.TXT` appears.
+`RESULT: STOP`: **do not go on to step 2**; send both files back. `RESULT: not finished`: too little use, no recording, or the video module was not ready; repeat step 1. Stop as well if no `S9GYRO.TXT` appears.
 
 **Step 2: logging**
 
@@ -137,7 +139,7 @@ If `changed blocks` is not 0, or `not blank` is above 2, **do not go on to step 
 
 Take the battery out for 30 seconds, delete `S9AUTO.BIN` from the card on a computer (or use another card), and start again. The pack exists only in RAM and on the card. Do the same if the camera does not start.
 
-`S9GYRO 1.2: NOT INSTALLED, ERROR n, DETAIL …, SECTOR …, CONFIG …`: 2 firmware words differ (other firmware, or the OSD is active); 3 a hook site was already changed; 5 / 6 / 7 `S9GYRO.DAT` missing or unreadable / malformed (also a 1.0 file) / checksum wrong; 8 hook readback failed. Send the whole line back unchanged. `DETAIL` is the last value a check looked at. In `SECTOR`, the first digit is the pass (1 check, 2 copy), the second the call (1 open, 2 read), the rest the block number. `CONFIG` is the result of reading `S9GYRO.CFG`. In every case except 8, no firmware memory was changed.
+`S9GYRO 1.3: NOT INSTALLED, ERROR n, DETAIL …, SECTOR …, CONFIG …`: 2 firmware words differ (other firmware, or the OSD is active); 3 a hook site was already changed; 5 / 6 / 7 `S9GYRO.DAT` missing or unreadable / malformed (also a 1.0 file) / checksum wrong; 8 hook readback failed. Send the whole line back unchanged. `DETAIL` is the last value a check looked at. In `SECTOR`, the first digit is the pass (1 check, 2 copy), the second the call (1 open, 2 read), the rest the block number. `CONFIG` is the result of reading `S9GYRO.CFG`. In every case except 8, no firmware memory was changed.
 
 ### Not combinable with the other packs
 
@@ -164,6 +166,8 @@ supervisor, about once a second, in front of the logger's scheduler
 
 **Why 1.1 failed.** In this firmware a read that starts exactly at the end of a file is an error: the FAT and exFAT readers return `0xA407`, which the read function (`0x11CB23BF0`) reports as `0x8000000B`. Version 1.1 read once more after the last block to find the end. Version 1.2 reads exactly the number of blocks the header announces. With this behaviour added, the offline camera model reproduces the 1.1 camera result word for word.
 
+**Noise or data.** Unused RAM on this camera powers up as `0xFF` with single bits cleared: the worst 16 bytes read back in service mode had 6 of 128 cleared. So "is it `0xFF`" says nothing about use. Version 1.3 counts the cleared bits of every 64-bit word before it writes there. A word with 16 or more counts as data. If single bits are cleared independently, even 5 % of all bits gives about 0.01 such words in the whole area, while pointers, small numbers, text, zeros and samples exceed it in one word. One such word gives `STOP`. The rule can err towards `STOP`: noise above roughly 6 %, or RAM cells that power up as 0 in groups. It can miss data that is itself almost all `0xFF`. `S9GYRO.BIN` is there to settle such cases from the bytes. The pack's own state (`0x11E5B7600..0x11E5B8000`) and code (`0x11E5BF000..0x11E5C0000`) are in that range; both tests leave them out.
+
 | Address | Use |
 | --- | --- |
 | `0x11CAABE30`, `0x11C43D3F0`, `0x11EE2AEF0` | Hooks: scheduler, live, frame (P09) |
@@ -188,13 +192,11 @@ Needs `keystone-engine`, `unicorn` and `capstone`. The tests run the real ARM64 
 
 ### UNCERTAIN（真机待测 / open until tested on a camera）
 
-The first two runs showed that State 8 starts `S9AUTO.BIN` in a normal boot, that the firmware words and hook sites are as expected, that `S9GYRO.DAT` can be opened there, and that a card-root file can be written. Still open:
+The first two camera runs showed that State 8 starts `S9AUTO.BIN` in a normal boot, that the firmware words and hook sites are as expected, and that a card-root file can be written. The third (1.2, about 30 s, one clip) showed that the data file arrives intact, that the supervisor and its scheduler hook run, that the video module (P09) is ready at start, that a recording is noticed, and that the status file can be written later. Still open:
 
-1. **Memory in a normal boot.** `0x11E5B8000..0x11E676000` has no known reference in the firmware image and was unchanged in service mode. Normal boot is not proven. Step 1 settles this; it cannot see something that only reads the region.
-2. **P09 timing.** When it is unpacked is unknown. The supervisor waits, and `S9GYRO.TXT` reports when it was ready.
-3. **Scheduler hook in a normal boot.** Proven only when armed over serial. Step 1 tests it; the live and frame hooks are first tested in step 2.
-4. **Reading in steps.** Opening the file worked on the camera. That all blocks arrive there intact is not shown yet: 1.1 did not report how far it got.
-5. **New code and CPU caches.** An early serial probe reset the camera because caches were not flushed before its code ran (see `ON_CAMERA_TEST_LOG.md` in `lumix-s9-mod`). This pack cleans the data cache to memory and invalidates the instruction cache before it sets each hook. The offline tests only check the loader's instruction-cache step; whether it is enough on the camera is open.
-6. **Status file timing.** Writing to the card root is proven at start-up, not later in a normal boot with the camera in use.
-7. **Warm restart by the power switch.** Handled in the tests; what the camera really keeps in RAM is unknown. Use a cold start.
-8. **Offline model.** Firmware calls are stubs, and Unicorn does not model caches, other CPU cores or timing.
+1. **Memory in a normal boot.** `0x11E5B8000..0x11E676000` has no known reference in the firmware image and was unchanged in service mode. Normal boot is not proven. The third run saw no change in 3 checks, which is too few. Step 1 tests this; it cannot see something that only reads the region, or that writes there only in a situation that did not occur.
+2. **Live and frame hooks in a normal boot.** Proven only when armed over serial. First tested in step 2.
+3. **Writing `S9GYRO.BIN`.** 32 writes of `0x6000` bytes in one go, a few seconds after start; it stops if a recording begins and starts over later. New in 1.3, not yet run on a camera.
+4. **New code and CPU caches.** An early serial probe reset the camera because caches were not flushed before its code ran (see `ON_CAMERA_TEST_LOG.md` in `lumix-s9-mod`). This pack cleans the data cache to memory and invalidates the instruction cache before it sets each hook. The offline tests only check the loader's instruction-cache step; whether it is enough on the camera is open.
+5. **Warm restart by the power switch.** Handled in the tests; what the camera really keeps in RAM is unknown. Use a cold start.
+6. **Offline model.** Firmware calls are stubs, and Unicorn does not model caches, other CPU cores or timing.

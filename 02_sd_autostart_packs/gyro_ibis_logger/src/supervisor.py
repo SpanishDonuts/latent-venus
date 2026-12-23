@@ -26,12 +26,18 @@ STATES = ("logger ready",
 LINES = {
     "head": "S9GYRO %s for DC-S9 FW 0210\r\n" % L.VERSION,
     "mode": "mode %u (0 CHECK, 1 GCSV, 2 6K30, 3 4K24, 4 AUTO)\r\n",
-    "badcfg": "S9GYRO.CFG is missing or was not understood: CHECK is used\r\n",
+    "badcfg": "S9GYRO.CFG missing or not understood, using CHECK\r\n",
     "state": "state: ",
     "time": "seconds since start, about %u; recordings seen %u\r\n",
     "p09": "video module ready at start %u; ready after about %u s\r\n",
     "check": "memory checks %u, changed blocks %u, first changed block %d\r\n",
-    "used": "blocks not blank at start %u (2 are normal)\r\n",
+    "bits": "at start: cleared bits per million %u, per block min %u max %u\r\n",
+    "data": "at start: words that look like data %u in %u blocks, first block %d\r\n",
+    "worst": "at start: most cleared bits in one word %u, offset %u\r\n",
+    "dump": "S9GYRO.BIN parts written %u of %u\r\n",
+    "pass": "RESULT: PASS\r\n",
+    "stop": "RESULT: STOP, do not log, send S9GYRO.TXT and .BIN\r\n",
+    "more": "RESULT: not finished, go on and record\r\n",
     "clips": "clips written %u, waiting %u, not logged %u, lost %u\r\n",
     "last": "last clip: folder %u file %u, start measured %u\r\n",
     "rate": "last clip: frame rate x1000 %u, JSONL written %u\r\n",
@@ -79,6 +85,8 @@ i_zero:
     {st('w10', L.S_CFG_BAD)}
     mov w10, #-1
     {st('w10', L.S_FIRST)}
+    {st('w10', L.S_DFIRST)}
+    {st('w10', L.S_BMIN)}
     mov w10, #1
     {st('w10', L.S_DIRTY)}
     bl p09_ready
@@ -102,13 +110,8 @@ i_sum:
     bl block_sum
     add x9, x19, #{L.SUMS - S:#x}
     str w0, [x9, w20, uxtw #2]
-    {mov64('x10', L.blank_sum())}
-    cmp w0, w10
-    b.eq i_blank
-    {ld('w9', L.S_USED)}
-    add w9, w9, #1
-    {st('w9', L.S_USED)}
-i_blank:
+    mov w0, w20
+    bl block_look
     add w20, w20, #1
     cmp w20, #{L.BLOCKS}
     b.lo i_sum
@@ -118,7 +121,7 @@ i_done:
     ldp x29, x30, [sp], #0x20
     ret
 
-block_sum:                             // w0 block -> w0 sum; reads memory, not stale cache.  Uses x0-x5
+block_range:                           // w0 block -> x0 start, x2 end.  Uses x0-x3
     mov w2, #{L.BLOCK:#x}
     cmp w0, #{(L.SUP_CODE - L.REGION) // L.BLOCK}
     mov w3, #0x1000                    // without the supervisor's page
@@ -129,6 +132,71 @@ block_sum:                             // w0 block -> w0 sum; reads memory, not 
     {mov64('x1', L.REGION)}
     add x0, x1, x0, lsl #{L.BLOCK.bit_length() - 1}
     add x2, x0, w2, uxtw
+    ret
+
+block_look:                            // w0 block: what did it hold at the start?  After block_sum.  Uses x0-x13
+    mov x13, x30
+    mov w12, w0
+    bl block_range
+    mov w3, #0                         // cleared bits
+    mov w4, #0                         // words that look like data
+    mov x5, #0x5555555555555555
+    mov x6, #0x3333333333333333
+    mov x7, #0x0f0f0f0f0f0f0f0f
+    mov x8, #0x0101010101010101
+o_word:
+    ldr x9, [x0]
+    mvn x9, x9
+    and x10, x5, x9, lsr #1            // count the bits
+    sub x9, x9, x10
+    and x10, x6, x9, lsr #2
+    and x9, x9, x6
+    add x9, x9, x10
+    add x9, x9, x9, lsr #4
+    and x9, x9, x7
+    mul x9, x9, x8
+    lsr x9, x9, #56
+    add w3, w3, w9
+    cmp w9, #{L.DATA_BITS}
+    cinc w4, w4, hs
+    {ld('w10', L.S_WMAX)}
+    cmp w9, w10
+    b.ls o_next
+    {st('w9', L.S_WMAX)}
+    {mov64('x10', L.REGION)}
+    sub x10, x0, x10
+    {st('w10', L.S_WOFF)}
+o_next:
+    add x0, x0, #8
+    cmp x0, x2
+    b.lo o_word
+    {ld('w9', L.S_BITS)}
+    add w9, w9, w3
+    {st('w9', L.S_BITS)}
+    {ld('w9', L.S_BMIN)}
+    cmp w3, w9
+    csel w9, w3, w9, lo
+    {st('w9', L.S_BMIN)}
+    {ld('w9', L.S_BMAX)}
+    cmp w3, w9
+    csel w9, w3, w9, hi
+    {st('w9', L.S_BMAX)}
+    cbz w4, o_out
+    {ld('w9', L.S_DATA)}
+    add w9, w9, w4
+    {st('w9', L.S_DATA)}
+    {ld('w9', L.S_DBLK)}
+    add w9, w9, #1
+    {st('w9', L.S_DBLK)}
+    cmp w9, #1
+    b.ne o_out
+    {st('w12', L.S_DFIRST)}
+o_out:
+    ret x13
+
+block_sum:                             // w0 block -> w0 sum; reads memory, not stale cache.  Uses x0-x6
+    mov x6, x30
+    bl block_range
     mov x1, x0
 b_clean:
     dc civac, x1
@@ -147,7 +215,7 @@ b_add:
     b.lo b_add
     eor x0, x3, x3, lsr #32
     mov w0, w0
-    ret
+    ret x6
 
 p09_ready:                             // -> w0 1 once P09 holds its code.  Uses x0, x9, x10
     {mov64('x9', L.P09_ANCHOR)}
@@ -526,6 +594,46 @@ j_checked:
     {ld('w9', L.S_CHECKS)}
     add w9, w9, #1
     {st('w9', L.S_CHECKS)}
+    cmp w9, #{L.PASS_CHECKS}
+    b.ne j_dump
+    {st('w9', L.S_DIRTY)}
+    // ---- once: the whole region as a file, so that the bytes themselves can be judged ----
+j_dump:
+    {ld('w9', L.S_SETTLE)}
+    cmp w9, #3
+    b.lo j_dumped
+    {ld('w9', L.S_DUMP)}
+    cmp w9, #{L.DUMP_CHUNKS}
+    b.eq j_dumped
+    {ld('w9', L.S_DFAIL)}
+    cmp w9, #{L.MAX_DUMP_FAILS}
+    b.hs j_dumped
+    mov w22, #0                        // parts written; always from the beginning
+j_part:
+    {st('w22', L.S_DUMP)}
+    mov w9, #1
+    {st('w9', L.S_DIRTY)}
+    cmp w22, #{L.DUMP_CHUNKS}
+    b.eq j_dumped
+    bl is_recording
+    cbnz w0, j_dumped                  // later again
+    mov w2, #{L.DUMP_CHUNK:#x}
+    {mov64('x1', L.REGION)}
+    umaddl x1, w22, w2, x1
+    adr x0, t_dump_path
+    {mov64('x16', g.WRITE_FILE)}
+    {mov64('x9', g.APPEND_FILE)}
+    cmp w22, #0
+    csel x16, x16, x9, eq
+    blr x16
+    add w22, w22, #1
+    cmp w0, #{L.DUMP_CHUNK:#x}
+    b.eq j_part
+    {st('w0', L.S_IO)}
+    {ld('w9', L.S_DFAIL)}
+    add w9, w9, #1
+    {st('w9', L.S_DFAIL)}
+j_dumped:
     {ld('w10', L.S_TICKS)}
     {st('w10', L.S_LAST_C)}
     {ld('w9', L.S_LAST_W)}
@@ -573,8 +681,40 @@ j_state:
     {ld('w3', L.S_CHANGED)}
     {ld('w4', L.S_FIRST)}
     {put('check')}
-    {ld('w2', L.S_USED)}
-    {put('used')}
+    {ld('w2', L.S_BITS)}
+    {mov64('x9', 1_000_000)}
+    umull x2, w2, w9
+    {mov64('x9', L.CHECKED_BITS)}
+    udiv x2, x2, x9
+    {ld('w3', L.S_BMIN)}
+    {ld('w4', L.S_BMAX)}
+    {put('bits')}
+    {ld('w2', L.S_DATA)}
+    {ld('w3', L.S_DBLK)}
+    {ld('w4', L.S_DFIRST)}
+    {put('data')}
+    {ld('w2', L.S_WMAX)}
+    {ld('w3', L.S_WOFF)}
+    {put('worst')}
+    {ld('w2', L.S_DUMP)}
+    mov w3, #{L.DUMP_CHUNKS}
+    {put('dump')}
+    adr x1, t_stop
+    {ld('w9', L.S_CHANGED)}
+    {ld('w10', L.S_DATA)}
+    orr w9, w9, w10
+    cbnz w9, j_result
+    adr x1, t_more
+    {ld('w9', L.S_CHECKS)}
+    cmp w9, #{L.PASS_CHECKS}
+    b.lo j_result
+    {ld('w9', L.S_RECS)}
+    cbz w9, j_result
+    {ld('w9', L.S_P09_TICK)}
+    cbz w9, j_result
+    adr x1, t_pass
+j_result:
+    bl put
     {ld('w2', L.S_WERR)}
     mov w3, #0
     b j_last
@@ -642,6 +782,8 @@ put:                                   // x1 format, w2-w5 values: append a line
     ret
 t_path:
     {_bytes(b"a:" + bytes([92]) + b"S9GYRO.TXT" + bytes(1))}
+t_dump_path:
+    {_bytes(b"a:" + bytes([92]) + b"S9GYRO.BIN" + bytes(1))}
 {strings}
 {states}
     .balign 4

@@ -24,7 +24,7 @@ from kit.s9mod import card  # noqa: E402
 from upstream import camera_probe as small  # noqa: E402
 from upstream import gyro_logger as g  # noqa: E402
 
-VERSION = "1.2"
+VERSION = "1.3"
 FW_TAG = 0x210
 
 # ---- memory --------------------------------------------------------------------
@@ -39,18 +39,25 @@ BLOCK, BLOCKS = 0x2000, (REGION_END - REGION) // 0x2000
 
 
 
-def blank_sum() -> int:
-    """Checksum the supervisor computes for a whole block of 0xFF (what the unused region reads after power-on)."""
-    s, m = 0, (1 << 64) - 1
-    for _ in range(BLOCK // 8):
-        s = (s ^ m) * 0x100000001B3 & m
-        s ^= s >> 29
-    return (s ^ s >> 32) & 0xFFFFFFFF
+def checked_bytes(block: int) -> int:
+    """Bytes of a block the memory check looks at: not the state block, not the supervisor's own page."""
+    return STATE - REGION if block == 0 else BLOCK - SUP_CODE_MAX if block == (SUP_CODE - REGION) // BLOCK else BLOCK
+
+
+CHECKED_BITS = 8 * sum(checked_bytes(b) for b in range(BLOCKS))
+#: Is a 64-bit word data or power-on noise?  Unused RAM powers up as 0xFF with single bits cleared at random.  Pointers, counters,
+#: text, zeros and samples clear many bits of one word.  With 5 % of all bits cleared, noise gives about 0.01 words of 97,472
+#: with DATA_BITS or more; random data stays below DATA_BITS in 1 word of 80,000.
+DATA_BITS = 16
+PASS_CHECKS = 20                                # memory checks before the status file may say PASS
+DUMP_CHUNK = 0x6000                             # the logger's writes go up to 0x7000
+DUMP_CHUNKS, MAX_DUMP_FAILS = (REGION_END - REGION) // DUMP_CHUNK, 5
 
 
 # ---- state words (offsets from STATE) --------------------------------------------
 (S_MODE, S_CFG_BAD, S_TICKS, S_P09_BOOT, S_P09_TICK, S_INST, S_READY, S_REC, S_RECS, S_SETTLE, S_DIRTY, S_JBUSY,
- S_LAST_W, S_WERR, S_WRITES, S_LAST_C, S_CHECKS, S_CHANGED, S_FIRST, S_VAR, S_FPS, S_JSONL, S_SEEN, S_IO, S_USED, S_ZERO) = range(0, 104, 4)
+ S_LAST_W, S_WERR, S_WRITES, S_LAST_C, S_CHECKS, S_CHANGED, S_FIRST, S_VAR, S_FPS, S_JSONL, S_SEEN, S_IO,
+ S_BITS, S_BMIN, S_BMAX, S_DATA, S_DBLK, S_DFIRST, S_WMAX, S_WOFF, S_DUMP, S_DFAIL, S_ZERO) = range(0, 140, 4)
 
 # ---- firmware ----------------------------------------------------------------------
 CARD_INIT, CARD_READ = 0x11CB2ABE0, 0x11CB246A0

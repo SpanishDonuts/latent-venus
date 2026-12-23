@@ -10,7 +10,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from camera_model import CARD_ERROR, EEPROM, FILES, HEAP, HEAP_SIZE, L, MANIFEST, Camera, br, build_pack, card, damaged, g, supervisor  # noqa: E402
+from camera_model import CARD_ERROR, EEPROM, FILES, HEAP, HEAP_SIZE, L, MANIFEST, Camera, br, build_pack, card, damaged, g, power_on_noise, supervisor  # noqa: E402
+import analyze_dump  # noqa: E402
 import s9auto_gyro as loader  # noqa: E402
 
 OK = loader.ST_OK
@@ -439,7 +440,10 @@ class CheckMode(unittest.TestCase):
         cam.tick(20)
         self.assertEqual(cam.sites(), ["armed", "original", "original"])
         self.assertIn("recordings seen 1", cam.status())
-        self.assertIn("blocks not blank at start 2 (2", cam.status())  # the two blocks that are only partly checked
+        self.assertIn("words that look like data 0 in 0 blocks, first block -1", cam.status())
+        self.assertIn("RESULT: not finished", cam.status())            # no 20 checks yet
+        cam.tick(200)
+        self.assertIn("RESULT: PASS\r\n", cam.status())
         self.assertRegex(cam.status(), r"memory checks \d+, changed blocks 0, first changed block -1")
         self.assertFalse(any(rec for *_x, rec in cam.io))
         after = cam.rd(L.REGION, len(before))
@@ -459,7 +463,87 @@ class CheckMode(unittest.TestCase):
         cam.boot()
         cam.tick(20)
         self.assertIn("changed blocks 0", cam.status())
-        self.assertIn("blocks not blank at start 4 ", cam.status())
+        self.assertIn("words that look like data 1024 in 2 blocks, first block 48\r\n", cam.status())
+        self.assertIn("RESULT: STOP", cam.status())
+
+    def finish(self, cam):
+        cam.tick(20)
+        cam.set_rec(True)
+        cam.tick(20)
+        cam.set_rec(False)
+        cam.tick(190)
+        return cam.status()
+
+    def test_power_on_noise_passes(self):
+        """Third camera run: every block differed from 0xFF.  Up to the density of the worst sample read back (6 bits of 128)."""
+        for density in (0.0001, 0.016, 0.047):
+            cam = Camera("CHECK")
+            noise = power_on_noise(L.REGION_END - L.REGION, density)
+            cam.uc.mem_write(L.REGION, noise)
+            status = self.finish(cam.boot())
+            self.assertIn("RESULT: PASS\r\n", status)
+            want = analyze_dump.analyze(cam.out["a:\\S9GYRO.BIN"])
+            bits = sum(b for b, _h in want["blocks"])
+            self.assertIn("cleared bits per million %u, per block min %u max %u\r\n" % (
+                bits * 1_000_000 // L.CHECKED_BITS, min(want["blocks"])[0], max(want["blocks"])[0]), status)
+            worst = int(re.search(r"one word (\d+), offset (\d+)", status)[1])
+            offset = int(re.search(r"one word (\d+), offset (\d+)", status)[2])
+            self.assertEqual(worst, max(want["histogram"]))
+            self.assertEqual(64 - struct.unpack_from("<Q", noise, offset)[0].bit_count(), worst)
+            self.assertIn("RESULT: only single-bit noise", analyze_dump.report(cam.out["a:\\S9GYRO.BIN"]))
+
+    def test_data_hidden_in_noise_is_found(self):
+        noise = power_on_noise(L.REGION_END - L.REGION, 0.016)
+        for data in (struct.pack("<Q", 0x11F0ED7D0), struct.pack("<Q", 7), b"DCIM\\103", bytes(8), struct.pack("<hhhh", 300, -20, 5, 1000)):
+            for a in (L.REGION + 0x100, L.STATE - 8, L.SUP_CODE - 8, g.CTRL_ADDR, L.REGION_END - 8):
+                cam = Camera("CHECK")
+                cam.uc.mem_write(L.REGION, noise)
+                cam.uc.mem_write(a, data)
+                cam.boot()
+                self.assertEqual((cam.state(L.S_DATA), cam.state(L.S_DBLK), cam.state(L.S_DFIRST)), (1, 1, (a - L.REGION) // L.BLOCK))
+        status = self.finish(cam)
+        self.assertIn("RESULT: STOP", status)
+        text = analyze_dump.report(cam.out["a:\\S9GYRO.BIN"])
+        self.assertIn("0x%X  %s" % (a, data[::-1].hex()), text)
+
+    def test_a_change_gives_stop(self):
+        cam = Camera("CHECK").boot()
+        cam.tick(20)
+        cam.uc.mem_write(L.REGION + 0x40000, b"\xfe")
+        self.assertIn("RESULT: STOP", self.finish(cam))
+
+    def test_pass_needs_a_recording_and_the_video_module(self):
+        cam = Camera("CHECK").boot()
+        cam.tick(230)
+        self.assertIn("RESULT: not finished", cam.status())
+        self.assertIn("RESULT: not finished", self.finish(Camera("CHECK", p09=False).boot()))
+
+    def test_dump_is_the_region_and_is_written_once(self):
+        cam = Camera("CHECK")
+        cam.uc.mem_write(L.REGION, power_on_noise(L.REGION_END - L.REGION, 0.01))
+        cam.boot()
+        cam.tick(10)
+        dump = cam.out["a:\\S9GYRO.BIN"]
+        self.assertEqual(len(dump), L.REGION_END - L.REGION)
+        self.assertEqual(dump[0x10000:], cam.rd(L.REGION + 0x10000, len(dump) - 0x10000))
+        self.assertIn("S9GYRO.BIN parts written 32 of 32", cam.status())
+        cam.tick(100)
+        self.assertEqual(sum(p.endswith("BIN") for _k, p, _r, _rec in cam.io), L.DUMP_CHUNKS)
+
+    def test_dump_stops_for_a_recording_and_gives_up_on_errors(self):
+        cam = Camera("CHECK").boot()
+        cam.on_io = lambda kind, p, n: cam.set_rec(True) if len(cam.io) == 7 else None
+        cam.tick(10)
+        self.assertEqual((len(cam.io), any(rec for *_x, rec in cam.io[:7])), (8, False))
+        cam.on_io = lambda *a: None
+        cam.set_rec(False)
+        cam.tick(20)
+        self.assertEqual(len(cam.out["a:\\S9GYRO.BIN"]), L.REGION_END - L.REGION)
+        cam = Camera("CHECK").boot()
+        cam.on_io = lambda kind, p, n: -5 if p.endswith("BIN") else None
+        cam.tick(150)
+        self.assertEqual(sum(p.endswith("BIN") for _k, p, _r, _rec in cam.io), L.MAX_DUMP_FAILS)
+        self.assertIn("parts written 0 of 32", cam.status())
 
     def test_a_change_that_goes_away_is_remembered(self):
         cam = Camera("CHECK").boot()
