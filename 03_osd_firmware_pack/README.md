@@ -10,11 +10,37 @@
 
 | 语言 / 版本 | 压缩包 | 大小 | `S9CORE.BIN` | 状态 |
 | --- | --- | ---: | ---: | --- |
-| **English UI（纯英文）** | [S9_0210_B_RC27_EN.zip](S9_0210_B_RC27_EN.zip) | `37,267 B` | `53,124 B`（软余量 `124 B`） | 离线已验证；待真机实测 |
-| **中文界面（简体中文）** | [S9_0210_B_RC27.zip](S9_0210_B_RC27.zip) | `37,145 B` | `53,148 B`（软余量 `100 B`） | 离线已验证；待真机实测 |
+| **中文界面 · 最新（`B_RC31`，15 档）** | [S9_0210_B_RC31.zip](S9_0210_B_RC31.zip) | `36,171 B` | `49,520 B`（软余量 `3,728 B`） | 离线全通过；待真机复验 |
+| **English UI（纯英文，`B_RC27_EN`，13 档）** | [S9_0210_B_RC27_EN.zip](S9_0210_B_RC27_EN.zip) | `37,267 B` | `53,124 B`（软余量 `124 B`） | 离线已验证；不含 RC28–RC31 改动 |
+| **中文旧版回退（`B_RC27`，13 档）** | [S9_0210_B_RC27.zip](S9_0210_B_RC27.zip) | `37,145 B` | `53,148 B`（软余量 `100 B`） | 上一版 GitHub 中文包（保留作回退） |
 | **历史基线（2026-12-16 中文版）** | [S9MOD_OSD_最新固件包.zip](S9MOD_OSD_最新固件包.zip) | `135,748 B` | `43,588 B` | 原档保留；2026-12-16 机主确认真机通过 |
 
-### 最新版本：`B_RC27` 通用多语言扩展菜单（2026-12-21）
+### 最新版本：`B_RC31` 中文界面完整更新包（2026-12-24，15 档）
+
+> **`B_RC27 → B_RC31` 核心变更**：
+> - **`B_RC27_FIX`**：修复**冷启动无法开启/自动恢复 ProRes (`S0B FW`)**（冷启动 `SCRATCH_MENU` `0x11E5B4000..0x11E5B6000` 为 `0xFF`+位翻转，新增 `__indep_cold_menu_stock`；用户已真机确认修复）。
+> - **`B_RC28` / `B_RC28_FIX`**：新增 **ARRI LogC3 V3 71Q** 双曲线（`0x0113` K1 标准原厂 / `0x0114` SOFT 实测特化，互斥自动切换，`13 → 15` 档），并合入冷启动 ProRes 修复；`S9CORE.BIN` 软余量由 `100 B` 释放至 `3,728 B`。
+> - **`RC29`**：**原生照片格调菜单整合**，重排 `listA` / 动态 `listB` (`0x11C902600`) / 动态 `listC` (`0x11C902800`)，ARRI 紧跟 V-Log 之后且加入 MY1–MY10 基础格调（真机已验证菜单、MY1 及实时 LUT 预览成片）。
+> - **`RC30`**：清除 P06 两处共享位掩码的 **bit 37**（`0x11C8DC37C: F2C00402→F2C00002`、`0x11C8DC4B8: F2C00403→F2C00003`），修复 `LOGC3` 标记 LUT 跳回 V-Log。
+> - **`B_RC31`（本版）**：修复 **ARRI LogC3 开启后无法在 OBS 菜单关闭**（P06 运行时 `0x11c5d8510` 会改写 16 B 照片格调描述符 `byte +2` 可见性标志 ∈ `{1,2,4}`，旧版严格比对返回 `ST_M3_PRECHECK`）；新增 `__ps_desc_match_at` 仅放行指定表内 16 B 对齐描述符的 `byte +2 ∈ {1,2,4}`，接入 `__vo_patch` / `__indep_applied` / `__pre_patch`。直接复用 `RC30-stock` `S9MOD.PKG`。
+
+- 详细发布说明（含完整校验与验收清单）：[RELEASE_NOTES_B_RC31.md](RELEASE_NOTES_B_RC31.md) · 校验清单：[S9_0210_B_RC31.json](S9_0210_B_RC31.json)
+- 当前状态：**离线 Unicorn A64 仿真（两份实机冷启动快照 + 12 项负向拦截 + 66 次 LUT 标记读写）全部通过；`B_RC31` 整包真机复验待执行**
+
+#### SHA-256 校验（`B_RC31` 中文完整包）
+
+| 文件 | 大小 | SHA-256 | 说明 |
+| --- | ---: | --- | --- |
+| `S9_0210_B_RC31.zip` | `36,171 B` | `d85781117f6902de6d31830cedb0a5b6f8c0689732ed225450d02714bd38e10c` | 中文 UI 完整 4 文件更新包 |
+| `S9CORE.BIN` | `49,520 B` | `8c6379fb154e4e42cb332d924ebe8d26ffab562ed7745508be73e6264da16f97` | 含冷启动 ProRes + ARRI 关闭修复（软余量 `3,728 B` / 硬余量 `16,016 B`） |
+| `S9MOD.PKG` | `48,616 B` | `34f37acf1e96389509b7efb62ad8eb893b26dd388babf6a8acd4cd31dbad7d10` | 复用 `RC30-stock`（15 档：10 视频 + 5 独立解锁） |
+| `S9AUTO.BIN` | `1,148 B` | `068fcbf9a0cb7a88432dd85a84e4b335dfb81cfaad7e17f681306fb9487c1536` | Stage-1 加载器（与 `B_rc10..RC27` 一致） |
+| `S9MOD.CFG` | `28 B` | `9324b33216dd675de81bf7fef6aa4f8363ae1bb068f60dcb8be8791aba75bce5` | 默认配置（与 `B_rc10..RC27` 一致） |
+
+![Latent Venus B_RC31 中文宣传海报](previews/promo_rc31_zh_3x4.png)
+![B_RC31 中文界面 Unicorn 验收](previews/RC31_verify.png)
+
+### 上一版：`B_RC27` 通用多语言扩展菜单（2026-12-21）
 
 > **RC27 变更**：因真机实测存在**偶发性录制卡死**，彻底移除 **`3K 16:9 120p`（`S15 3K169 120P`，`0x010F`）**——经 `kit.s9mod.pkg.without_profiles(["S15_3k169_120p"])` 重打包 `S9MOD.PKG`（`49,136 → 46,056 B`，`14 → 13` 档），同步更新 `CARRIER_MAP` 与中英文 UI 配置（系统页显示 `13`）。旧 `RC26` 包已移出工作区（可从 Git 历史追溯）。
 
@@ -146,11 +172,24 @@
 
 | Edition | Archive | Size | `S9CORE.BIN` | Status |
 | --- | --- | ---: | ---: | --- |
-| **English UI (pure ASCII)** | [S9_0210_B_RC27_EN.zip](S9_0210_B_RC27_EN.zip) | `37,267 B` | `53,124 B` (`124 B` soft free) | Offline verified; on-camera pending |
-| **Chinese UI (Simplified)** | [S9_0210_B_RC27.zip](S9_0210_B_RC27.zip) | `37,145 B` | `53,148 B` (`100 B` soft free) | Offline verified; on-camera pending |
+| **Chinese UI · Latest (`B_RC31`, 15 profiles)** | [S9_0210_B_RC31.zip](S9_0210_B_RC31.zip) | `36,171 B` | `49,520 B` (`3,728 B` soft free) | Offline PASS; on-camera pending |
+| **English UI (`B_RC27_EN`, 13 profiles)** | [S9_0210_B_RC27_EN.zip](S9_0210_B_RC27_EN.zip) | `37,267 B` | `53,124 B` (`124 B` soft free) | Offline verified; excludes RC28–RC31 |
+| **Chinese UI fallback (`B_RC27`, 13 profiles)** | [S9_0210_B_RC27.zip](S9_0210_B_RC27.zip) | `37,145 B` | `53,148 B` (`100 B` soft free) | Previous CN release |
 | **Legacy baseline (2026-12-16 CN)** | [S9MOD_OSD_最新固件包.zip](S9MOD_OSD_最新固件包.zip) | `135,748 B` | `43,588 B` | Preserved unmodified; owner-confirmed on-camera |
 
-### Latest Release: `B_RC27` Universal Multi-Language Extended OSD (2026-12-21)
+### Latest Release: `B_RC31` Chinese UI Complete Pack (2026-12-24, 15 profiles)
+
+> **What changed from `B_RC27` to `B_RC31`**:
+> - **`B_RC27_FIX` / `B_RC28_FIX`**: fixed cold-boot ProRes (`S0B FW`) failing to turn on/auto-resume (`SCRATCH_MENU` DRAM is `0xFF`+bitflips on cold boot; added `__indep_cold_menu_stock`; owner-confirmed on-camera).
+> - **`B_RC28`**: added **ARRI LogC3 V3 71Q** dual curves (`0x0113` K1 / `0x0114` SOFT, mutual-exclusion swap, `13 → 15` profiles) and raised `S9CORE.BIN` soft headroom (`100 B → 3,728 B`).
+> - **`RC29`**: integrated **ARRI LogC3** into native Photo Style lists (`listA`, dynamic `listB` `0x11C902600`, dynamic `listC` `0x11C902800`), right after `V-Log` and in `MY1–MY10` (confirmed on-camera with live LUT preview/recording).
+> - **`RC30`**: cleared bit 37 in two shared P06 bitmasks (`0x11C8DC37C`, `0x11C8DC4B8`) so `LOGC3`-tagged LUTs retain `ARRI LogC3` instead of falling back to `V-Log`.
+> - **`B_RC31`**: fixed **ARRI LogC3 unable to turn OFF** from the OBS menu (runtime P06 `0x11c5d8510` mutates descriptor `byte +2 ∈ {1,2,4}`; added `__ps_desc_match_at` for 16B-aligned descriptors in `listA/B/C` & dynamic `listB`/`listC`). Uses `RC30-stock` `S9MOD.PKG` (`48,616 B`).
+
+- Full bilingual notes: [RELEASE_NOTES_B_RC31.md](RELEASE_NOTES_B_RC31.md) · Checksums: [S9_0210_B_RC31.json](S9_0210_B_RC31.json)
+- Status: **Offline Unicorn A64 suite (2 real cold-boot snapshots, 12 negative tests, 66 LUT-tag checks) PASS; on-camera verification of `B_RC31` pending**
+
+### Previous Release: `B_RC27` Universal Multi-Language Extended OSD (2026-12-21)
 
 > **What changed in `B_RC27`**: Removed **`3K 16:9 120p` (`S15` / `0x010F`)** due to an **intermittent recording freeze** on real camera, via canonical `pkg.without_profiles(["S15_3k169_120p"])` repack (`49,136 → 46,056 B`, `14 → 13` profiles). Superseded `B_RC26` remains in Git history.
 

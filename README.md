@@ -2,9 +2,9 @@
 
 > **Latent Venus** 是一个 LUMIX DC-S9（FW 0210）/ Venus Engine 固件研究项目。名字取自摄影中的「潜影」（latent image）——能力早已存在于机器之中，只是等待显影。
 
-[中文](#中文) · [English](#english) · [Standalone English Edition (README_EN.md)](README_EN.md) · [B_RC27 Release Notes](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
+[中文](#中文) · [English](#english) · [Standalone English Edition (README_EN.md)](README_EN.md) · [B_RC31 发布说明 (CN/EN)](03_osd_firmware_pack/RELEASE_NOTES_B_RC31.md) · [B_RC27 EN Notes](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
 
-![Latent Venus B_RC26 Hero Banner](03_osd_firmware_pack/previews/promo_en_16x9.png)
+![Latent Venus B_RC31 Chinese Promo](03_osd_firmware_pack/previews/promo_rc31_zh_3x4.png)
 
 ## 中文
 
@@ -42,13 +42,16 @@ latent-venus/                              [根目录：总项目]
 │       ├── README.md                      根因分析、补丁机制、验证记录（2026-12-20 真机已验证）
 │       ├── build_manifest.json            构建清单与 SHA-256
 │       └── sd_root/                       S9AUTO.BIN (1,896 B)
-├── 03_osd_firmware_pack/                  [③ 通用多语言 OSD 扩展菜单固件包（英文 / 中文可选）]
+├── 03_osd_firmware_pack/                  [③ 通用多语言 OSD 扩展菜单固件包（最新 B_RC31 中文 / B_RC27_EN 英文）]
 │   ├── README.md                          中英双语索引、语言包选择、SHA-256 记录与手动部署步骤
+│   ├── RELEASE_NOTES_B_RC31.md            B_RC31 中英双语发布说明（含 RC27 → RC31 完整变更日志）
+│   ├── S9_0210_B_RC31.zip                 B_RC31 中文界面完整包 36,171 B（15 档，离线全通过）
+│   ├── S9_0210_B_RC31.json                B_RC31 中文版 SHA-256 清单
 │   ├── RELEASE_NOTES_B_RC27_EN.md         B_RC27 英文详细发布说明
-│   ├── S9_0210_B_RC27_EN.zip              B_RC27 英文界面包 37,267 B（纯 ASCII，离线已验证）
+│   ├── S9_0210_B_RC27_EN.zip              B_RC27 英文界面包 37,267 B（纯 ASCII，13 档，不含 RC28–RC31）
 │   ├── S9_0210_B_RC27_EN.json             B_RC27 英文版 SHA-256 清单
-│   ├── S9_0210_B_RC27.zip                 B_RC27 中文界面包 37,145 B（离线已验证）
-│   ├── S9_0210_B_RC27.json                B_RC27 中文版 SHA-256 清单
+│   ├── S9_0210_B_RC27.zip                 B_RC27 中文旧版回退包 37,145 B（13 档）
+│   ├── S9_0210_B_RC27.json                B_RC27 中文旧版 SHA-256 清单
 │   ├── previews/                          宣传海报与 Unicorn A64 实跑截图（中/英）
 │   └── S9MOD_OSD_最新固件包.zip           历史原档 135,748 B（2026-12-16 中文版基线，保留未改动）
 └── 04_osd_developer_docs/                 [④ OSD 开发者文档（2026-12-16 基线镜像：4 份双语核心 + 8 份关联手册）]
@@ -67,12 +70,21 @@ latent-venus/                              [根目录：总项目]
    - [prores_alli](02_sd_autostart_packs/prores_alli/README.md)：`S9AUTO.BIN`（1,520 B）+ `S9PRMR.DAT`（2,928 B）双文件包，解锁 ProRes 与 43 项 All-Intra 录像档位。
    - [sd_playback_fix](02_sd_autostart_packs/sd_playback_fix/README.md)：`S9AUTO.BIN`（1,896 B）单文件包，修复 V60 UHS-II / 闪迪 180M 等高速卡拍完回放黑屏卡顿 3~4 秒与冷启首次回放慢（**2026-12-20 DC-S9 2.1 真机已验证**）。
 3. **通用多语言 OSD 扩展菜单固件包（[03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md)）**
-   当前主推 **`B_RC27`** 通用扩展 OSD 菜单（较 RC26 **移除实测存在偶发性录制卡死的 `3K 16:9 120p` / `0x010F`**）——同一套核心能力与 `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG`，**只需按需选择对应语言包解压至 SD 卡根目录**（不写机身 Flash，不同语言包与独立自启包切勿混用）：
-   - **英文界面包（English UI）**：[S9_0210_B_RC27_EN.zip](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip)（`37,267 B`，`S9CORE.BIN` `53,124 B`，软余量 `124 B` / 硬余量 `12,412 B`，纯 ASCII 字符串池编译，SHA-256 `07084773…15d81c8`）
-   - **中文界面包（Chinese UI）**：[S9_0210_B_RC27.zip](03_osd_firmware_pack/S9_0210_B_RC27.zip)（`37,145 B`，`S9CORE.BIN` `53,148 B`，软余量 `100 B` / 硬余量 `12,388 B`，SHA-256 `33fc08bb…d443794`）
+   当前最新中文完整包为 **`B_RC31`**（15 档，含 **`RC27 → RC31` 全部修复与 ARRI LogC3 原生菜单整合**）；英文界面包暂保留 **`B_RC27_EN`**（13 档，不含 `RC28–RC31` 改动）——不写机身 Flash，不同版本与独立自启包切勿混用：
+   - **中文最新包（`B_RC31`，15 档）**：[S9_0210_B_RC31.zip](03_osd_firmware_pack/S9_0210_B_RC31.zip)（`36,171 B`，`S9CORE.BIN` `49,520 B`，软余量 `3,728 B` / 硬余量 `16,016 B`，SHA-256 `d8578111…bd38e10c`）
+   - **英文界面包（`B_RC27_EN`，13 档）**：[S9_0210_B_RC27_EN.zip](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip)（`37,267 B`，`S9CORE.BIN` `53,124 B`，纯 ASCII，SHA-256 `07084773…15d81c8`）
+   - **中文旧版回退包（`B_RC27`，13 档）**：[S9_0210_B_RC27.zip](03_osd_firmware_pack/S9_0210_B_RC27.zip)（`37,145 B`，`S9CORE.BIN` `53,148 B`，SHA-256 `33fc08bb…d443794`）
    - **历史基线原档（2026-12-16 中文版）**：[S9MOD_OSD_最新固件包.zip](03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip)（`135,748 B`，`S9MOD.TXT` 双配置 A/B，保留未改动；据 [102 SOP](04_osd_developer_docs/102_OSD功能开发模块验证SOP.md) 第 11 节，2026-12-16 已由机主确认完成真机验证，现场 JSON 证据待上游补录）。
 
-### 当前通用 OSD（`B_RC27`）功能简介
+### `B_RC27` → `B_RC31` 变更摘要
+
+- **`B_RC27_FIX`**：修复冷启动无法开启/自动恢复 ProRes (`S0B FW`)（冷启动 `SCRATCH_MENU` 为 `0xFF`+位翻转，新增 `__indep_cold_menu_stock`；用户已真机确认）。
+- **`B_RC28` / `B_RC28_FIX`**：新增 **ARRI LogC3 V3 71Q** 双曲线（`0x0113` K1 标准原厂 / `0x0114` SOFT 实测特化，互斥自动切换，`13 → 15` 档），`S9CORE.BIN` 软余量由 `100 B` 释放至 `3,728 B`，并合入冷启动 ProRes 修复。
+- **`RC29`**：原生照片格调菜单整合（重排 `listA` / 动态 `listB` `0x11C902600` / 动态 `listC` `0x11C902800`），ARRI 紧跟 V-Log 之后且加入 MY1–MY10（真机已验证菜单、MY1 与实时 LUT 预览成片）。
+- **`RC30`**：清除 P06 两处共享位掩码 bit 37（`0x11C8DC37C`、`0x11C8DC4B8`），修复 `LOGC3` 标记 LUT 跳回 V-Log。
+- **`B_RC31`**：修复 ARRI LogC3 开启后无法在 OBS 菜单关闭（新增 `__ps_desc_match_at` 放行指定格调表 16 B 对齐描述符的运行时 `byte +2 ∈ {1,2,4}`），直接复用 `RC30-stock` `S9MOD.PKG`。详单见 [RELEASE_NOTES_B_RC31.md](03_osd_firmware_pack/RELEASE_NOTES_B_RC31.md)。
+
+### 当前通用 OSD（`B_RC31` / `B_RC27_EN`）功能简介
 
 - **RC27 变更**：因真机实测存在**偶发性录制卡死**，已从 `S9MOD.PKG`、`CARRIER_MAP` 与双语菜单中彻底移除 `3K 16:9 120p`（`S15` / `0x010F`），总档位 `14 → 13`（`S9MOD.PKG` `49,136 → 46,056 B`）。
 - **四栏多语言多级菜单**：视频模式 / 画质解锁 / 扩展设置 / 系统管理（`VIDEO` / `QUALITY` / `SETUP` / `SYSTEM`），底部说明栏与状态栏随所选语言包完整本地化。

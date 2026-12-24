@@ -1,6 +1,6 @@
 # Latent Venus — LUMIX DC-S9 (FW 0210) · State 8 Base + SD Autostart Packs + Universal Multi-Language OSD Menu
 
-[中文总览 (README.md)](README.md) · **English Edition** · [B_RC27 Release Notes](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
+[中文总览 (README.md)](README.md) · **English Edition** · [B_RC31 Release Notes (CN/EN)](03_osd_firmware_pack/RELEASE_NOTES_B_RC31.md) · [B_RC27 EN Notes](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
 
 ![Latent Venus B_RC26 Hero Banner](03_osd_firmware_pack/previews/promo_en_16x9.png)
 
@@ -8,7 +8,27 @@
 
 > **Sibling project**: [lumix-s9-mod](https://github.com/wlxz-v/lumix-s9-mod) focuses on **100% RAM-only runtime firmware modulation** (ProRes / All-Intra unlocks, true 0% noise reduction and sharpening, custom sensor readout modes). **latent-venus** provides the **persistent State 8 flash base**, **standalone SD-card autostart packs** (`prores_alli` and `sd_playback_fix`), and the **universal multi-language extended OSD firmware pack** (`B_RC26`, pick English or Chinese language pack).
 
-## Latest Release: `B_RC27` — Universal Multi-Language OSD Menu
+## Latest Release: `B_RC31` (Chinese UI, 15 Profiles) / `B_RC27_EN` (English UI, 13 Profiles)
+
+> **What changed from `B_RC27` to `B_RC31`**:
+> - **`B_RC27_FIX` / `B_RC28_FIX`**: fixed cold-boot ProRes (`S0B FW`) failing to turn on/auto-resume (`SCRATCH_MENU` DRAM is `0xFF`+bitflips; added `__indep_cold_menu_stock`).
+> - **`B_RC28`**: added **ARRI LogC3 V3 71Q** dual curves (`0x0113` K1 / `0x0114` SOFT, mutual-exclusion swap, `13 → 15` profiles) and raised `S9CORE.BIN` soft headroom (`100 B → 3,728 B`).
+> - **`RC29`**: integrated **ARRI LogC3** into native Photo Style lists (`listA`, dynamic `listB`/`listC`), right after `V-Log` and in `MY1–MY10`.
+> - **`RC30`**: cleared bit 37 in two shared P06 bitmasks (`0x11C8DC37C`, `0x11C8DC4B8`) so `LOGC3`-tagged LUTs retain `ARRI LogC3`.
+> - **`B_RC31`**: fixed **ARRI LogC3 unable to turn OFF** from the OBS menu (`__ps_desc_match_at` allows runtime `byte +2 ∈ {1,2,4}` on 16B-aligned descriptors in `listA/B/C` & dynamic `listB`/`listC`). Reuses `RC30-stock` `S9MOD.PKG`.
+
+| Language Pack | Archive | `S9CORE.BIN` | Zip SHA-256 |
+| --- | --- | ---: | --- |
+| **Chinese UI · Latest (`B_RC31`, 15 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC31.zip`](03_osd_firmware_pack/S9_0210_B_RC31.zip) (`36,171 B`) | `49,520 B` (`3,728 B` soft / `16,016 B` hard free) | `d85781117f6902de6d31830cedb0a5b6f8c0689732ed225450d02714bd38e10c` |
+| **English UI (`B_RC27_EN`, 13 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC27_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip) (`37,267 B`) | `53,124 B` (`124 B` soft / `12,412 B` hard free) | `070847730c4be69f1c32bc93bee02a5b087c5298001af09a6c6ef7b4215d81c8` |
+| **Chinese UI fallback (`B_RC27`, 13 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC27.zip`](03_osd_firmware_pack/S9_0210_B_RC27.zip) (`37,145 B`) | `53,148 B` (`100 B` soft / `12,388 B` hard free) | `33fc08bbfc995a384db5db6607de75c630d839ff1c79be1244550aef6d443794` |
+
+- **Full `RC27 → RC31` notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC31.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC31.md) · **EN `B_RC27` notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
+- **Status**: **`B_RC31` offline verified (Unicorn A64 suite PASS); on-camera verification pending**
+
+![B_RC31 Chinese UI Verification](03_osd_firmware_pack/previews/RC31_verify.png)
+
+## Previous Release Notes: `B_RC27` — Universal Multi-Language OSD Menu
 
 > **What changed in `B_RC27`**: Removed `3K 16:9 120p` (`S15` / `0x010F`) due to an **intermittent recording freeze** on real camera (`S9MOD.PKG` canonically repacked `49,136 → 46,056 B`, **`14 → 13`** profiles). Superseded `B_RC26` remains in Git history.
 
