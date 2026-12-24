@@ -8,7 +8,7 @@
 
 > **Sibling project**: [lumix-s9-mod](https://github.com/wlxz-v/lumix-s9-mod) focuses on **100% RAM-only runtime firmware modulation** (ProRes / All-Intra unlocks, true 0% noise reduction and sharpening, custom sensor readout modes). **latent-venus** provides the **persistent State 8 flash base**, **standalone SD-card autostart packs** (`prores_alli` and `sd_playback_fix`), and the **universal multi-language extended OSD firmware pack** (`B_RC26`, pick English or Chinese language pack).
 
-## Latest Release: `B_RC31` (Chinese UI, 15 Profiles) / `B_RC27_EN` (English UI, 13 Profiles)
+## Latest Release: `B_RC31_EN` (English UI) & `B_RC31` (Chinese UI) — 15 Profiles
 
 > **What changed from `B_RC27` to `B_RC31`**:
 > - **`B_RC27_FIX` / `B_RC28_FIX`**: fixed cold-boot ProRes (`S0B FW`) failing to turn on/auto-resume (`SCRATCH_MENU` DRAM is `0xFF`+bitflips; added `__indep_cold_menu_stock`).
@@ -19,13 +19,14 @@
 
 | Language Pack | Archive | `S9CORE.BIN` | Zip SHA-256 |
 | --- | --- | ---: | --- |
+| **English UI · Latest (`B_RC31_EN`, 15 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC31_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC31_EN.zip) (`36,312 B`) | `49,512 B` (`3,736 B` soft / `16,024 B` hard free) | `b3fd55240697a2b1906644382c8b4630be2d96d9c71f9213ac35fba6d7bea298` |
 | **Chinese UI · Latest (`B_RC31`, 15 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC31.zip`](03_osd_firmware_pack/S9_0210_B_RC31.zip) (`36,171 B`) | `49,520 B` (`3,728 B` soft / `16,016 B` hard free) | `d85781117f6902de6d31830cedb0a5b6f8c0689732ed225450d02714bd38e10c` |
-| **English UI (`B_RC27_EN`, 13 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC27_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip) (`37,267 B`) | `53,124 B` (`124 B` soft / `12,412 B` hard free) | `070847730c4be69f1c32bc93bee02a5b087c5298001af09a6c6ef7b4215d81c8` |
-| **Chinese UI fallback (`B_RC27`, 13 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC27.zip`](03_osd_firmware_pack/S9_0210_B_RC27.zip) (`37,145 B`) | `53,148 B` (`100 B` soft / `12,388 B` hard free) | `33fc08bbfc995a384db5db6607de75c630d839ff1c79be1244550aef6d443794` |
+| **Fallback (`B_RC27_EN` / `B_RC27`, 13 profiles)** | [`EN`](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip) / [`CN`](03_osd_firmware_pack/S9_0210_B_RC27.zip) | `53 KB` | Previous release (excludes RC28–RC31) |
 
 - **Full `RC27 → RC31` notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC31.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC31.md) · **EN `B_RC27` notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
-- **Status**: **`B_RC31` offline verified (Unicorn A64 suite PASS); on-camera verification pending**
+- **Status**: **`B_RC31_EN` & `B_RC31` offline verified (Unicorn A64 suite + EN pure-ASCII guard PASS); on-camera verification pending**
 
+![B_RC31_EN English UI Verification](03_osd_firmware_pack/previews/RC31_EN_verify.png)
 ![B_RC31 Chinese UI Verification](03_osd_firmware_pack/previews/RC31_verify.png)
 
 ## Previous Release Notes: `B_RC27` — Universal Multi-Language OSD Menu

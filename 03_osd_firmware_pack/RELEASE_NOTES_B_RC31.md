@@ -1,11 +1,12 @@
-# Latent Venus — `B_RC31` 发布说明（中文界面完整包） / Release Notes
+# Latent Venus — `B_RC31` / `B_RC31_EN` 发布说明（中英双语完整包） / Release Notes
 
 > **适用机型与固件 / Target**: Panasonic LUMIX DC-S9 · Firmware `0210`  
-> **最新中文包 / Latest Chinese UI Pack**: [`S9_0210_B_RC31.zip`](S9_0210_B_RC31.zip) (`36,171 B`)  
-> **SHA-256**: `d85781117f6902de6d31830cedb0a5b6f8c0689732ed225450d02714bd38e10c`  
-> **验证状态 / Status**: **离线 Unicorn A64 仿真与静态检查全部通过；`B_RC31` 整包真机复验待执行**  
-> **安全边界 / Safety**: 运行期 100% RAM-only，零写入 Flash / EEPROM（`0x10F810000..0x10F9163FF` 隔离）。移除 SD 卡 4 个文件并拆电池 30 秒冷启动即可完全恢复原厂行为。  
-> **英文界面说明 / English UI Note**: 本次 `B_RC31` 为**中文界面包**；英文包 [`S9_0210_B_RC27_EN.zip`](S9_0210_B_RC27_EN.zip) 暂保持在 `B_RC27`（13 档，不含 `RC28–RC31` 的 ARRI LogC3 与冷启/关闭修复）。
+> **最新双语言包 / Latest Dual-Language Packs**（共享 `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG`，按需任选其一）:
+> - **中文界面 / Chinese UI**: [`S9_0210_B_RC31.zip`](S9_0210_B_RC31.zip) (`36,171 B`) · SHA-256 `d85781117f6902de6d31830cedb0a5b6f8c0689732ed225450d02714bd38e10c`
+> - **English UI (pure ASCII)**: [`S9_0210_B_RC31_EN.zip`](S9_0210_B_RC31_EN.zip) (`36,312 B`) · SHA-256 `b3fd55240697a2b1906644382c8b4630be2d96d9c71f9213ac35fba6d7bea298`
+>
+> **验证状态 / Status**: **中/英文包离线 Unicorn A64 仿真与静态检查全部通过；`B_RC31` / `B_RC31_EN` 整包真机复验待执行**  
+> **安全边界 / Safety**: 运行期 100% RAM-only，零写入 Flash / EEPROM（`0x10F810000..0x10F9163FF` 隔离）。移除 SD 卡 4 个文件并拆电池 30 秒冷启动即可完全恢复原厂行为。
 
 ---
 
@@ -31,19 +32,21 @@
 4. **`RC30` — LUT tag persistence fix**: cleared bit 37 in two shared P06 bitmasks (`0x11C8DC37C`: `F2C00402 → F2C00002`, `0x11C8DC4B8`: `F2C00403 → F2C00003`) so `LOGC3`-tagged LUTs retain `ARRI LogC3` while explicit `V-Log` / untagged LUTs keep stock behavior.
 5. **`B_RC31` — ARRI LogC3 turn-OFF fix**: runtime P06 helper `0x11c5d8510` mutates descriptor `byte +2` (visibility flag in `{0x01, 0x02, 0x04}`) inside `listA`, dynamic `listB`, and dynamic `listC`, causing strict byte-exact `__indep_applied` / `__pre_patch` checks to return `ST_M3_PRECHECK` (`0x53396F1D`) when disabling ARRI. Added leaf helper `__ps_desc_match_at` allowing only `byte +2 ∈ {1, 2, 4}` on 16B-aligned descriptors (`byte +3 == 0x01`, identical ID) inside those exact ranges.
 
-> **English UI Pack Note**: [`S9_0210_B_RC27_EN.zip`](S9_0210_B_RC27_EN.zip) remains at `B_RC27` (13 profiles) and does **not** yet include the `RC28–RC31` changes.
+> **English UI Pack**: [`S9_0210_B_RC31_EN.zip`](S9_0210_B_RC31_EN.zip) (`36,312 B`, pure-ASCII `STR_POOL_BYTES` compile-time guard, 15 profiles) includes **all** `RC27_FIX`–`RC31` fixes and shares the exact same `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG` as the Chinese edition.
 
 ---
 
-## 文件校验 / Checksums (`S9_0210_B_RC31.zip`)
+## 文件校验 / Checksums (`B_RC31` & `B_RC31_EN`)
 
 | 文件 | 大小 | SHA-256 | 说明 |
 | --- | ---: | --- | --- |
-| `S9CORE.BIN` | `49,520 B` | `8c6379fb154e4e42cb332d924ebe8d26ffab562ed7745508be73e6264da16f97` | 软余量 `3,728 B` / 硬余量 `16,016 B` |
-| `S9MOD.PKG` | `48,616 B` | `34f37acf1e96389509b7efb62ad8eb893b26dd388babf6a8acd4cd31dbad7d10` | 复用 `RC30-stock`（15 档：10 视频 + 5 独立解锁） |
-| `S9AUTO.BIN` | `1,148 B` | `068fcbf9a0cb7a88432dd85a84e4b335dfb81cfaad7e17f681306fb9487c1536` | 与 `B_rc10..RC27` 逐字节一致 |
-| `S9MOD.CFG` | `28 B` | `9324b33216dd675de81bf7fef6aa4f8363ae1bb068f60dcb8be8791aba75bce5` | 与 `B_rc10..RC27` 逐字节一致 |
-| `S9_0210_B_RC31.zip` | `36,171 B` | `d85781117f6902de6d31830cedb0a5b6f8c0689732ed225450d02714bd38e10c` | 完整 4 文件更新包（中文 UI） |
+| `S9_0210_B_RC31_EN.zip` | `36,312 B` | `b3fd55240697a2b1906644382c8b4630be2d96d9c71f9213ac35fba6d7bea298` | 英文 UI 完整 4 文件更新包（纯 ASCII） |
+| `S9CORE.BIN`（EN） | `49,512 B` | `7ae5e5235be217b29d6f264079333ee115e9c011e98aa69dfd433029fad79b92` | 纯 ASCII 字符串池（软余量 `3,736 B` / 硬余量 `16,024 B`） |
+| `S9_0210_B_RC31.zip` | `36,171 B` | `d85781117f6902de6d31830cedb0a5b6f8c0689732ed225450d02714bd38e10c` | 中文 UI 完整 4 文件更新包 |
+| `S9CORE.BIN`（CN） | `49,520 B` | `8c6379fb154e4e42cb332d924ebe8d26ffab562ed7745508be73e6264da16f97` | 中文核心（软余量 `3,728 B` / 硬余量 `16,016 B`） |
+| `S9MOD.PKG`（共用） | `48,616 B` | `34f37acf1e96389509b7efb62ad8eb893b26dd388babf6a8acd4cd31dbad7d10` | 复用 `RC30-stock`（15 档：10 视频 + 5 独立解锁） |
+| `S9AUTO.BIN`（共用） | `1,148 B` | `068fcbf9a0cb7a88432dd85a84e4b335dfb81cfaad7e17f681306fb9487c1536` | 与 `B_rc10..RC27` 逐字节一致 |
+| `S9MOD.CFG`（共用） | `28 B` | `9324b33216dd675de81bf7fef6aa4f8363ae1bb068f60dcb8be8791aba75bce5` | 与 `B_rc10..RC27` 逐字节一致 |
 
 ## 离线验证摘要（`B_RC31`）
 
@@ -74,4 +77,5 @@
 ## 宣传海报与实跑预览
 
 ![Latent Venus B_RC31 中文宣传海报](previews/promo_rc31_zh_3x4.png)
+![B_RC31_EN 英文界面 Unicorn 验收](previews/RC31_EN_verify.png)
 ![B_RC31 中文界面 Unicorn 验收](previews/RC31_verify.png)
