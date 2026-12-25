@@ -1,77 +1,46 @@
 # Latent Venus — LUMIX DC-S9 (FW 0210) · State 8 Base + SD Autostart Packs + Universal Multi-Language OSD Menu
 
-[中文总览 (README.md)](README.md) · **English Edition** · [B_RC31 Release Notes (CN/EN)](03_osd_firmware_pack/RELEASE_NOTES_B_RC31.md) · [B_RC27 EN Notes](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
+[中文总览 (README.md)](README.md) · **English Edition** · [B_RC37 Release Notes (EN/CN)](03_osd_firmware_pack/RELEASE_NOTES_B_RC37.md)
 
-![Latent Venus B_RC26 Hero Banner](03_osd_firmware_pack/previews/promo_en_16x9.png)
+![Latent Venus B_RC37 Promo Banner](03_osd_firmware_pack/previews/promo_rc37_en_16x9.png)
 
 > **Latent Venus** is a LUMIX DC-S9 (FW 0210) / Venus Engine firmware research project. The name comes from the photographic **latent image** — capabilities already present inside the camera, waiting to be developed.
 
-> **Sibling project**: [lumix-s9-mod](https://github.com/wlxz-v/lumix-s9-mod) focuses on **100% RAM-only runtime firmware modulation** (ProRes / All-Intra unlocks, true 0% noise reduction and sharpening, custom sensor readout modes). **latent-venus** provides the **persistent State 8 flash base**, **standalone SD-card autostart packs** (`prores_alli` and `sd_playback_fix`), and the **universal multi-language extended OSD firmware pack** (`B_RC26`, pick English or Chinese language pack).
+> **Sibling project**: [lumix-s9-mod](https://github.com/wlxz-v/lumix-s9-mod) focuses on **100% RAM-only runtime firmware modulation** (ProRes / All-Intra unlocks, true 0% noise reduction and sharpening, custom sensor readout modes). **latent-venus** provides the **persistent State 8 flash base**, **standalone SD-card autostart packs**, and the **universal 5-tab multi-language extended OSD firmware pack** (`B_RC37_EN` / `B_RC37`).
 
-## Latest Release: `B_RC31_EN` (English UI) & `B_RC31` (Chinese UI) — 15 Profiles
+## Latest Release: `B_RC37_EN` (English UI) & `B_RC37` (Chinese UI) — 18 Profiles · 5 Tabs
 
-> **What changed from `B_RC27` to `B_RC31`**:
-> - **`B_RC27_FIX` / `B_RC28_FIX`**: fixed cold-boot ProRes (`S0B FW`) failing to turn on/auto-resume (`SCRATCH_MENU` DRAM is `0xFF`+bitflips; added `__indep_cold_menu_stock`).
-> - **`B_RC28`**: added **ARRI LogC3 V3 71Q** dual curves (`0x0113` K1 / `0x0114` SOFT, mutual-exclusion swap, `13 → 15` profiles) and raised `S9CORE.BIN` soft headroom (`100 B → 3,728 B`).
-> - **`RC29`**: integrated **ARRI LogC3** into native Photo Style lists (`listA`, dynamic `listB`/`listC`), right after `V-Log` and in `MY1–MY10`.
-> - **`RC30`**: cleared bit 37 in two shared P06 bitmasks (`0x11C8DC37C`, `0x11C8DC4B8`) so `LOGC3`-tagged LUTs retain `ARRI LogC3`.
-> - **`B_RC31`**: fixed **ARRI LogC3 unable to turn OFF** from the OBS menu (`__ps_desc_match_at` allows runtime `byte +2 ∈ {1,2,4}` on 16B-aligned descriptors in `listA/B/C` & dynamic `listB`/`listC`). Reuses `RC30-stock` `S9MOD.PKG`.
-
-| Language Pack | Archive | `S9CORE.BIN` | Zip SHA-256 |
+| Edition | Archive | `S9CORE.BIN` | Zip SHA-256 |
 | --- | --- | ---: | --- |
-| **English UI · Latest (`B_RC31_EN`, 15 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC31_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC31_EN.zip) (`36,312 B`) | `49,512 B` (`3,736 B` soft / `16,024 B` hard free) | `b3fd55240697a2b1906644382c8b4630be2d96d9c71f9213ac35fba6d7bea298` |
-| **Chinese UI · Latest (`B_RC31`, 15 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC31.zip`](03_osd_firmware_pack/S9_0210_B_RC31.zip) (`36,171 B`) | `49,520 B` (`3,728 B` soft / `16,016 B` hard free) | `d85781117f6902de6d31830cedb0a5b6f8c0689732ed225450d02714bd38e10c` |
-| **Fallback (`B_RC27_EN` / `B_RC27`, 13 profiles)** | [`EN`](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip) / [`CN`](03_osd_firmware_pack/S9_0210_B_RC27.zip) | `53 KB` | Previous release (excludes RC28–RC31) |
+| **English UI · Latest (`B_RC37_EN`, 18 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC37_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC37_EN.zip) | `53,204 B` (`44 B` soft / `12,332 B` hard free) | `0bd628f67b83f93e95da257a7451a352effe1155279ec5d49f80b110903e39e1` |
+| **Chinese UI · Latest (`B_RC37`, 18 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC37.zip`](03_osd_firmware_pack/S9_0210_B_RC37.zip) | `53,156 B` (`92 B` soft / `12,380 B` hard free) | `a1ea2aca74a8feedafdc21d944ac9cbaa650b8264b51367a5361c0036eeee7d0` |
+| **Previous Fallback (`B_RC31_EN` / `B_RC31`, 15 profiles)** | [`EN`](03_osd_firmware_pack/S9_0210_B_RC31_EN.zip) / [`CN`](03_osd_firmware_pack/S9_0210_B_RC31.zip) | `49.5 KB` | Excludes 6:5 modes, gyro tab & RC37 fixes |
 
-- **Full `RC27 → RC31` notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC31.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC31.md) · **EN `B_RC27` notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
-- **Status**: **`B_RC31_EN` & `B_RC31` offline verified (Unicorn A64 suite + EN pure-ASCII guard PASS); on-camera verification pending**
+- **Full `RC31 → RC37` notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC37.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC37.md)
+- **Verification status**: **`OFFLINE_UNIT_UNICORN: PASS`** (`test_rc33_65` 8/8, `test_rc35_gyro_ux` 4/4, `test_rc37_fixes` 4/4, `test_regsafe` 84/84, pure-ASCII EN pool guard PASS, 0 EEPROM writes) · **`HESPERUS_EMU_PASS`** (2 emulator-only snapshot shims; Tab 2 default-OFF, 5-tab English/Chinese OSD, `S21`/`S22`/`S23` & `Restore All` PASS) · **`PENDING_CAPTURE`** (real-camera verification pending; conclusions not yet independently reviewed).
 
-![B_RC31_EN English UI Verification](03_osd_firmware_pack/previews/RC31_EN_verify.png)
-![B_RC31 Chinese UI Verification](03_osd_firmware_pack/previews/RC31_verify.png)
+### What Changed (`RC31 → RC37`)
+- **`B_RC31` / `B_RC31_EN`**: fixed ARRI LogC3 turn-OFF in the OSD (`__ps_desc_match_at` allows runtime `byte +2 ∈ {1,2,4}` on 16B-aligned Photo Style descriptors).
+- **`B_RC33`**: added **3 experimental 6:5 full-height video modes** (`S21 4.6K 1x1 30p`, `S22 2.3K 2x2 100p PAL`, `S23 1.5K 3x3 120p`; `15 → 18` profiles) and **PR #5 `gyro_ibis_logger` v1.7 coexistence** (`SCRATCH_MODE` relocated to `0x11E5B3000..0x11E5B4000`, zero overlap with gyro `0x11E5B6000..0x11E676000`).
+- **`B_RC34`**: added a **dedicated 5th `GYRO` tab** under `QUALITY` (`VIDEO / QUALITY / GYRO / SETUP / SYSTEM`) with read-back-verified writes to `A:\S9GYRO.CFG`.
+- **`B_RC35`**: UX redesign with `MODE=OFF` early clean exit (0 hooks, 0 code loaded), `BOOT SWITCH` ON/OFF toggle preserving selected mode, live `CLIPS REC` / `LOGS WRITTEN` counters, and dead RC5 flash code removal.
+- **`B_RC36`**: anti-mismatch compatibility labels (`VIDEO (GCSV/IBIS OFF)` & `[GCSV]` / `[GCSV ONLY]` vs `GYRO (JSONL / GCSV)` — **0/13 custom video modes support native `.JSONL`**; only stock `6K 3:2 29.97/23.98p` and `4K UHD 23.98p` do).
+- **`B_RC37` / `B_RC37_EN`**:
+  - **Native downward frame-rate fix**: `0x11C973550` hook tracks read-only `*(u16*)0x10F81FBAC` (`M3_CARRIER_EE_ORIG`), disarming and falling through to stock as soon as the native Panasonic menu changes frame rate (while keeping `S21` pinned across transient `C+0x5928` writes).
+  - **Default-OFF gyro stability**: ships `S9GYRO.CFG = MODE=OFF\r\n`; single-pass CFG parser defaults missing/short/invalid/`OFF` configs to 0 `CARD_INIT`, 0 hooks, and 0 code loaded.
+  - **Pure-ASCII `B_RC37_EN` English UI pack** (0 non-ASCII bytes).
 
-## Previous Release Notes: `B_RC27` — Universal Multi-Language OSD Menu
+![B_RC37_EN English UI Verification](03_osd_firmware_pack/previews/RC37_EN_verify.png)
 
-> **What changed in `B_RC27`**: Removed `3K 16:9 120p` (`S15` / `0x010F`) due to an **intermittent recording freeze** on real camera (`S9MOD.PKG` canonically repacked `49,136 → 46,056 B`, **`14 → 13`** profiles). Superseded `B_RC26` remains in Git history.
+## Quick Start (`B_RC37_EN` / `B_RC37`)
 
-Pick **one** language archive and copy its 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`) to the SD card root:
-
-| Language Pack | Archive | `S9CORE.BIN` | Zip SHA-256 |
-| --- | --- | ---: | --- |
-| **English UI** | [`03_osd_firmware_pack/S9_0210_B_RC27_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip) (`37,267 B`) | `53,124 B` (`124 B` soft / `12,412 B` hard free) | `070847730c4be69f1c32bc93bee02a5b087c5298001af09a6c6ef7b4215d81c8` |
-| **Chinese UI** | [`03_osd_firmware_pack/S9_0210_B_RC27.zip`](03_osd_firmware_pack/S9_0210_B_RC27.zip) (`37,145 B`) | `53,148 B` (`100 B` soft / `12,388 B` hard free) | `33fc08bbfc995a384db5db6607de75c630d839ff1c79be1244550aef6d443794` |
-
-- **Full notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md)
-- **Status**: **Offline verified (Unicorn A64 emulation + static checks PASS); on-camera verification pending**
-
-![B_RC27 English UI Verification](03_osd_firmware_pack/previews/RC27_EN_verify.png)
-
-| What's in `B_RC27` | Details |
-| --- | --- |
-| **Removed Unstable Mode** | Dropped `3K 16:9 120p` (`S15` / `0x010F`, intermittent recording freeze); `S9MOD.PKG` = `46,056 B` (`13` profiles) |
-| **Option B Footer `W/P/S` Capsule** | Color-coded wake/plane/recovery indicator (`x=578..814, y=591..622`); auto-hidden in hex mode |
-| **Compact Status Default** | `READY` / `ERROR` (EN) or `状态正常` / `状态异常` (CN), true red `#D81E28` on error; toggleable to hex |
-| **4 Wake Modes (incl. `2xQ`)** | `BACK+Q` (default) / `Q` / `2xBACK` / `2xQ` (1st `Q` opens native QMenu; 2nd `Q` within 420 ms opens custom OSD) |
-| **Hardened SD Playback Fix** | Non-blocking cold-boot CPU3 Linux `sdd.ko` + `dfs` patches + UHS-II `IPC 0x50(1)+(0)` pre-upgrade with release retry |
-| **Curated 13-Profile Catalog** | 10 video modes + `S0B` ProRes/All-I + `S1` zero-NR + `S18` 14-bit RAW |
-| **Compact Core** | `S9CORE.BIN` = `53,124 B` (EN) / `53,148 B` (CN); zero Flash / EEPROM writes |
-
-> The previous 2026-12-16 Chinese-only baseline (`03_osd_firmware_pack/S9MOD_OSD_最新固件包.zip`, `S9MOD.TXT`, Config A/B, owner-confirmed on-camera 2026-12-16) is preserved untouched alongside `B_RC27`.
-
-## `B_RC27` OSD Usage & Controls
-
-- **Default wake**: press **`BACK + Q` together** (level-latched; single `BACK` or `Q` passes straight through to stock firmware, and holding `BACK` across open will not accidentally close the menu).
-- **Wake options (`SETUP → WAKE KEY`, persisted across reboots)**:
-  - **`BACK+Q` (default)** · **`Q`** (single tap, swallows all 5 Bank 0 slots) · **`2xBACK`** (double-tap within 420 ms) · **`2xQ`** (new: 1st `Q` enters native QMenu, 2nd `Q` within 420 ms enters custom OSD; held taps never trigger).
-  - If display/plane gates are busy, the wake request retries up to ~6 s (`500 × 12 ms` backoff) and reports the last blocked stage in the footer `W/P/S` capsule.
-- **Navigation (opens at `VIDEO` tab, row 0)**:
-  - **UP / DOWN, Rear Dial, Front Dial**: move cursor with wrap-around (Level 1) or cycle tabs (Level 0).
-  - **LEFT**: back to sidebar (Level 0) from list, or previous tab at Level 0.
-  - **RIGHT**: enter list from sidebar; flip pages on `VIDEO` (6 rows/page, `1/2 ↔ 2/2`); cycle option on `SETUP`.
-  - **`SET` (`OK`)**: on `VIDEO`/`QUALITY`, **stages only** (`PICK` badge, zero RAM write; press again on same row to undo). On `SETUP`, cycles setting immediately. On `SYSTEM`, runs action (restore stages via half-press; `CLOSE MENU` keeps active mods).
-  - **Half-press Shutter**: **confirms & commits** staged change and closes menu (or simply closes if nothing staged).
-  - **`BACK` / Full Shutter / `REC`**: **cancels without writing** and closes immediately. Same-tick priority: **`FULL SHUTTER / REC` > `BACK` > `HALF SHUTTER`**.
-- **Setup defaults**: `BG STYLE = DARK` (`DARK`/`BLACK`/`GLASS`), `STATUS BAR = SHORT` (`SHORT`/`HEX`), `WAKE KEY = BACK+Q`, `AUTO LOAD = AUTO` (`AUTO`/`MANUAL`); read-only `SAFE GUARD = STRICT` and `FW ANCHOR = OK`.
-- **Status codes & `W/P/S` capsule legend**: `W` (0–3 wake gate), `P` (0–7 plane state when `W==2`), `S` (0–2 recovery sent when `W==2`); full code table in [`03_osd_firmware_pack/README.md`](03_osd_firmware_pack/README.md) and [`RELEASE_NOTES_B_RC27_EN.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC27_EN.md).
+1. Ensure the camera runs **FW 0210** with the **State 8** base installed (`01_state8_base/`).
+2. Extract **one** archive: `03_osd_firmware_pack/S9_0210_B_RC37_EN.zip` (English) **or** `03_osd_firmware_pack/S9_0210_B_RC37.zip` (Chinese).
+3. Copy all **6 files** (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`, `S9GYRO.DAT`, `S9GYRO.CFG`) to the SD card root. Do **not** mix with standalone `prores_alli`, `sd_playback_fix/S9AUTO.BIN`, standalone `gyro_ibis_logger/S9AUTO.BIN`, or legacy `S9MOD.TXT` packs.
+4. Power off, **remove the battery for 30 seconds**, reinstall, and boot normally.
+5. **Default wake**: press **`BACK + Q`** together (also supports `Q`, `2xBACK`, `2xQ` under `SETUP → WAKE KEY`).
+   - 5 tabs: `VIDEO` (13 modes + `RESTORE ALL STOCK`) · `QUALITY` (`S0B` ProRes/All-I, `S1` Zero-NR, `S18` 14-bit RAW, `ARRI LogC3 K1`, `ARRI LogC3 SOFT`) · `GYRO` (default `OFF`, switch ON + pick mode + reboot to enable) · `SETUP` · `SYSTEM`.
+6. **Rollback**: delete the 6 SD-card files → remove the battery for 30 seconds → boot normally. To revert Flash to stock State 0, use menu `[6]` of `S9_一键刷入工具.bat`.
 
 ## Components Summary
 
@@ -80,49 +49,9 @@ Pick **one** language archive and copy its 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, 
 | `01_state8_base/` | Persistent State 8 flash base (one-time 8-step install, full rollback to State 0) | Offline 270/270 + 62/62; deployed on real body |
 | `02_sd_autostart_packs/prores_alli/` | Two-file SD autostart pack (`S9AUTO.BIN` + `S9PRMR.DAT`) unlocking ProRes & 43 All-Intra modes | Offline 11/11 rehearsal |
 | `02_sd_autostart_packs/sd_playback_fix/` | Single-file SD autostart pack (`S9AUTO.BIN`, `1,896 B`) fixing V60 / SanDisk 180M playback stalls | **Real-device verified 2026-12-20** |
-| `02_sd_autostart_packs/gyro_ibis_logger/` | SD autostart pack (`S9AUTO.BIN` + `S9GYRO.DAT` + `S9GYRO.CFG`) installing the gyro + IBIS logger for Gyroflow; not combinable with the other packs or the OSD | Memory check and `6K30` **camera-tested 2026-12-22** with 1.3, `6KOG` (6K open gate 29.97p / 23.98p) **camera-tested 2026-12-23** with 1.5, `6K65` (6K full height 6:5, 29.97p) **camera-tested 2026-12-23** with the current 1.7; other modes, including `4KOG60` (4K open gate 59.94p), offline tests only |
-| `03_osd_firmware_pack/` | Universal multi-language extended OSD (`B_RC26_EN` / `B_RC26`) + legacy 2026-12-16 archive | `B_RC26` offline verified (on-camera pending) |
-| `04_osd_developer_docs/` | 12 mirrored upstream manuals (2026-12-16 baseline; 4 bilingual core + 8 manuals) | Reference mirror (byte-identical) |
-
-## Repository Layout
-
-```text
-latent-venus/
-├── README.md                              Main overview (Chinese + English)
-├── README_EN.md                           Standalone English overview (this file)
-├── S9_一键刷入工具.bat                     Pure-ASCII Windows launcher (bilingual UI)
-├── 01_state8_base/                        Persistent State 8 flash base (all deps included)
-├── 02_sd_autostart_packs/
-│   ├── gyro_ibis_logger/                  Gyro + IBIS logger pack (6K30 camera-tested)
-│   ├── prores_alli/                       ProRes + All-Intra two-file autostart pack
-│   └── sd_playback_fix/                   Standalone SD playback fix pack (single S9AUTO.BIN, 1,896 B)
-├── 03_osd_firmware_pack/
-│   ├── README.md                          Bilingual index, language selector & checksums
-│   ├── RELEASE_NOTES_B_RC27_EN.md         Detailed English release notes for B_RC27
-│   ├── S9_0210_B_RC27_EN.zip              Latest B_RC27 English UI pack (pure-ASCII, offline verified)
-│   ├── S9_0210_B_RC27_EN.json             SHA-256 manifest for B_RC27_EN (EN)
-│   ├── S9_0210_B_RC27.zip                 Latest B_RC27 Chinese UI pack (offline verified)
-│   ├── S9_0210_B_RC27.json                SHA-256 manifest for B_RC27 (CN)
-│   ├── previews/                          Promo posters & real Unicorn OSD screenshots (EN / CN)
-│   └── S9MOD_OSD_最新固件包.zip           Legacy 2026-12-16 Chinese baseline (bytes unchanged)
-└── 04_osd_developer_docs/                 12 developer docs (2026-12-16 baseline mirror)
-```
-
-## Quick Start
-
-1. **One-click launcher (State 8 base & `prores_alli` deployment)**:
-   ```bat
-   "./S9_一键刷入工具.bat" --selftest --lang en
-   ```
-2. **Deploy `B_RC27` manually** (pick **one** language archive):
-   - Extract `03_osd_firmware_pack/S9_0210_B_RC27_EN.zip` (English UI) **or** `03_osd_firmware_pack/S9_0210_B_RC27.zip` (Chinese UI).
-   - Copy all 4 files (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`) to the SD card root.
-   - **Do not** mix language packs or combine with `prores_alli`, standalone `sd_playback_fix/S9AUTO.BIN`, or legacy `S9MOD.TXT` packs.
-3. **Full cold boot (required)**:
-   - Unplug USB → power off → **remove the battery for 30 seconds** → reinstall battery → boot normally.
-4. **Rollback**:
-   - Delete the SD-card files → remove the battery for 30 seconds → boot normally.
-   - To revert Flash back to stock State 0, use menu `[6]` of `S9_一键刷入工具.bat`.
+| `02_sd_autostart_packs/gyro_ibis_logger/` | Standalone gyro + IBIS logger pack (`S9AUTO.BIN` `1,384 B` + `S9GYRO.DAT` `33,280 B` + `S9GYRO.CFG`) | `6K30` (1.3), `6KOG` (1.5), `6K65` (1.7) **camera-tested**; also co-packaged with `B_RC37` (default `OFF`) |
+| `03_osd_firmware_pack/` | Universal 5-tab multi-language OSD (`B_RC37_EN` / `B_RC37`, 18 profiles + gyro coexistence) + fallbacks | **Unicorn + Hesperus v0.8.1 PASS**; real-camera `PENDING_CAPTURE` |
+| `04_osd_developer_docs/` | 12 mirrored upstream manuals (2026-12-16 baseline) | Reference mirror |
 
 ## Hard Safety Boundaries
 - Never write the EEPROM forbidden range `0x10F810000..0x10F9163FF`.
