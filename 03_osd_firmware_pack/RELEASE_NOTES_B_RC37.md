@@ -53,6 +53,11 @@ Extract **one** language archive and copy all **6 files** to the SD card root:
 ### Known Edge Case
 - If you switch down in the native Panasonic menu to the **exact same quality ID** that `0x10F81FBAC` already held before entering the custom mode (e.g., stock `4K 29.97p` → `S6 59.94p` → native `4K 29.97p`), the read-only mirror value is unchanged so the hook stays armed; every other target fps disarms immediately.
 
+### Contributors & Acknowledgements
+- **`@yshui1`** — [`PR #5`](https://github.com/wlxz-v/latent-venus/pull/5) (merged at `c4a8bfa`; upstream [`lumix-s9-mod`](https://github.com/wlxz-v/lumix-s9-mod) `feat/gyro-ibis-logger` @ `c0e9943`, MIT): authored `gyro_ibis_logger` v1.7 (`S9GYRO.DAT` bundled byte-exact in `B_RC33–B_RC37` / `B_RC37_EN` with RAM isolation and default `MODE=OFF`).
+- **`hesperus-emulator`** — [`hesperus-project/hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator) (`GPL-3.0-or-later`, version `v0.8.1`): Rust hardware-level 4-core LUMIX DC-S9 emulator used to verify `B_RC33–B_RC37` / `B_RC37_EN` cold-boot, 5-tab UI rendering, `S21`–`S23` & `Restore All`, and gyro default-OFF; caught the `S21` transient `C+0x5928` false-disarm bug during `B_RC37` QA. Referenced externally only (no source or binaries bundled).
+- **`@wlxz-v`** — project maintainer: 6:5 modes (`S21`–`S23`), dedicated `GYRO` tab & UX redesign, `RC31r` wake self-heal, `RC37` downward-fps fix, default-OFF guard, and pure-ASCII `B_RC37_EN`.
+
 ![B_RC37_EN English UI Hesperus Verification](previews/RC37_EN_verify.png)
 ![B_RC37 Chinese UI Hesperus Verification](previews/RC37_verify.png)
 
@@ -79,3 +84,8 @@ Extract **one** language archive and copy all **6 files** to the SD card root:
 ### 已知边界与待测项
 - 若在原厂菜单降帧后的目标档位恰与**进入自定义模式前**的原厂 `0x10F81FBAC` 数值相同，本次单钩子方案不会触发撤防；其他任意不同档位均可立即降档。
 - **`OFFLINE_UNIT_UNICORN` 与 `HESPERUS_EMU_PASS`（含 2 个模拟器专用快照 shim：`0x11E5AA45C`、`0x11CB2ABE0`）全部通过**；结论尚未经独立复核方亲自复现；**真机实拍（`S21`–`S23`、原厂向下切帧率、默认关闭开机）待验收（`PENDING_CAPTURE`）**。
+
+### 贡献者与致谢
+- **`@yshui1`** — [`PR #5`](https://github.com/wlxz-v/latent-venus/pull/5)（合入 `c4a8bfa`；上游 [`lumix-s9-mod`](https://github.com/wlxz-v/lumix-s9-mod) `feat/gyro-ibis-logger` @ `c0e9943`，MIT）：贡献 `gyro_ibis_logger` v1.7（`B_RC33–B_RC37` / `B_RC37_EN` 逐字节集成 `S9GYRO.DAT`，并做内存隔离与默认 `MODE=OFF`）。
+- **`hesperus-emulator`** — [`hesperus-project/hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator)（`GPL-3.0-or-later`，使用版本 `v0.8.1`）：Rust 编写的 4 核 LUMIX DC-S9 硬件级仿真器，用于 `B_RC33–B_RC37` / `B_RC37_EN` 冷启、5 栏 UI 渲染、`S21`–`S23` 与 `Restore All`、以及默认关陀螺仪验证；并在 `B_RC37` 回归中捕获 `S21` 因 `C+0x5928` 瞬态写回触发的误撤防 Bug。仅在验证流程中引用/调用，不包含其源码或二进制。
+- **`@wlxz-v`** — 项目维护者：6:5 满高模式（`S21`–`S23`）、独立「陀螺仪」栏与交互优化、`RC31r` 唤醒自愈、`RC37` 原厂降帧修复、默认关闭护栏及纯英文 `B_RC37_EN`。

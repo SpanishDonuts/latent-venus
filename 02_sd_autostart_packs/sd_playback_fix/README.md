@@ -54,7 +54,7 @@ python -X utf8 "./02_sd_autostart_packs/sd_playback_fix/tests/test_sd_playback_f
 ### 验证记录
 
 - **离线 ARM64 全链彩排（`bootrehearsal` 7/7 通过）**：覆盖 V60 UHS-II 冷启预升档、闪迪 180M UHS-I 清 `bit14` 不调 IPC、已补丁幂等重跑、指纹不匹配零写入、页表指向 EEPROM 禁区 `0x40F810000` 硬拦截、`CARD_INIT=0` 安全退出。
-- **全系统 RTOS+Linux 仿真冷启验证**：在 Hesperus DC-S9 完整 4 核仿真下，经 `HOOK -> fw21-wrapper -> fw21-loader -> A:\S9AUTO.BIN` 冷启自检，CPU3 Linux 真实 `sdd.ko` 与 `dfs` 双站点成功补丁且 V60 开机直进 `tier=2 (refcnt=0)`。
+- **全系统 RTOS+Linux 仿真冷启验证**：在 [`hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator)（`GPL-3.0-or-later`）DC-S9 完整 4 核仿真下，经 `HOOK -> fw21-wrapper -> fw21-loader -> A:\S9AUTO.BIN` 冷启自检，CPU3 Linux 真实 `sdd.ko` 与 `dfs` 双站点成功补丁且 V60 开机直进 `tier=2 (refcnt=0)`。
 - **DC-S9 2.1 真机实测（2026-12-20）**：
   - **V60 UHS-II 卡**：拆电池冷启后，**第 1 次按回放即直接秒进**，后续连拍/拍完立即回放零卡顿，且在实时取景/回放切换全程维持 `tier=2 / mode=6 (UHS-II)` 满速。
   - **闪迪黑色至尊 180M（SD 5.0/6.0+ UHS-I）**：拍完按回放秒进，彻底消除 3~4 秒黑屏重挂。

@@ -56,8 +56,8 @@
 | --- | --- | --- |
 | `01_state8_base/` | Persistent State 8 flash base (one-time 8-step install, full rollback to State 0) | Offline 270/270 + 62/62; deployed on real body |
 | `02_sd_autostart_packs/prores_alli/` | Two-file SD autostart pack (`S9AUTO.BIN` + `S9PRMR.DAT`) unlocking ProRes & 43 All-Intra modes | Offline 11/11 rehearsal |
-| `02_sd_autostart_packs/sd_playback_fix/` | Single-file SD autostart pack (`S9AUTO.BIN`, `1,896 B`) fixing V60 / SanDisk 180M playback stalls | **Real-device verified 2026-12-20** |
-| `02_sd_autostart_packs/gyro_ibis_logger/` | Standalone gyro + IBIS logger pack (`S9AUTO.BIN` `1,384 B` + `S9GYRO.DAT` `33,280 B` + `S9GYRO.CFG`) | `6K30` (1.3), `6KOG` (1.5), `6K65` (1.7) **camera-tested**; also co-packaged with `B_RC37` (default `OFF`) |
+| `02_sd_autostart_packs/sd_playback_fix/` | Single-file SD autostart pack (`S9AUTO.BIN`, `1,896 B`) fixing V60 / SanDisk 180M playback stalls (`@JimiZhou`, PR #2) | **Real-device verified 2026-12-20** |
+| `02_sd_autostart_packs/gyro_ibis_logger/` | Standalone gyro + IBIS logger pack (`S9AUTO.BIN` `1,384 B` + `S9GYRO.DAT` `33,280 B` + `S9GYRO.CFG`; `@yshui1`, PR #5) | `6K30` (1.3), `6KOG` (1.5), `6K65` (1.7) **camera-tested**; also co-packaged with `B_RC37` (default `OFF`) |
 | `03_osd_firmware_pack/` | Universal 5-tab multi-language OSD (`B_RC37_EN` / `B_RC37`, 18 profiles + gyro coexistence) + fallbacks | **Unicorn + Hesperus v0.8.1 PASS**; real-camera `PENDING_CAPTURE` |
 | `04_osd_developer_docs/` | 12 mirrored upstream manuals (2026-12-16 baseline) | Reference mirror |
 | `05_android_base_flasher/` | Standalone Android USB OTG base flasher & RAM `0x9340` serial switch (`v2.2.0`, Material Design 3, Bilingual CN/EN + source) | Offline build & payload SHA-256 verified; real-phone OTG ongoing |
@@ -66,6 +66,15 @@
 - Never write the EEPROM forbidden range `0x10F810000..0x10F9163FF`.
 - Never overwrite the stock wrapper control block `0x11E5AAA00` or Service Mode non-zero range `0x11E5B4000..0x11E5B6000`.
 - Verify `DC-S9 / FW 0210` and all preflight fingerprints before writing; abort with zero writes on mismatch.
+
+## Contributors & Acknowledgements
+
+| Contributor / Project | Merged Work & Reference | Notes |
+| --- | --- | --- |
+| **`@yshui1`** | [`PR #5`](https://github.com/wlxz-v/latent-venus/pull/5) (merged at `c4a8bfa`; upstream [`lumix-s9-mod`](https://github.com/wlxz-v/lumix-s9-mod) `feat/gyro-ibis-logger` @ `c0e9943`, MIT) | Authored `02_sd_autostart_packs/gyro_ibis_logger/` v1.7 (`CHECK`/`6K30` 1.3, `6KOG` 1.5, `6K65` 1.7 camera-tested). `B_RC33–B_RC37` / `B_RC37_EN` bundle `S9GYRO.DAT` byte-exact with isolated RAM and default `MODE=OFF` |
+| **`@JimiZhou`** | [`PR #2`](https://github.com/wlxz-v/latent-venus/pull/2) (`5745124`, merged by **`@scope-mobile`** at `4fd6f1d`) | Authored `02_sd_autostart_packs/sd_playback_fix/` (`S9AUTO.BIN`, `1,896 B`), eliminating V60 / SanDisk 180M playback stalls and enabling boot-time UHS-II for V60 |
+| **`hesperus-emulator`** | [`hesperus-project/hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator) (`GPL-3.0-or-later`, used at `v0.8.1`) | Special thanks to `hesperus-project` for the open-source Rust LUMIX DC-S9 hardware-level emulator (3-core RTOS + 1-core Linux 4.19). Used for `sd_playback_fix` cold-boot testing and `B_RC33–B_RC37` / `B_RC37_EN` verification (including catching the `S21` transient `C+0x5928` false-disarm bug during `B_RC37` QA). This repository only cites/invokes it externally and ships none of its source or binaries |
+| **`@wlxz-v`** | Project maintainer | State 8 persistent base, `prores_alli`, `B_RC26–B_RC37` / `B_RC37_EN` (6:5 full-height modes, dedicated `GYRO` tab, `RC31r` wake self-heal, `RC37` downward-fps fix & default-OFF guard), and Android Base Flasher `v2.2.0` |
 
 ## Portability
 No absolute paths are used anywhere in this repository. All links and commands are relative to the repository root.

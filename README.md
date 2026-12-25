@@ -102,8 +102,8 @@ latent-venus/                              [根目录：总项目]
 | --- | --- | --- |
 | `01_state8_base/` | State 8 Flash 持久化底座（8 步刷写、断点续传、完整卸载回 State 0） | 离线 270/270 + 62/62；已上机部署 |
 | `02_sd_autostart_packs/prores_alli/` | 独立双文件自启包（ProRes + 43 项 All-Intra） | 离线 11/11 彩排通过 |
-| `02_sd_autostart_packs/sd_playback_fix/` | 独立单文件自启包（`S9AUTO.BIN` `1,896 B`，修复高速卡回放黑屏卡顿） | **2026-12-20 真机已验证** |
-| `02_sd_autostart_packs/gyro_ibis_logger/` | 独立陀螺仪 + IBIS 记录包 v1.7（`1,384 B` + `33,280 B` + CFG） | `6K30` (1.3)、`6KOG` (1.5)、`6K65` (1.7) **已上机**；已并入 `B_RC37` 共存（默认 `OFF`） |
+| `02_sd_autostart_packs/sd_playback_fix/` | 独立单文件自启包（`S9AUTO.BIN` `1,896 B`，修复高速卡回放黑屏卡顿；@JimiZhou · PR #2） | **2026-12-20 真机已验证** |
+| `02_sd_autostart_packs/gyro_ibis_logger/` | 独立陀螺仪 + IBIS 记录包 v1.7（`1,384 B` + `33,280 B` + CFG；@yshui1 · PR #5） | `6K30` (1.3)、`6KOG` (1.5)、`6K65` (1.7) **已上机**；已并入 `B_RC37` 共存（默认 `OFF`） |
 | `03_osd_firmware_pack/` | 通用 5 栏多语言 OSD（`B_RC37_EN` / `B_RC37`，18 档 + 陀螺仪共存） | **Unicorn + Hesperus v0.8.1 PASS**；真机 `PENDING_CAPTURE` |
 | `04_osd_developer_docs/` | 12 份开发者手册（2026-12-16 基线镜像） | 参考镜像 |
 | `05_android_base_flasher/` | Android 手机端底座刷写与串口开关 App（`v2.2.0`，Material Design 3，中英双语，含源码） | 离线构建与载荷 SHA-256 校验通过；真机 OTG 持续适配中 |
@@ -113,6 +113,15 @@ latent-venus/                              [根目录：总项目]
 - 严禁写入 EEPROM 禁区 `0x10F810000..0x10F9163FF`（所有补丁站点已自动校验隔离）。
 - 严禁覆写原厂 wrapper 控制块 `0x11E5AAA00` 及服务模式非零区 `0x11E5B4000..0x11E5B6000`。
 - 写入前校验 `DC-S9 / FW 0210` 指纹与全站点预检；任何不符零字节写入并安全退出。
+
+### 贡献者与致谢
+
+| 贡献者 / 项目 | 内容与引用 | 说明 |
+| --- | --- | --- |
+| **`@yshui1`** | [`PR #5`](https://github.com/wlxz-v/latent-venus/pull/5)（合入 `c4a8bfa`；上游 [`lumix-s9-mod`](https://github.com/wlxz-v/lumix-s9-mod) `feat/gyro-ibis-logger` @ `c0e9943`，MIT） | 贡献 `02_sd_autostart_packs/gyro_ibis_logger/` v1.7（`CHECK`/`6K30` 1.3、`6KOG` 1.5、`6K65` 1.7 已上机）；`B_RC33–B_RC37` / `B_RC37_EN` 已逐字节集成 `S9GYRO.DAT` 并提供内存隔离与默认 `MODE=OFF` |
+| **`@JimiZhou`** | [`PR #2`](https://github.com/wlxz-v/latent-venus/pull/2)（`5745124`，由 **`@scope-mobile`** 于 `4fd6f1d` 合并） | 贡献 `02_sd_autostart_packs/sd_playback_fix/`（`S9AUTO.BIN` `1,896 B`），修复 V60 / 闪迪 180M 等高速卡回放黑屏卡顿并实现 V60 开机直进 UHS-II |
+| **`hesperus-emulator`** | [`hesperus-project/hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator)（`GPL-3.0-or-later`，验证版本 `v0.8.1`） | 特别感谢 `hesperus-project` 开源的 Rust 版 LUMIX DC-S9 硬件级仿真器（3 核 RTOS + 1 核 Linux 4.19）。用于 `sd_playback_fix` 冷启仿真与 `B_RC33–B_RC37` / `B_RC37_EN` 离线验证（并在 `B_RC37` 回归中捕获 `S21` 因 `C+0x5928` 瞬态写回触发的误撤防 Bug）。本仓库仅在验证流程中引用/调用，不包含其源码或二进制 |
+| **`@wlxz-v`** | 项目维护者 | 负责 State 8 持久化底座、`prores_alli`、`B_RC26–B_RC37` / `B_RC37_EN`（6:5 满高模式、独立 `GYRO` 栏、`RC31r` 唤醒自愈、`RC37` 原厂降帧修复与默认关闭护栏）及 Android Base Flasher `v2.2.0` |
 
 ---
 
@@ -124,4 +133,5 @@ See the standalone English overview in **[README_EN.md](README_EN.md)** and the 
 - **Latest Chinese UI (`B_RC37`, 18 profiles, 5 tabs)**: [`03_osd_firmware_pack/S9_0210_B_RC37.zip`](03_osd_firmware_pack/S9_0210_B_RC37.zip) (`47,066 B`, SHA-256 `a1ea2aca74a8feedafdc21d944ac9cbaa650b8264b51367a5361c0036eeee7d0`)
 - **Android Base Flasher App (`v2.2.0`, Bilingual CN/EN, Material Design 3)**: [`05_android_base_flasher/LatentVenus-BaseFlasher-2.2.0.apk`](05_android_base_flasher/LatentVenus-BaseFlasher-2.2.0.apk) (`118,179 B`, SHA-256 `d048555b33d204dde5bdafe3e764e56204ace077af59cf793d18086f0601faa9`) — USB OTG serial switch (`0x9340` ON/OFF) & State 8 base flash/restore ([docs](05_android_base_flasher/README.md)).
 - **Verification**: `OFFLINE_UNIT_UNICORN: PASS` · `HESPERUS_EMU_PASS` (2 emulator-only snapshot shims) · real-camera `PENDING_CAPTURE`.
+- **Contributors & Acknowledgements**: `@yshui1` ([PR #5](https://github.com/wlxz-v/latent-venus/pull/5) `gyro_ibis_logger` v1.7, MIT), `@JimiZhou` ([PR #2](https://github.com/wlxz-v/latent-venus/pull/2) `sd_playback_fix`, merged by `@scope-mobile`), and [`hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator) (`v0.8.1`, `GPL-3.0-or-later`) — see [README_EN.md#contributors--acknowledgements](README_EN.md#contributors--acknowledgements).
 - **Portability**: zero absolute paths anywhere in this repository.
