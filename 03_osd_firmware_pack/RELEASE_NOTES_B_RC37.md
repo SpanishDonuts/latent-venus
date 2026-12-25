@@ -55,6 +55,7 @@ Extract **one** language archive and copy all **6 files** to the SD card root:
 
 ### Contributors & Acknowledgements
 - **`@yshui1`** — [`PR #5`](https://github.com/wlxz-v/latent-venus/pull/5) (merged at `c4a8bfa`; upstream [`lumix-s9-mod`](https://github.com/wlxz-v/lumix-s9-mod) `feat/gyro-ibis-logger` @ `c0e9943`, MIT): authored `gyro_ibis_logger` v1.7 (`S9GYRO.DAT` bundled byte-exact in `B_RC33–B_RC37` / `B_RC37_EN` with RAM isolation and default `MODE=OFF`).
+- **`@blink1xxxx1`** — [`lumix-s9-mod` PR #4](https://github.com/wlxz-v/lumix-s9-mod/pull/4) (head `eed6470`, `still_master_leica_v2_1.json`): authored **true 14-bit RAW photo readout** (`S14_raw14bit_photo`, 4 qwords, camera-verified `PASS_SENSOR_PATH_14BIT`); bundled in `S9MOD.PKG` as `S18` (`0x0112`, `QUALITY → RAW14bit`).
 - **`hesperus-emulator`** — [`hesperus-project/hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator) (`GPL-3.0-or-later`, version `v0.8.1`): Rust hardware-level 4-core LUMIX DC-S9 emulator used to verify `B_RC33–B_RC37` / `B_RC37_EN` cold-boot, 5-tab UI rendering, `S21`–`S23` & `Restore All`, and gyro default-OFF; caught the `S21` transient `C+0x5928` false-disarm bug during `B_RC37` QA. Referenced externally only (no source or binaries bundled).
 - **`@wlxz-v`** — project maintainer: 6:5 modes (`S21`–`S23`), dedicated `GYRO` tab & UX redesign, `RC31r` wake self-heal, `RC37` downward-fps fix, default-OFF guard, and pure-ASCII `B_RC37_EN`.
 
@@ -87,5 +88,6 @@ Extract **one** language archive and copy all **6 files** to the SD card root:
 
 ### 贡献者与致谢
 - **`@yshui1`** — [`PR #5`](https://github.com/wlxz-v/latent-venus/pull/5)（合入 `c4a8bfa`；上游 [`lumix-s9-mod`](https://github.com/wlxz-v/lumix-s9-mod) `feat/gyro-ibis-logger` @ `c0e9943`，MIT）：贡献 `gyro_ibis_logger` v1.7（`B_RC33–B_RC37` / `B_RC37_EN` 逐字节集成 `S9GYRO.DAT`，并做内存隔离与默认 `MODE=OFF`）。
+- **`@blink1xxxx1`** — [`lumix-s9-mod` PR #4](https://github.com/wlxz-v/lumix-s9-mod/pull/4)（head `eed6470`，`still_master_leica_v2_1.json`）：贡献**真 14-bit RAW 静态读出**（`S14_raw14bit_photo`，4 qwords，真机 `PASS_SENSOR_PATH_14BIT`）；并入 `S9MOD.PKG` 作为 `S18`（`0x0112`，`画质解锁 → RAW14bit`）。
 - **`hesperus-emulator`** — [`hesperus-project/hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator)（`GPL-3.0-or-later`，使用版本 `v0.8.1`）：Rust 编写的 4 核 LUMIX DC-S9 硬件级仿真器，用于 `B_RC33–B_RC37` / `B_RC37_EN` 冷启、5 栏 UI 渲染、`S21`–`S23` 与 `Restore All`、以及默认关陀螺仪验证；并在 `B_RC37` 回归中捕获 `S21` 因 `C+0x5928` 瞬态写回触发的误撤防 Bug。仅在验证流程中引用/调用，不包含其源码或二进制。
 - **`@wlxz-v`** — 项目维护者：6:5 满高模式（`S21`–`S23`）、独立「陀螺仪」栏与交互优化、`RC31r` 唤醒自愈、`RC37` 原厂降帧修复、默认关闭护栏及纯英文 `B_RC37_EN`。

@@ -32,7 +32,7 @@
 
 - **`RC31 → RC37` 完整发布说明**：[RELEASE_NOTES_B_RC37.md](RELEASE_NOTES_B_RC37.md)
 - **SHA-256 清单**：[S9_0210_B_RC37_EN.json](S9_0210_B_RC37_EN.json)（EN） · [S9_0210_B_RC37.json](S9_0210_B_RC37.json)（CN）
-- **贡献者与致谢**：陀螺仪记录器 `gyro_ibis_logger` v1.7 由 **`@yshui1`** 通过 [PR #5](https://github.com/wlxz-v/latent-venus/pull/5)（MIT，`c4a8bfa`）贡献；离线全系统仿真验证使用 [`hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator)（`v0.8.1`，`GPL-3.0-or-later`）。
+- **贡献者与致谢**：陀螺仪记录器 `gyro_ibis_logger` v1.7 由 **`@yshui1`** 通过 [PR #5](https://github.com/wlxz-v/latent-venus/pull/5)（MIT，`c4a8bfa`）贡献；**真 14-bit RAW 静态读出（`S18` / `S14_raw14bit_photo`）**由 **`@blink1xxxx1`** 通过 [`lumix-s9-mod` PR #4](https://github.com/wlxz-v/lumix-s9-mod/pull/4)（`eed6470`）贡献；离线全系统仿真验证使用 [`hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator)（`v0.8.1`，`GPL-3.0-or-later`）。
 
 ![B_RC37_EN 英文界面 Hesperus 验证](previews/RC37_EN_verify.png)
 ![B_RC37 中文界面 Hesperus 验证](previews/RC37_verify.png)
@@ -60,5 +60,6 @@
 
 ### Contributors & Acknowledgements
 - **`@yshui1`** — [PR #5](https://github.com/wlxz-v/latent-venus/pull/5) (`c4a8bfa`, MIT): `gyro_ibis_logger` v1.7 (`S9GYRO.DAT` bundled byte-exact with RAM isolation & default `MODE=OFF`).
+- **`@blink1xxxx1`** — [`lumix-s9-mod` PR #4](https://github.com/wlxz-v/lumix-s9-mod/pull/4) (`eed6470`): **true 14-bit RAW photo readout** (`S14_raw14bit_photo`, bundled in `S9MOD.PKG` as `S18` / `0x0112`).
 - **`hesperus-emulator`** — [`hesperus-project/hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator) (`v0.8.1`, `GPL-3.0-or-later`): 4-core DC-S9 emulator used for offline boot, UI, `S21`–`S23`, `Restore All`, and `B_RC37` regression verification.
 - **`@wlxz-v`** — maintainer: 6:5 modes, `GYRO` tab, `RC31r` wake self-heal, `RC37` downward-fps fix & `B_RC37_EN`.
