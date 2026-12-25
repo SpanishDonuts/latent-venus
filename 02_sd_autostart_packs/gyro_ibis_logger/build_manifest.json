@@ -1,0 +1,470 @@
+{
+  "pack": "gyro_ibis_logger",
+  "version": "1.7",
+  "target_firmware": "DC-S9 FW 0210",
+  "camera_tested": true,
+  "camera_tested_modes": [
+    "6K65"
+  ],
+  "camera_tested_before": [
+    {
+      "version": "1.6",
+      "modes": [
+        "6K65"
+      ]
+    },
+    {
+      "version": "1.5",
+      "modes": [
+        "6KOG"
+      ]
+    },
+    {
+      "version": "1.3",
+      "modes": [
+        "CHECK",
+        "6K30"
+      ]
+    }
+  ],
+  "upstream": {
+    "repository": "lumix-s9-mod",
+    "branch": "feat/gyro-ibis-logger",
+    "commit": "c0e9943e003be90adfa89f112d0ef4a3f6553fd6",
+    "path": "experimental_gyro_untested",
+    "license": "MIT",
+    "note": "files: sha256 with LF line ends, copied unchanged",
+    "files": {
+      "gyro_logger.py": "fe5e799233f7f23ec5c2aa05a5fe6af8ad4d26094fdccf54b7cd8998d1a1d0c6",
+      "camera_probe.py": "2b10f28f15f1cb055ad5b1eda4c4c0b7c8fcce49029dabd9287c0bdd09e47c77",
+      "full_batch_probe.py": "f1c7ee0fed2a09bebc6ce3fd0433b1119ce56f15eaafc9a9d327689c1de34064",
+      "highrate_bis_probe.py": "b70c917f01f2a2f8eb633ec8a63464339ec272795a7b735a175ec3d0b3b6e059",
+      "LICENSE": "088ec66ecf034d23082922c2ac55ea4901593d6c3416983d1b7d60ee066ed7bf"
+    },
+    "blobs": {
+      "logger_code": {
+        "size": 3488,
+        "sha256": "e0cf236d0afa9dde890e182cc417830bb3ca20a8f5448b324781b536f2cb72dc"
+      },
+      "bootstrap_code": {
+        "size": 32,
+        "sha256": "4a3f96942b8c3b892422bc9c6db0b6ce4053f3dcc7c6494fb6d195693065da55"
+      }
+    }
+  },
+  "sd_root_files": {
+    "S9AUTO.BIN": {
+      "size": 1384,
+      "sha256": "5454349807bf2323395db428d736cc2a8562663e24c86b30e14d6204fa012e9a"
+    },
+    "S9GYRO.DAT": {
+      "size": 33280,
+      "sha256": "88c685ce8fb43d7a4313fbf2094ee15f6c5aa2b532b662599ddf9eb479e07028"
+    },
+    "S9GYRO.CFG": {
+      "size": 709,
+      "sha256": "3f7537420afa38b38944fffe2f744ad0c88d836cfbae8d40d6da5291873a41d4"
+    }
+  },
+  "s9auto": {
+    "body_size": 1368,
+    "max_body_size": 1409,
+    "fnv1a32": "0xB9CFCC50"
+  },
+  "segments": [
+    {
+      "name": "supervisor",
+      "address": "0x11E5BF000",
+      "size": 3756,
+      "sha256": "c08e52c36bcca35f8fdfecdb33b06d96c81d547a5107bfed36625a24cd7be40d",
+      "in_check_mode": true
+    },
+    {
+      "name": "bootstrap",
+      "address": "0x11E5B6000",
+      "size": 32,
+      "sha256": "4a3f96942b8c3b892422bc9c6db0b6ce4053f3dcc7c6494fb6d195693065da55",
+      "in_check_mode": false
+    },
+    {
+      "name": "logger",
+      "address": "0x11E5B6800",
+      "size": 3488,
+      "sha256": "86b316cc998c30a90b1ea1808aebe802696f3143a13d9b0578f5b4eb389db18c",
+      "in_check_mode": false
+    },
+    {
+      "name": "control",
+      "address": "0x11E5C0000",
+      "size": 4096,
+      "sha256": "5608144d4b436c0d6130eced5652393616fd846a2c1339d2f696c89057f38c84",
+      "in_check_mode": false
+    },
+    {
+      "name": "modes",
+      "address": "0x11E671000",
+      "size": 15360,
+      "sha256": "d8b66c0c0dd2b8a1f48d15ea6a59f5e4da222ff6ed39649ddcd8c7e27c33c517",
+      "in_check_mode": false
+    },
+    {
+      "name": "extension",
+      "address": "0x11E674C00",
+      "size": 2752,
+      "sha256": "b1e689ea9b97f39802ea7ba028eaef211b9f674ac97b481741e086e421215471",
+      "in_check_mode": false
+    },
+    {
+      "name": "tiles",
+      "address": "0x11E675FC0",
+      "size": 64,
+      "sha256": "b6b574eed8c60a622297290dacb640a2c92a1bca99d87bc13b05f2d8e6c46665",
+      "in_check_mode": false
+    }
+  ],
+  "logger_change": {
+    "address": "0x11E5B6A54",
+    "original": "0xB9402E84",
+    "new": "0x1402F86E",
+    "effect": "a clip that gets a JSONL gets no GCSV and IBS"
+  },
+  "hooks": [
+    {
+      "name": "scheduler",
+      "address": "0x11CAABE30",
+      "original": "0xB0000014A9BB53F3",
+      "armed": "0xB0000014146C4C75"
+    },
+    {
+      "name": "live",
+      "address": "0x11C43D3F0",
+      "original": "0xF942642890000001",
+      "armed": "0xF94264281485E739"
+    },
+    {
+      "name": "frame",
+      "address": "0x11EE2AEF0",
+      "original": "0xAA0003F3A9BC53F3",
+      "armed": "0xAA0003F317DE5046"
+    }
+  ],
+  "memory": {
+    "region": [
+      "0x11E5B6000",
+      "0x11E676000"
+    ],
+    "state": "0x11E5B7600",
+    "capacity_seconds": {
+      "with_ibis": 144,
+      "gcsv_only": 240
+    }
+  },
+  "firmware_words": [
+    {
+      "address": "0x11C873F00",
+      "value": "0xD10883FF"
+    },
+    {
+      "address": "0x11C873F20",
+      "value": "0x52800A00"
+    },
+    {
+      "address": "0x11C9E6D90",
+      "value": "0x97FCC734"
+    },
+    {
+      "address": "0x11CB246C0",
+      "value": "0x97FFFE2C"
+    },
+    {
+      "address": "0x11CB246D8",
+      "value": "0x97FFFD46"
+    },
+    {
+      "address": "0x11CB246E4",
+      "value": "0x97FFFE13"
+    }
+  ],
+  "video_4KOG60": {
+    "camera_tested": false,
+    "writes_jsonl": false,
+    "sensor_timing_measured": false,
+    "firmware_words": [
+      {
+        "address": "0x11CA8E130",
+        "stock": "0x5280F000B9000420",
+        "new": "0x5280CA80B9000420"
+      },
+      {
+        "address": "0x11D55F448",
+        "stock": "0x23C3460000000000",
+        "new": "0x0BEBC20000000000"
+      },
+      {
+        "address": "0x11D55F450",
+        "stock": "0x00000000000927C0",
+        "new": "0x0000000000030D40"
+      },
+      {
+        "address": "0x11D55F4A8",
+        "stock": "0x2FAF080000000000",
+        "new": "0x0BEBC20000000000"
+      },
+      {
+        "address": "0x11D55F4B0",
+        "stock": "0x00000000000C3500",
+        "new": "0x0000000000030D40"
+      },
+      {
+        "address": "0x11D55F688",
+        "stock": "0x23C3460000000000",
+        "new": "0x0BEBC20000000000"
+      },
+      {
+        "address": "0x11D55F690",
+        "stock": "0x00000000000927C0",
+        "new": "0x0000000000030D40"
+      },
+      {
+        "address": "0x11D55F6E8",
+        "stock": "0x2FAF080000000000",
+        "new": "0x0BEBC20000000000"
+      },
+      {
+        "address": "0x11D55F6F0",
+        "stock": "0x00000000000C3500",
+        "new": "0x0000000000030D40"
+      },
+      {
+        "address": "0x11D55FAA8",
+        "stock": "0x23C3460000000000",
+        "new": "0x0BEBC20000000000"
+      },
+      {
+        "address": "0x11D55FAB0",
+        "stock": "0x00000000000927C0",
+        "new": "0x0000000000030D40"
+      },
+      {
+        "address": "0x11D55FB08",
+        "stock": "0x2FAF080000000000",
+        "new": "0x0BEBC20000000000"
+      },
+      {
+        "address": "0x11D55FB10",
+        "stock": "0x00000000000C3500",
+        "new": "0x0000000000030D40"
+      },
+      {
+        "address": "0x11D5605E8",
+        "stock": "0x23C3460000000000",
+        "new": "0x0BEBC20000000000"
+      },
+      {
+        "address": "0x11D5605F0",
+        "stock": "0x00000000000927C0",
+        "new": "0x0000000000030D40"
+      },
+      {
+        "address": "0x11D560648",
+        "stock": "0x2FAF080000000000",
+        "new": "0x0BEBC20000000000"
+      },
+      {
+        "address": "0x11D560650",
+        "stock": "0x00000000000C3500",
+        "new": "0x0000000000030D40"
+      },
+      {
+        "address": "0x11E3CD9E0",
+        "stock": "0x0000000E00000008",
+        "new": "0x0000000800000008"
+      },
+      {
+        "address": "0x11E3CD9E8",
+        "stock": "0x0000000E0000000E",
+        "new": "0x0000000800000008"
+      },
+      {
+        "address": "0x11E3CD9F0",
+        "stock": "0x000000010000000E",
+        "new": "0x0000000100000008"
+      },
+      {
+        "address": "0x11E3CDAB0",
+        "stock": "0x0000000E0000FFFF",
+        "new": "0x000000080000FFFF"
+      },
+      {
+        "address": "0x11E3CDAB8",
+        "stock": "0x0000000E0000000E",
+        "new": "0x0000000800000008"
+      },
+      {
+        "address": "0x11E3CDAC0",
+        "stock": "0x0000000D0000000E",
+        "new": "0x0000000D00000008"
+      },
+      {
+        "address": "0x11E3D78F0",
+        "stock": "0x00000D2800001770",
+        "new": "0x00000F8000001740"
+      },
+      {
+        "address": "0x11E3D7958",
+        "stock": "0x00000A6000000F90",
+        "new": "0x00000F8000001740"
+      },
+      {
+        "address": "0x11E3D7960",
+        "stock": "0x000008C000000F90",
+        "new": "0x00000F8000001740"
+      },
+      {
+        "address": "0x11E3D7998",
+        "stock": "0x00000D2800001770",
+        "new": "0x00000F8000001740"
+      },
+      {
+        "address": "0x11E3D79D0",
+        "stock": "0x00000D2800001770",
+        "new": "0x00000F8000001740"
+      },
+      {
+        "address": "0x11E3D7A00",
+        "stock": "0x00000A6000000F90",
+        "new": "0x00000F8000001740"
+      },
+      {
+        "address": "0x11E3D7A08",
+        "stock": "0x000008C000000F90",
+        "new": "0x00000F8000001740"
+      },
+      {
+        "address": "0x11E3D7A78",
+        "stock": "0x00000D2800001770",
+        "new": "0x00000F8000001740"
+      }
+    ]
+  },
+  "video_6K65": {
+    "camera_tested": true,
+    "camera_tested_rates_with_logger": [
+      "29.97"
+    ],
+    "writes_jsonl": true,
+    "tile_columns_address": "0x11E675FC0",
+    "firmware_words": [
+      {
+        "address": "0x11C7844F0",
+        "stock": "0xB90000205282E800",
+        "new": "0xB900002052825400"
+      },
+      {
+        "address": "0x11CA8E048",
+        "stock": "0x5282E80014091A5E",
+        "new": "0x5282540014091A5E"
+      },
+      {
+        "address": "0x11CA8E058",
+        "stock": "0x5280CA80B9000420",
+        "new": "0x5280A200B9000420"
+      },
+      {
+        "address": "0x11D568F00",
+        "stock": "0x0000174000000190",
+        "new": "0x000012A000000190"
+      },
+      {
+        "address": "0x11D568F48",
+        "stock": "0x0000B4300000007C",
+        "new": "0x000090580000007C"
+      },
+      {
+        "address": "0x11D568F60",
+        "stock": "0x0000174000000190",
+        "new": "0x000012A000000190"
+      },
+      {
+        "address": "0x11D568FA8",
+        "stock": "0x0000B4300000007C",
+        "new": "0x000090580000007C"
+      },
+      {
+        "address": "0x11D568FC0",
+        "stock": "0x0000174000000190",
+        "new": "0x000012A000000190"
+      },
+      {
+        "address": "0x11D569008",
+        "stock": "0x0000B4300000007C",
+        "new": "0x000090580000007C"
+      },
+      {
+        "address": "0x11D569020",
+        "stock": "0x0000174000000190",
+        "new": "0x000012A000000190"
+      },
+      {
+        "address": "0x11D569068",
+        "stock": "0x0000B4300000007C",
+        "new": "0x000090580000007C"
+      },
+      {
+        "address": "0x11D627E18",
+        "stock": "0x000000011D62E426",
+        "new": "0x000000011E675FC0"
+      },
+      {
+        "address": "0x11D631800",
+        "stock": "0x00000F8000000C00",
+        "new": "0x00000F8000000960"
+      },
+      {
+        "address": "0x11D631808",
+        "stock": "0x00000F8000001740",
+        "new": "0x00000F80000012A0"
+      },
+      {
+        "address": "0x11D631820",
+        "stock": "0x0000000000000C00",
+        "new": "0x0000000000000960"
+      },
+      {
+        "address": "0x11D631828",
+        "stock": "0x00000F8000000B40",
+        "new": "0x00000F8000000940"
+      },
+      {
+        "address": "0x11D631830",
+        "stock": "0x00000F8000001740",
+        "new": "0x00000F80000012A0"
+      },
+      {
+        "address": "0x11D632E60",
+        "stock": "0x00000F8000000C00",
+        "new": "0x00000F8000000960"
+      },
+      {
+        "address": "0x11D632E68",
+        "stock": "0x00000F8000000B40",
+        "new": "0x00000F8000000940"
+      },
+      {
+        "address": "0x11E3D7A38",
+        "stock": "0x00000F8000001740",
+        "new": "0x00000F80000012A0"
+      }
+    ]
+  },
+  "modes": {
+    "CHECK": 0,
+    "GCSV": 1,
+    "6K30": 2,
+    "4K24": 3,
+    "AUTO": 4,
+    "4KOG60": 5,
+    "6KOG": 6,
+    "6K65": 7
+  }
+}

@@ -34,6 +34,10 @@ latent-venus/                              [根目录：总项目]
 │   └── s9.py                              CLI 入口（hookcheck 等）
 ├── 02_sd_autostart_packs/                 [② SD 卡功能自启包总目录]
 │   ├── README.md                          功能包索引与三级功能包开发规范
+│   ├── gyro_ibis_logger/                  [陀螺仪 + IBIS 记录自启包，6K30 已上机]
+│   │   ├── README.md                      使用说明、上机测试步骤、恢复方法
+│   │   ├── build_manifest.json            构建清单、上游提交与 SHA-256
+│   │   └── sd_root/                       S9AUTO.BIN (1,380 B) + S9GYRO.DAT (31,744 B) + S9GYRO.CFG
 │   ├── prores_alli/                       [ProRes + All-Intra 双文件自启包]
 │   │   ├── README.md                      使用说明、字节规格、离线彩排结果
 │   │   ├── build_manifest.json            构建清单与全部 17 站点地址映射
@@ -71,6 +75,7 @@ latent-venus/                              [根目录：总项目]
    功能补丁留在 SD 卡根目录，随插随用、随拔失效，无需反复擦写 Flash：
    - [prores_alli](02_sd_autostart_packs/prores_alli/README.md)：`S9AUTO.BIN`（1,520 B）+ `S9PRMR.DAT`（2,928 B）双文件包，解锁 ProRes 与 43 项 All-Intra 录像档位。
    - [sd_playback_fix](02_sd_autostart_packs/sd_playback_fix/README.md)：`S9AUTO.BIN`（1,896 B）单文件包，修复 V60 UHS-II / 闪迪 180M 等高速卡拍完回放黑屏卡顿 3~4 秒与冷启首次回放慢（**2026-12-20 DC-S9 2.1 真机已验证**）。
+   - [gyro_ibis_logger](02_sd_autostart_packs/gyro_ibis_logger/README.md)：开机安装陀螺仪 + IBIS 记录器，每条视频旁生成 Gyroflow 文件；默认只做内存检查（**真机已验证：内存检查与 `6K30`（1.3 版）、`6KOG` 6K 全开门 29.97p / 23.98p（1.5 版）与 `6K65` 6K 全高 6:5 29.97p（当前 1.7 版，2026-12-23）；其他模式仅离线测试，包括 4K 全开门 59.94p `4KOG60`**）。不可与其他自启包或 OSD 同卡。
 3. **通用多语言 OSD 扩展菜单固件包（[03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md)）**
    当前最新双语言完整包为 **`B_RC31` / `B_RC31_EN`**（均为 15 档，共享 `RC30-stock` `S9MOD.PKG`，完整包含 **`RC27 → RC31` 全部修复与 ARRI LogC3 原生菜单整合**）；旧版 `B_RC27` / `B_RC27_EN`（13 档）保留作回退——不写机身 Flash，不同版本与独立自启包切勿混用：
    - **英文最新包（`B_RC31_EN`，15 档）**：[S9_0210_B_RC31_EN.zip](03_osd_firmware_pack/S9_0210_B_RC31_EN.zip)（`36,312 B`，`S9CORE.BIN` `49,512 B`，纯 ASCII，软余量 `3,736 B` / 硬余量 `16,024 B`，SHA-256 `b3fd5524…d7bea298`）
@@ -150,6 +155,7 @@ python -X utf8 "./01_state8_base/tools/selftest_base.py"
 python -X utf8 "./02_sd_autostart_packs/prores_alli/src/build_pack.py"
 python -X utf8 "./02_sd_autostart_packs/prores_alli/tests/test_prores_alli_pack.py"
 python -X utf8 "./02_sd_autostart_packs/sd_playback_fix/tests/test_sd_playback_fix_pack.py"
+python -X utf8 "./02_sd_autostart_packs/gyro_ibis_logger/tests/test_gyro_ibis_logger_pack.py"
 ```
 
 #### 3. 部署通用多语言 OSD 固件包（`B_RC27`，手动）
@@ -214,6 +220,10 @@ latent-venus/                              [Repository root]
 │   └── s9.py                              CLI entry (hookcheck)
 ├── 02_sd_autostart_packs/                 [2. Standalone SD-card autostart packs]
 │   ├── README.md                          Pack index and third-level pack specification
+│   ├── gyro_ibis_logger/                  [Gyro + IBIS logger pack, 6K30 camera-tested]
+│   │   ├── README.md                      Usage, camera test plan, recovery
+│   │   ├── build_manifest.json            Build manifest, pinned upstream commit and SHA-256
+│   │   └── sd_root/                       S9AUTO.BIN (1,380 B) + S9GYRO.DAT (31,744 B) + S9GYRO.CFG
 │   ├── prores_alli/                       [ProRes + All-Intra two-file pack]
 │   │   ├── README.md                      Usage, byte layout, offline rehearsal results
 │   │   ├── build_manifest.json            Build manifest and all 17 patch-site addresses
@@ -244,6 +254,7 @@ latent-venus/                              [Repository root]
 2. **Standalone SD-card autostart packs ([02_sd_autostart_packs/README.md](02_sd_autostart_packs/README.md))** — feature patches live in the SD card root: insert to enable, remove to disable, with no repeated flash writes:
    - [prores_alli](02_sd_autostart_packs/prores_alli/README.md): two-file pack (`S9AUTO.BIN` 1,520 B + `S9PRMR.DAT` 2,928 B) unlocking ProRes and 43 All-Intra video modes.
    - [sd_playback_fix](02_sd_autostart_packs/sd_playback_fix/README.md): single-file pack (`S9AUTO.BIN` 1,896 B) eliminating the 3–4 s black-screen playback stall on V60 UHS-II / SanDisk 180M UHS-I cards (**real-device verified on DC-S9 FW 2.1 on 2026-12-20**).
+   - [gyro_ibis_logger](02_sd_autostart_packs/gyro_ibis_logger/README.md): installs the gyro + IBIS logger at power-on and writes Gyroflow files next to each clip; by default it only runs a memory check (**camera-tested: memory check and `6K30` with version 1.3, `6KOG`, 6K open gate 29.97p / 23.98p, with 1.5, and `6K65`, 6K full height 6:5 at 29.97p, with the current version 1.7 on 2026-12-23; other modes, including `4KOG60` for 4K open gate 59.94p, offline tests only**). Cannot share a card with the other packs or the OSD.
 3. **Universal multi-language OSD extended-menu firmware pack ([03_osd_firmware_pack/README.md](03_osd_firmware_pack/README.md))** — **`B_RC27`** (**removed `3K 16:9 120p` / `0x010F` due to intermittent recording freeze**) ships the same extended OSD engine and `S9MOD.PKG` / `S9AUTO.BIN` / `S9MOD.CFG` payloads across languages; **pick your preferred language archive and copy its 4 files to the SD card root** (zero Flash writes; never mix language packs or standalone packs):
    - **English UI**: [S9_0210_B_RC27_EN.zip](03_osd_firmware_pack/S9_0210_B_RC27_EN.zip) (`37,267 B`, `S9CORE.BIN` `53,124 B`, `124 B` soft / `12,412 B` hard headroom, pure-ASCII string pool, SHA-256 `07084773…15d81c8`).
    - **Chinese UI**: [S9_0210_B_RC27.zip](03_osd_firmware_pack/S9_0210_B_RC27.zip) (`37,145 B`, `S9CORE.BIN` `53,148 B`, `100 B` soft / `12,388 B` hard headroom, SHA-256 `33fc08bb…d443794`).
@@ -296,6 +307,7 @@ python -X utf8 "./01_state8_base/tools/selftest_base.py"
 python -X utf8 "./02_sd_autostart_packs/prores_alli/src/build_pack.py"
 python -X utf8 "./02_sd_autostart_packs/prores_alli/tests/test_prores_alli_pack.py"
 python -X utf8 "./02_sd_autostart_packs/sd_playback_fix/tests/test_sd_playback_fix_pack.py"
+python -X utf8 "./02_sd_autostart_packs/gyro_ibis_logger/tests/test_gyro_ibis_logger_pack.py"
 ```
 
 #### 3. Deploy the universal multi-language OSD pack (`B_RC27`, manual)
