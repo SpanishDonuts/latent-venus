@@ -16,6 +16,7 @@
 | Release | Summary |
 | --- | --- |
 | **`B_RC31` / `B_RC31_EN`** | Fixed ARRI LogC3 turn-OFF in the OSD (`__ps_desc_match_at` allows runtime `byte +2 ∈ {1,2,4}` on 16B-aligned Photo Style descriptors). |
+| **`RC31r`** | **Wake stability & hook self-heal**: marks stale warm-reset BL hook (`hook_on=2`) for worker self-heal rewrite (falling back to direct key-packet read until confirmed valid), stops swallowing `BACK`/`Q` while the OSD is open (prevents double-tap false triggers), arms `WAKE_ARMED=1` immediately when no keys are pending drain, adds a 2-tick display commit guard, records `M3_PLANE_LAST` diagnostics, and handles 4-state dirty/half-applied profiles by restoring stock before replay (`__m3_resume_saved`) or prechecked forced reapply (`__m3_toggle_standalone`). |
 | **`B_RC33`** | Added **3 experimental 6:5 full-height video modes** (`S21 4.6K 1x1 30p`, `S22 2.3K 2x2 100p PAL`, `S23 1.5K 3x3 120p`; `15 → 18` profiles) and integrated **PR #5 `gyro_ibis_logger` v1.7** coexistence (`SCRATCH_MODE` relocated `0x11E5B6000 → 0x11E5B3000`; gyro owns `0x11E5B6000..0x11E676000` untouched; `4KOG60`/`6K65` downgraded to `CHECK\|0x100`). |
 | **`B_RC34`** | Added a **dedicated 5th `GYRO` tab** under `QUALITY` (`VIDEO / QUALITY / GYRO / SETUP / SYSTEM`) with read-back-verified writes to `A:\S9GYRO.CFG`. |
 | **`B_RC35`** | UX redesign: added `MODE=OFF` early clean exit (0 hooks, 0 code loaded), `BOOT SWITCH` ON/OFF toggle preserving selected mode, live `CLIPS REC` / `LOGS WRITTEN` counters, and pruned dead RC5 flash rendering code. |
@@ -65,6 +66,7 @@ Extract **one** language archive and copy all **6 files** to the SD card root:
 ### `RC31 → RC37` 核心更新
 
 - **`B_RC31` / `B_RC31_EN`**：修复 ARRI LogC3 开启后无法在 OSD 关闭（`__ps_desc_match_at` 放行运行时描述符 `byte +2 ∈ {1,2,4}`）。
+- **`RC31r`**：**唤醒稳定性与钩子自愈修复**——暖复位旧池 BL 失效或站点被重写时标记 `hook_on=2` 由 worker 自动重装（未确认有效前改直接读原厂按键包防读陈旧锁存）；菜单打开态不再将 `BACK`/`Q` 当唤醒键消化（防双击误判）；无待排空按键时直接置 `WAKE_ARMED=1`、开窗提交后留 2 tick 空窗并记录 `M3_PLANE_LAST`；补齐四态脏态恢复（`__m3_resume_saved` 先还原回 stock 再重放，`__m3_toggle_standalone` 预检通过后强制整档重放）。
 - **`B_RC33`**：新增 **3 档实验性 6:5 满高视频模式**（`S21 4.6K 1x1 30p`、`S22 2.3K 2x2 100p PAL`、`S23 1.5K 3x3 120p`，总档位 `15 → 18`），并集成 **PR #5 `gyro_ibis_logger` v1.7** 共存（`SCRATCH_MODE` 迁移至 `0x11E5B3000..0x11E5B4000`，与陀螺仪内存区零重叠，`4KOG60`/`6K65` 安全降级）。
 - **`B_RC34`**：在「画质解锁」下方新增**独立第 5 栏「陀螺仪」**（`视频模式 / 画质解锁 / 陀螺仪 / 扩展设置 / 系统管理`），支持卡内 `S9GYRO.CFG` 写入与回读校验。
 - **`B_RC35`**：交互优化：新增 `MODE=OFF` 早期干净退出（0 钩子、0 内存占用）、`开机开关` 独立切换并保留所选模式、实时 `已录数` / `已写数` 计数，并清理废弃 RC5 闪光灯死代码。

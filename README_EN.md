@@ -21,6 +21,7 @@
 
 ### What Changed (`RC31 → RC37`)
 - **`B_RC31` / `B_RC31_EN`**: fixed ARRI LogC3 turn-OFF in the OSD (`__ps_desc_match_at` allows runtime `byte +2 ∈ {1,2,4}` on 16B-aligned Photo Style descriptors).
+- **`RC31r`**: **wake stability & hook self-heal** — warm-reset stale BL auto-rewrite (`hook_on=2` with direct key-packet fallback), stops swallowing `BACK`/`Q` while OSD is open (no double-tap false triggers), immediate `WAKE_ARMED=1` on empty drain, 2-tick display commit guard, `M3_PLANE_LAST` tracking, and 4-state dirty-profile restore/reapply recovery.
 - **`B_RC33`**: added **3 experimental 6:5 full-height video modes** (`S21 4.6K 1x1 30p`, `S22 2.3K 2x2 100p PAL`, `S23 1.5K 3x3 120p`; `15 → 18` profiles) and **PR #5 `gyro_ibis_logger` v1.7 coexistence** (`SCRATCH_MODE` relocated to `0x11E5B3000..0x11E5B4000`, zero overlap with gyro `0x11E5B6000..0x11E676000`).
 - **`B_RC34`**: added a **dedicated 5th `GYRO` tab** under `QUALITY` (`VIDEO / QUALITY / GYRO / SETUP / SYSTEM`) with read-back-verified writes to `A:\S9GYRO.CFG`.
 - **`B_RC35`**: UX redesign with `MODE=OFF` early clean exit (0 hooks, 0 code loaded), `BOOT SWITCH` ON/OFF toggle preserving selected mode, live `CLIPS REC` / `LOGS WRITTEN` counters, and dead RC5 flash code removal.
