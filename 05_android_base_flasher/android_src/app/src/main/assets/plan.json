@@ -1,0 +1,609 @@
+{
+ "schema": "lv-plan/1",
+ "handoff": {
+  "load": 4820312640,
+  "length": 492,
+  "padded": 496,
+  "sha256": "9ca031a710e537563f317d787d631e87beb9f63c5a9ff7191e49ea60b6fa3c23",
+  "witness": 4804225088,
+  "file": "handoff.bin"
+ },
+ "fnv": {
+  "load": 4820316160,
+  "length": 312,
+  "padded": 312,
+  "sha256": "e7dbcff779ec4748f4952a2d7b40e4653db913384dde7073a7aa88a95a1919ed",
+  "witness": 4804225024,
+  "file": "fnv.bin",
+  "magic": 826561094,
+  "sentinel": 1396262400,
+  "stage_done": 2
+ },
+ "module": {
+  "file": "S9PERS.BIN",
+  "target": 4820313600,
+  "sha256": "70375c059aa81edc772ed8f372b6dc70b4aed57e17eb4114616bc16e777ca896"
+ },
+ "constants": {
+  "STAGE_SRC": 4820314752,
+  "STAGE_BACK": 4820315264,
+  "POINTER": 4821399816,
+  "POINTER_STOCK": 4772432864,
+  "POINTER_STOCK_HEX": "e08b751c01000000",
+  "MODULE_RECEIPT": 4804225024,
+  "MODULE_CTX": 4804225536,
+  "TRAMP_WITNESS": 4804225088,
+  "RECORD_STATE": 4804225536,
+  "WITNESS": 4804225024,
+  "FNV_BASIS": 2166136261,
+  "STATE": 1396264528,
+  "ST_MAGIC": 1396272384,
+  "SECTORS": [
+   46923776,
+   50912256,
+   61583872,
+   61584384,
+   61584896,
+   61585408,
+   61585920
+  ],
+  "BLOCKS": [
+   46923776,
+   50855936,
+   61472768
+  ],
+  "BLOCK_SIZE": 131072,
+  "CHUNK": 16384
+ },
+ "install": [
+  {
+   "chain": "install",
+   "name": "install-1",
+   "kind": "install",
+   "state_before": 0,
+   "state_after": 1,
+   "address": 61583872,
+   "length": 512,
+   "source": 4820314752,
+   "sha256": "a20118030b498b4b09a7efef3a768698ff0ca34a7dc659786a09238531e750b9"
+  },
+  {
+   "chain": "install",
+   "name": "install-2",
+   "kind": "install",
+   "state_before": 1,
+   "state_after": 2,
+   "address": 61584384,
+   "length": 512,
+   "source": 4820314752,
+   "sha256": "5e378cbd936b9c19fc424e067d5e3ab6e62db14b70850e913c3039cec71c4d09"
+  },
+  {
+   "chain": "install",
+   "name": "install-3",
+   "kind": "install",
+   "state_before": 2,
+   "state_after": 3,
+   "address": 61584896,
+   "length": 512,
+   "source": 4820314752,
+   "sha256": "7deec80026fcb43fe5678ab42ee3dc7a4609d7c5ea9d06ca107ce6c9d742112e"
+  },
+  {
+   "chain": "install",
+   "name": "install-4",
+   "kind": "install",
+   "state_before": 3,
+   "state_after": 4,
+   "address": 61585408,
+   "length": 512,
+   "source": 4820314752,
+   "sha256": "bc3846f3cea0f1758883fee0dcf39f4e56ebd691aa317593447a34910100d8b7"
+  },
+  {
+   "chain": "install",
+   "name": "install-5",
+   "kind": "install",
+   "state_before": 4,
+   "state_after": 5,
+   "address": 61585920,
+   "length": 512,
+   "source": 4820314752,
+   "sha256": "04fe34b1a51ec494c4c2922d66c6a2a3895a4a778c1cd889855df65e2f935edc"
+  },
+  {
+   "chain": "install",
+   "name": "install-6",
+   "kind": "install",
+   "state_before": 5,
+   "state_after": 6,
+   "address": 46923776,
+   "length": 512,
+   "source": 4820314752,
+   "sha256": "420bd5d1012ad2f7d3c970d83eb507215946b65b44113b10481ef45d0b06e0f3"
+  },
+  {
+   "chain": "install",
+   "name": "install-7",
+   "kind": "install",
+   "state_before": 6,
+   "state_after": 7,
+   "address": 50912256,
+   "length": 512,
+   "source": 4820314752,
+   "sha256": "46f7ae45365e6cc64f00c157a56ca1dd4f91b2234d09a083f3bc783c6e4eb1ed"
+  },
+  {
+   "chain": "install",
+   "name": "update-1",
+   "kind": "update",
+   "state_before": 7,
+   "state_after": 8,
+   "address": 61584384,
+   "length": 512,
+   "source": 4820314752,
+   "sha256": "bff4ca483f7a862195f254856a8164413427e6f33de185ec4c863372f6f3a6fe"
+  }
+ ],
+ "uninstall": {
+  "1": [
+   {
+    "chain": "uninstall",
+    "name": "restore-7",
+    "kind": "restore",
+    "state_before": 1,
+    "state_after": 0,
+    "address": 61583872,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427"
+   }
+  ],
+  "2": [
+   {
+    "chain": "uninstall",
+    "name": "restore-6",
+    "kind": "restore",
+    "state_before": 2,
+    "state_after": 1,
+    "address": 61584384,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-7",
+    "kind": "restore",
+    "state_before": 1,
+    "state_after": 0,
+    "address": 61583872,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427"
+   }
+  ],
+  "3": [
+   {
+    "chain": "uninstall",
+    "name": "restore-5",
+    "kind": "restore",
+    "state_before": 3,
+    "state_after": 2,
+    "address": 61584896,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-6",
+    "kind": "restore",
+    "state_before": 2,
+    "state_after": 1,
+    "address": 61584384,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-7",
+    "kind": "restore",
+    "state_before": 1,
+    "state_after": 0,
+    "address": 61583872,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427"
+   }
+  ],
+  "4": [
+   {
+    "chain": "uninstall",
+    "name": "restore-4",
+    "kind": "restore",
+    "state_before": 4,
+    "state_after": 3,
+    "address": 61585408,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-5",
+    "kind": "restore",
+    "state_before": 3,
+    "state_after": 2,
+    "address": 61584896,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-6",
+    "kind": "restore",
+    "state_before": 2,
+    "state_after": 1,
+    "address": 61584384,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-7",
+    "kind": "restore",
+    "state_before": 1,
+    "state_after": 0,
+    "address": 61583872,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427"
+   }
+  ],
+  "5": [
+   {
+    "chain": "uninstall",
+    "name": "restore-3",
+    "kind": "restore",
+    "state_before": 5,
+    "state_after": 4,
+    "address": 61585920,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-4",
+    "kind": "restore",
+    "state_before": 4,
+    "state_after": 3,
+    "address": 61585408,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-5",
+    "kind": "restore",
+    "state_before": 3,
+    "state_after": 2,
+    "address": 61584896,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-6",
+    "kind": "restore",
+    "state_before": 2,
+    "state_after": 1,
+    "address": 61584384,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-7",
+    "kind": "restore",
+    "state_before": 1,
+    "state_after": 0,
+    "address": 61583872,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427"
+   }
+  ],
+  "6": [
+   {
+    "chain": "uninstall",
+    "name": "restore-2",
+    "kind": "restore",
+    "state_before": 6,
+    "state_after": 5,
+    "address": 46923776,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "66aa5c092c8ce5c1b9053f9c74f8d177c5a7c8d786face7a29b396d8de965fe5"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-3",
+    "kind": "restore",
+    "state_before": 5,
+    "state_after": 4,
+    "address": 61585920,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-4",
+    "kind": "restore",
+    "state_before": 4,
+    "state_after": 3,
+    "address": 61585408,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-5",
+    "kind": "restore",
+    "state_before": 3,
+    "state_after": 2,
+    "address": 61584896,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-6",
+    "kind": "restore",
+    "state_before": 2,
+    "state_after": 1,
+    "address": 61584384,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-7",
+    "kind": "restore",
+    "state_before": 1,
+    "state_after": 0,
+    "address": 61583872,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427"
+   }
+  ],
+  "7": [
+   {
+    "chain": "uninstall",
+    "name": "restore-1",
+    "kind": "restore",
+    "state_before": 7,
+    "state_after": 6,
+    "address": 50912256,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "6c2f5739d2b4666646ad2affe974d515e89a2c03c46bcb2d9f4769c0d3468f46"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-2",
+    "kind": "restore",
+    "state_before": 6,
+    "state_after": 5,
+    "address": 46923776,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "66aa5c092c8ce5c1b9053f9c74f8d177c5a7c8d786face7a29b396d8de965fe5"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-3",
+    "kind": "restore",
+    "state_before": 5,
+    "state_after": 4,
+    "address": 61585920,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-4",
+    "kind": "restore",
+    "state_before": 4,
+    "state_after": 3,
+    "address": 61585408,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-5",
+    "kind": "restore",
+    "state_before": 3,
+    "state_after": 2,
+    "address": 61584896,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-6",
+    "kind": "restore",
+    "state_before": 2,
+    "state_after": 1,
+    "address": 61584384,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-7",
+    "kind": "restore",
+    "state_before": 1,
+    "state_after": 0,
+    "address": 61583872,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427"
+   }
+  ],
+  "8": [
+   {
+    "chain": "uninstall",
+    "name": "revert-1",
+    "kind": "revert",
+    "state_before": 8,
+    "state_after": 7,
+    "address": 61584384,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "5e378cbd936b9c19fc424e067d5e3ab6e62db14b70850e913c3039cec71c4d09"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-1",
+    "kind": "restore",
+    "state_before": 7,
+    "state_after": 6,
+    "address": 50912256,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "6c2f5739d2b4666646ad2affe974d515e89a2c03c46bcb2d9f4769c0d3468f46"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-2",
+    "kind": "restore",
+    "state_before": 6,
+    "state_after": 5,
+    "address": 46923776,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "66aa5c092c8ce5c1b9053f9c74f8d177c5a7c8d786face7a29b396d8de965fe5"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-3",
+    "kind": "restore",
+    "state_before": 5,
+    "state_after": 4,
+    "address": 61585920,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-4",
+    "kind": "restore",
+    "state_before": 4,
+    "state_after": 3,
+    "address": 61585408,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-5",
+    "kind": "restore",
+    "state_before": 3,
+    "state_after": 2,
+    "address": 61584896,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-6",
+    "kind": "restore",
+    "state_before": 2,
+    "state_after": 1,
+    "address": 61584384,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "9f56cda75fefeab90f6fa5d5ddc9601544b121732c5ecccab32e631060453a5d"
+   },
+   {
+    "chain": "uninstall",
+    "name": "restore-7",
+    "kind": "restore",
+    "state_before": 1,
+    "state_after": 0,
+    "address": 61583872,
+    "length": 512,
+    "source": 4820314752,
+    "sha256": "1d7ac99ceb85e95f8168154f3a5ff89de85b209d6777692da73854ba98e64427"
+   }
+  ]
+ },
+ "flash_states": {
+  "0": [
+   "0x23a386cd",
+   "0xd2f86300",
+   "0x81b272b0"
+  ],
+  "1": [
+   "0x23a386cd",
+   "0xd2f86300",
+   "0xa88ae44b"
+  ],
+  "2": [
+   "0x23a386cd",
+   "0xd2f86300",
+   "0x173be0e4"
+  ],
+  "3": [
+   "0x23a386cd",
+   "0xd2f86300",
+   "0x8cd00fc3"
+  ],
+  "4": [
+   "0x23a386cd",
+   "0xd2f86300",
+   "0x6f8a81f6"
+  ],
+  "5": [
+   "0x23a386cd",
+   "0xd2f86300",
+   "0xc316f9e9"
+  ],
+  "6": [
+   "0x96b33ce6",
+   "0xd2f86300",
+   "0xc316f9e9"
+  ],
+  "7": [
+   "0x96b33ce6",
+   "0x2acb7521",
+   "0xc316f9e9"
+  ],
+  "8": [
+   "0x96b33ce6",
+   "0x2acb7521",
+   "0xac4b8b05"
+  ]
+ }
+}

@@ -49,7 +49,11 @@ latent-venus/                              [根目录：总项目]
 │   ├── S9_0210_B_RC37.json                中文版 SHA-256 清单
 │   ├── S9_0210_B_RC31_EN.zip / .zip       上一版回退包（15 档，不含 6:5 与陀螺仪共存）
 │   └── previews/                          宣传图与 Hesperus / Unicorn 实跑截图（EN / CN）
-└── 04_osd_developer_docs/                 [④ OSD 开发者文档（2026-12-16 基线镜像：4 份双语核心 + 8 份关联手册）]
+├── 04_osd_developer_docs/                 [④ OSD 开发者文档（2026-12-16 基线镜像：4 份双语核心 + 8 份关联手册）]
+└── 05_android_base_flasher/               [⑤ Android 手机端底座刷写 App（v2.2.0 · 中英双语 · Material Design 3）]
+    ├── README.md                          中英双语安装与四步使用指南
+    ├── LatentVenus-BaseFlasher-2.2.0.apk  免电脑 USB OTG 底座刷写与串口开关 APK（118,179 B）
+    └── android_src/                       零依赖纯 Java Android 工程源码（AGP 8.5.2 / minSdk 24）
 ```
 
 ### 最新版本：`B_RC37_EN`（英文）& `B_RC37`（中文）— 18 档 · 5 栏 · 6 文件
@@ -59,6 +63,13 @@ latent-venus/                              [根目录：总项目]
 | **English UI · 最新（`B_RC37_EN`）** | [S9_0210_B_RC37_EN.zip](03_osd_firmware_pack/S9_0210_B_RC37_EN.zip) (`47,271 B`) | `53,204 B`（软余量 `44 B`） | `0bd628f67b83f93e95da257a7451a352effe1155279ec5d49f80b110903e39e1` |
 | **中文界面 · 最新（`B_RC37`）** | [S9_0210_B_RC37.zip](03_osd_firmware_pack/S9_0210_B_RC37.zip) (`47,066 B`) | `53,156 B`（软余量 `92 B`） | `a1ea2aca74a8feedafdc21d944ac9cbaa650b8264b51367a5361c0036eeee7d0` |
 | **回退版本（`B_RC31_EN` / `B_RC31`）** | [EN](03_osd_firmware_pack/S9_0210_B_RC31_EN.zip) / [CN](03_osd_firmware_pack/S9_0210_B_RC31.zip) | `49.5 KB` | 15 档（不含 6:5、陀螺仪 Tab 与 RC37 修复） |
+| **Android 手机端底座刷写 App（`v2.2.0` · 中英双语）** | [LatentVenus-BaseFlasher-2.2.0.apk](05_android_base_flasher/LatentVenus-BaseFlasher-2.2.0.apk) (`118,179 B`) | 内置 `lv-plan/1` + 17 扇区 | `d048555b33d204dde5bdafe3e764e56204ace077af59cf793d18086f0601faa9` |
+
+#### 新增：Android 手机端底座刷写 App（`v2.2.0` · 中英双语 · Material Design 3）
+
+- **定位**：免电脑通过 Android USB OTG 直连 **LUMIX DC-S9（FW 0210）**，提供**独立 RAM 串口开关（`0x9340` 开/关，恢复正常 USB）**与 **State 8 持久化底座刷入 / State 0 原厂还原 / 只读探测与七扇区备份**，详见 [05_android_base_flasher/README.md](05_android_base_flasher/README.md)。
+- **界面与双语**：采用标准 **Google Material Design 3（Material You）** 视觉语言（浅色/深色双主题），自动跟随系统语言并在顶栏提供一键 **`中 / EN`** 实时切换；三页导航（连接 / 底座 / 日志）集成三节点 USB 模式拓扑图、四步按键键帽引导、九节点 `State 0 → 8` 实时进度轨道与语义着色日志。
+- **安全与校验**：完整内置 `lv-plan/1` 计划与 17 份扇区载荷并逐一校验 SHA-256；仅读写七个白名单扇区，写前自动备份、每步逐字节回读并复核三块 FNV 指纹，严禁触碰 EEPROM。已完成离线构建、签名与载荷校验；部分手机 OTG 线缆/串口兼容性持续适配中。
 
 #### `RC31 → RC37` 变更摘要
 
@@ -78,7 +89,7 @@ latent-venus/                              [根目录：总项目]
 
 ### 快速开始
 
-1. 确认相机为 **FW 0210** 且已刷入 **State 8** 底座（见 [01_state8_base/README.md](01_state8_base/README.md) 或使用 [S9_一键刷入工具.bat](S9_一键刷入工具.bat)）。
+1. 确认相机为 **FW 0210** 且已刷入 **State 8** 底座（电脑端见 [01_state8_base/README.md](01_state8_base/README.md) 或 [S9_一键刷入工具.bat](S9_一键刷入工具.bat)；Android 手机端可使用 [05_android_base_flasher/](05_android_base_flasher/README.md)）。
 2. 按需**任选一个**语言包解压：`S9_0210_B_RC37_EN.zip`（英文）或 `S9_0210_B_RC37.zip`（中文）。
 3. 将包内全部 **6 个文件**（`S9AUTO.BIN`、`S9CORE.BIN`、`S9MOD.PKG`、`S9MOD.CFG`、`S9GYRO.DAT`、`S9GYRO.CFG`）复制到 **SD 卡根目录**；切勿与独立 `prores_alli`、`sd_playback_fix/S9AUTO.BIN`、独立 `gyro_ibis_logger/S9AUTO.BIN` 或旧版 `S9MOD.TXT` 包混拷。
 4. 拔 USB → 关机 → **拆下电池静置 30 秒彻底断电** → 装回电池正常开机。
@@ -95,6 +106,7 @@ latent-venus/                              [根目录：总项目]
 | `02_sd_autostart_packs/gyro_ibis_logger/` | 独立陀螺仪 + IBIS 记录包 v1.7（`1,384 B` + `33,280 B` + CFG） | `6K30` (1.3)、`6KOG` (1.5)、`6K65` (1.7) **已上机**；已并入 `B_RC37` 共存（默认 `OFF`） |
 | `03_osd_firmware_pack/` | 通用 5 栏多语言 OSD（`B_RC37_EN` / `B_RC37`，18 档 + 陀螺仪共存） | **Unicorn + Hesperus v0.8.1 PASS**；真机 `PENDING_CAPTURE` |
 | `04_osd_developer_docs/` | 12 份开发者手册（2026-12-16 基线镜像） | 参考镜像 |
+| `05_android_base_flasher/` | Android 手机端底座刷写与串口开关 App（`v2.2.0`，Material Design 3，中英双语，含源码） | 离线构建与载荷 SHA-256 校验通过；真机 OTG 持续适配中 |
 
 ### 安全红线
 
@@ -110,5 +122,6 @@ See the standalone English overview in **[README_EN.md](README_EN.md)** and the 
 
 - **Latest English UI (`B_RC37_EN`, pure ASCII, 18 profiles, 5 tabs)**: [`03_osd_firmware_pack/S9_0210_B_RC37_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC37_EN.zip) (`47,271 B`, SHA-256 `0bd628f67b83f93e95da257a7451a352effe1155279ec5d49f80b110903e39e1`)
 - **Latest Chinese UI (`B_RC37`, 18 profiles, 5 tabs)**: [`03_osd_firmware_pack/S9_0210_B_RC37.zip`](03_osd_firmware_pack/S9_0210_B_RC37.zip) (`47,066 B`, SHA-256 `a1ea2aca74a8feedafdc21d944ac9cbaa650b8264b51367a5361c0036eeee7d0`)
+- **Android Base Flasher App (`v2.2.0`, Bilingual CN/EN, Material Design 3)**: [`05_android_base_flasher/LatentVenus-BaseFlasher-2.2.0.apk`](05_android_base_flasher/LatentVenus-BaseFlasher-2.2.0.apk) (`118,179 B`, SHA-256 `d048555b33d204dde5bdafe3e764e56204ace077af59cf793d18086f0601faa9`) — USB OTG serial switch (`0x9340` ON/OFF) & State 8 base flash/restore ([docs](05_android_base_flasher/README.md)).
 - **Verification**: `OFFLINE_UNIT_UNICORN: PASS` · `HESPERUS_EMU_PASS` (2 emulator-only snapshot shims) · real-camera `PENDING_CAPTURE`.
 - **Portability**: zero absolute paths anywhere in this repository.

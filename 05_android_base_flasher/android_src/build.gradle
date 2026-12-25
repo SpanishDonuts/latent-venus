@@ -1,0 +1,10 @@
+// S9Act 根构建脚本：只把 AGP 放进 buildscript classpath（离线可解析，不依赖插件 marker）
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.5.2'
+    }
+}

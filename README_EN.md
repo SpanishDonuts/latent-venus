@@ -15,6 +15,13 @@
 | **English UI · Latest (`B_RC37_EN`, 18 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC37_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC37_EN.zip) | `53,204 B` (`44 B` soft / `12,332 B` hard free) | `0bd628f67b83f93e95da257a7451a352effe1155279ec5d49f80b110903e39e1` |
 | **Chinese UI · Latest (`B_RC37`, 18 profiles)** | [`03_osd_firmware_pack/S9_0210_B_RC37.zip`](03_osd_firmware_pack/S9_0210_B_RC37.zip) | `53,156 B` (`92 B` soft / `12,380 B` hard free) | `a1ea2aca74a8feedafdc21d944ac9cbaa650b8264b51367a5361c0036eeee7d0` |
 | **Previous Fallback (`B_RC31_EN` / `B_RC31`, 15 profiles)** | [`EN`](03_osd_firmware_pack/S9_0210_B_RC31_EN.zip) / [`CN`](03_osd_firmware_pack/S9_0210_B_RC31.zip) | `49.5 KB` | Excludes 6:5 modes, gyro tab & RC37 fixes |
+| **Android Base Flasher App (`v2.2.0`, Bilingual CN/EN)** | [`05_android_base_flasher/LatentVenus-BaseFlasher-2.2.0.apk`](05_android_base_flasher/LatentVenus-BaseFlasher-2.2.0.apk) (`118,179 B`) | Embedded `lv-plan/1` + 17 sectors | `d048555b33d204dde5bdafe3e764e56204ace077af59cf793d18086f0601faa9` |
+
+### New: Android Base Flasher App (`v2.2.0` · Bilingual CN/EN · Material Design 3)
+
+- **Purpose**: Standalone Android USB OTG companion app for **LUMIX DC-S9 (FW 0210)** requiring no PC — supports **independent RAM `0x9340` serial switching** (Enable Serial `9340=1` / Disable Serial `9340=0` to restore normal USB) and **State 8 base flashing / State 0 stock restore / read-only probe & 7-sector backup** ([full guide & source](05_android_base_flasher/README.md)).
+- **Design & Localization**: Built in standard **Google Material Design 3 (Material You)** with Light & Dark themes, automatic system-locale detection (English / Chinese) plus an instant **`中 / EN`** toggle in the top app bar. Features a 3-tab layout (Connect / Base / Logs), 3-node USB mode topology, 4-step keycap guide, 9-node `State 0 → 8` live progress track, and color-coded full-screen logs.
+- **Safety & Status**: Strictly scoped to the 7 whitelisted sectors with pre-write backup, byte-for-byte read-back, and 3-block FNV verification (zero EEPROM writes). Offline APK build, signature, bilingual resources, and all 20 embedded payload SHA-256 checks pass; real-phone USB OTG compatibility testing is ongoing.
 
 - **Full `RC31 → RC37` notes**: [`03_osd_firmware_pack/RELEASE_NOTES_B_RC37.md`](03_osd_firmware_pack/RELEASE_NOTES_B_RC37.md)
 - **Verification status**: **`OFFLINE_UNIT_UNICORN: PASS`** (`test_rc33_65` 8/8, `test_rc35_gyro_ux` 4/4, `test_rc37_fixes` 4/4, `test_regsafe` 84/84, pure-ASCII EN pool guard PASS, 0 EEPROM writes) · **`HESPERUS_EMU_PASS`** (2 emulator-only snapshot shims; Tab 2 default-OFF, 5-tab English/Chinese OSD, `S21`/`S22`/`S23` & `Restore All` PASS) · **`PENDING_CAPTURE`** (real-camera verification pending; conclusions not yet independently reviewed).
@@ -35,7 +42,7 @@
 
 ## Quick Start (`B_RC37_EN` / `B_RC37`)
 
-1. Ensure the camera runs **FW 0210** with the **State 8** base installed (`01_state8_base/`).
+1. Ensure the camera runs **FW 0210** with the **State 8** base installed (`01_state8_base/` on PC, or [`05_android_base_flasher/`](05_android_base_flasher/README.md) on Android via USB OTG).
 2. Extract **one** archive: `03_osd_firmware_pack/S9_0210_B_RC37_EN.zip` (English) **or** `03_osd_firmware_pack/S9_0210_B_RC37.zip` (Chinese).
 3. Copy all **6 files** (`S9AUTO.BIN`, `S9CORE.BIN`, `S9MOD.PKG`, `S9MOD.CFG`, `S9GYRO.DAT`, `S9GYRO.CFG`) to the SD card root. Do **not** mix with standalone `prores_alli`, `sd_playback_fix/S9AUTO.BIN`, standalone `gyro_ibis_logger/S9AUTO.BIN`, or legacy `S9MOD.TXT` packs.
 4. Power off, **remove the battery for 30 seconds**, reinstall, and boot normally.
@@ -53,6 +60,7 @@
 | `02_sd_autostart_packs/gyro_ibis_logger/` | Standalone gyro + IBIS logger pack (`S9AUTO.BIN` `1,384 B` + `S9GYRO.DAT` `33,280 B` + `S9GYRO.CFG`) | `6K30` (1.3), `6KOG` (1.5), `6K65` (1.7) **camera-tested**; also co-packaged with `B_RC37` (default `OFF`) |
 | `03_osd_firmware_pack/` | Universal 5-tab multi-language OSD (`B_RC37_EN` / `B_RC37`, 18 profiles + gyro coexistence) + fallbacks | **Unicorn + Hesperus v0.8.1 PASS**; real-camera `PENDING_CAPTURE` |
 | `04_osd_developer_docs/` | 12 mirrored upstream manuals (2026-12-16 baseline) | Reference mirror |
+| `05_android_base_flasher/` | Standalone Android USB OTG base flasher & RAM `0x9340` serial switch (`v2.2.0`, Material Design 3, Bilingual CN/EN + source) | Offline build & payload SHA-256 verified; real-phone OTG ongoing |
 
 ## Hard Safety Boundaries
 - Never write the EEPROM forbidden range `0x10F810000..0x10F9163FF`.

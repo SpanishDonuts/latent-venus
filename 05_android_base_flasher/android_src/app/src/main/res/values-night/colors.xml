@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material Design 3 (Dark) — Google Blue Baseline Tonal Palette -->
+    <color name="md_surface">#111318</color>
+    <color name="md_surface_container_lowest">#0C0E13</color>
+    <color name="md_surface_container_low">#191C22</color>
+    <color name="md_surface_container">#1F232B</color>
+    <color name="md_surface_container_high">#282D37</color>
+
+    <color name="md_primary">#A8C7FA</color>
+    <color name="md_on_primary">#062E6F</color>
+    <color name="md_primary_container">#0842A0</color>
+    <color name="md_on_primary_container">#D3E3FD</color>
+
+    <color name="md_secondary">#7FCFFF</color>
+    <color name="md_secondary_container">#004A77</color>
+    <color name="md_on_secondary_container">#C2E7FF</color>
+
+    <color name="md_tertiary">#6DD58C</color>
+    <color name="md_on_tertiary">#0A3818</color>
+    <color name="md_tertiary_container">#0F5223</color>
+    <color name="md_on_tertiary_container">#C4EED0</color>
+
+    <color name="md_warning">#FFB74D</color>
+    <color name="md_warning_container">#4E3000</color>
+    <color name="md_on_warning_container">#FFE0B2</color>
+
+    <color name="md_error">#F2B8B5</color>
+    <color name="md_on_error">#601410</color>
+    <color name="md_error_container">#8C1D18</color>
+    <color name="md_on_error_container">#F9DEDC</color>
+
+    <color name="md_on_surface">#E3E3E8</color>
+    <color name="md_on_surface_variant">#C4C7C5</color>
+    <color name="md_outline">#8E918F</color>
+    <color name="md_outline_variant">#444746</color>
+
+    <color name="md_disabled_container">#1FE3E3E8</color>
+    <color name="md_disabled_content">#61E3E3E8</color>
+
+    <color name="md_ripple_dark">#24A8C7FA</color>
+    <color name="md_ripple_light">#33062E6F</color>
+    <color name="md_ripple_error">#24F2B8B5</color>
+
+    <color name="md_log_bg">#161920</color>
+    <color name="md_log_text">#DCE1EA</color>
+    <color name="md_log_muted">#8B949E</color>
+    <color name="md_scrim">#73000000</color>
+</resources>
