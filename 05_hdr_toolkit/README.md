@@ -23,7 +23,7 @@ images. Writing RW2 also needs a C++17 compiler for the vendored encoder. No cam
 ```bash
 cd 05_hdr_toolkit
 pip install -r requirements.txt
-python -m pytest -q tests                      # 22 tests, about 1 s (+3 RW2 tests with a sample)
+python -m pytest -q tests                      # 24 tests, about 2 s (+3 RW2 tests with a sample)
 
 # merge a bracket (any order, any count >= 2)
 python -m venus_hdr merge P1000293.RW2 P1000294.RW2 P1000295.RW2 -o merged.dng \
@@ -196,6 +196,7 @@ base-ISO bracket arrives.
 | `bench/rw2_mark_test.py` | control RW2 with a visible mark in its raw data |
 | `venus_hdr/vlog.py`, `falsecolor.py`, `legend.py` | V-Log/V-Gamut maths, LUT generator, legend |
 | `venus_hdr/simulate.py` | synthetic scenes and brackets for the tests and benches |
+| `bench/check_bracket.py` | checks a bracket's files before merging: exposure, real or padded 14-bit, clipping, noise |
 | `bench/dr_wedge.py` | dynamic range per container (table above) |
 | `bench/compare_figure.py` | single frames vs merge, rendered with LibRaw |
 | `luts/` | generated LUT and legend |
