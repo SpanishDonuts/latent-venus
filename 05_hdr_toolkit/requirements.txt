@@ -1,0 +1,4 @@
+numpy>=1.26
+rawpy>=0.19      # reading RW2/DNG (LibRaw); only needed for real files and tests that read DNGs back
+Pillow>=10.1     # legend PNG, weight maps and comparison figures
+pytest>=8        # tests

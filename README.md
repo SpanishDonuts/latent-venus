@@ -130,6 +130,8 @@ latent-venus/                              [根目录：总项目]
 
 See the standalone English overview in **[README_EN.md](README_EN.md)** and the full bilingual **`RC31 → RC37`** changelog & checksums in **[03_osd_firmware_pack/RELEASE_NOTES_B_RC37.md](03_osd_firmware_pack/RELEASE_NOTES_B_RC37.md)**.
 
+> **New:** [05_hdr_toolkit/](05_hdr_toolkit/README.md) holds the computer-side HDR bracket merge (RW2 in, linear DNG out) and the V-Log stop false color LUT. It runs on a computer only and does not touch the camera.
+
 - **Latest English UI (`B_RC37_EN`, pure ASCII, 18 profiles, 5 tabs)**: [`03_osd_firmware_pack/S9_0210_B_RC37_EN.zip`](03_osd_firmware_pack/S9_0210_B_RC37_EN.zip) (`47,271 B`, SHA-256 `0bd628f67b83f93e95da257a7451a352effe1155279ec5d49f80b110903e39e1`)
 - **Latest Chinese UI (`B_RC37`, 18 profiles, 5 tabs)**: [`03_osd_firmware_pack/S9_0210_B_RC37.zip`](03_osd_firmware_pack/S9_0210_B_RC37.zip) (`47,066 B`, SHA-256 `a1ea2aca74a8feedafdc21d944ac9cbaa650b8264b51367a5361c0036eeee7d0`)
 - **Android Base Flasher App (`v2.2.0`, Bilingual CN/EN, Material Design 3)**: [`05_android_base_flasher/LatentVenus-BaseFlasher-2.2.0.apk`](05_android_base_flasher/LatentVenus-BaseFlasher-2.2.0.apk) (`118,179 B`, SHA-256 `d048555b33d204dde5bdafe3e764e56204ace077af59cf793d18086f0601faa9`) — USB OTG serial switch (`0x9340` ON/OFF) & State 8 base flash/restore ([docs](05_android_base_flasher/README.md)).
