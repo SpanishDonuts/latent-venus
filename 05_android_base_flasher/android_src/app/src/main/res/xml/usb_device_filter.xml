@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 松下 USB 厂商 ID 0x04DA = 1242；服务模式 PID 0x2370 = 9072，CDC 控制台模式 PID 0xFFFE = 65534 -->
+    <usb-device vendor-id="1242" product-id="9072" />
+    <usb-device vendor-id="1242" product-id="65534" />
+</resources>

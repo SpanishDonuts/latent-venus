@@ -1,0 +1,25 @@
+{
+  "repository": "lumix-s9-mod",
+  "branch": "feat/gyro-ibis-logger",
+  "commit": "c0e9943e003be90adfa89f112d0ef4a3f6553fd6",
+  "path": "experimental_gyro_untested",
+  "license": "MIT",
+  "note": "files: sha256 with LF line ends, copied unchanged",
+  "files": {
+    "gyro_logger.py": "fe5e799233f7f23ec5c2aa05a5fe6af8ad4d26094fdccf54b7cd8998d1a1d0c6",
+    "camera_probe.py": "2b10f28f15f1cb055ad5b1eda4c4c0b7c8fcce49029dabd9287c0bdd09e47c77",
+    "full_batch_probe.py": "f1c7ee0fed2a09bebc6ce3fd0433b1119ce56f15eaafc9a9d327689c1de34064",
+    "highrate_bis_probe.py": "b70c917f01f2a2f8eb633ec8a63464339ec272795a7b735a175ec3d0b3b6e059",
+    "LICENSE": "088ec66ecf034d23082922c2ac55ea4901593d6c3416983d1b7d60ee066ed7bf"
+  },
+  "blobs": {
+    "logger_code": {
+      "size": 3488,
+      "sha256": "e0cf236d0afa9dde890e182cc417830bb3ca20a8f5448b324781b536f2cb72dc"
+    },
+    "bootstrap_code": {
+      "size": 32,
+      "sha256": "4a3f96942b8c3b892422bc9c6db0b6ce4053f3dcc7c6494fb6d195693065da55"
+    }
+  }
+}

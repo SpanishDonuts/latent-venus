@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material Design 3 (Light) — Google Blue Baseline Tonal Palette -->
+    <color name="md_surface">#F8F9FA</color>
+    <color name="md_surface_container_lowest">#FFFFFF</color>
+    <color name="md_surface_container_low">#F1F4F9</color>
+    <color name="md_surface_container">#EAF0F9</color>
+    <color name="md_surface_container_high">#E1E8F5</color>
+
+    <color name="md_primary">#0B57D0</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#D3E3FD</color>
+    <color name="md_on_primary_container">#041E49</color>
+
+    <color name="md_secondary">#00639B</color>
+    <color name="md_secondary_container">#C2E7FF</color>
+    <color name="md_on_secondary_container">#001D35</color>
+
+    <color name="md_tertiary">#146C2E</color>
+    <color name="md_on_tertiary">#FFFFFF</color>
+    <color name="md_tertiary_container">#C4EED0</color>
+    <color name="md_on_tertiary_container">#072711</color>
+
+    <color name="md_warning">#A85A00</color>
+    <color name="md_warning_container">#FEF0D5</color>
+    <color name="md_on_warning_container">#3D2100</color>
+
+    <color name="md_error">#B3261E</color>
+    <color name="md_on_error">#FFFFFF</color>
+    <color name="md_error_container">#F9DEDC</color>
+    <color name="md_on_error_container">#410E0B</color>
+
+    <color name="md_on_surface">#1F1F1F</color>
+    <color name="md_on_surface_variant">#444746</color>
+    <color name="md_outline">#747775</color>
+    <color name="md_outline_variant">#C4C7C5</color>
+
+    <color name="md_disabled_container">#1F1F1F1F</color>
+    <color name="md_disabled_content">#611F1F1F</color>
+
+    <color name="md_ripple_dark">#1F0B57D0</color>
+    <color name="md_ripple_light">#33FFFFFF</color>
+    <color name="md_ripple_error">#1FB3261E</color>
+
+    <color name="md_log_bg">#F3F5F8</color>
+    <color name="md_log_text">#1F2328</color>
+    <color name="md_log_muted">#6E7781</color>
+    <color name="md_scrim">#52000000</color>
+</resources>

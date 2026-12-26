@@ -7,6 +7,10 @@
 | 包名 | 目标固件 | 卡上交付文件 | 核心能力与机制 | 文档入口 |
 | --- | --- | --- | --- | --- |
 | `prores_alli` | DC-S9 MC8259 FW 0210 | `S9AUTO.BIN` (1520 B) + `S9PRMR.DAT` (2928 B) | 解锁 ProRes（保留 MP4 Lite）+ 43 项 All-Intra 录像档位；通过固件 `ALLOC(0x11CA5EEE0)` 动态分配堆内存，两遍预检后按序注入 5 门禁 + 12 指针 | [prores_alli/README.md](prores_alli/README.md) |
+| `sd_playback_fix` | DC-S9 MC8259 FW 0210 | `S9AUTO.BIN` (1896 B) | 修复 V60 / 闪迪 180M 等高速卡拍完按回放黑屏卡顿 3~4 秒，且真 UHS-II 卡开机直进 UHS-II（冷启首次回放秒进）；CPU0 经共享 DDR 别名遍历 CPU3 Linux 三级页表修补 `sdd.ko+0x1DE4` 与 `dfs 0x412010`，实机已验证（贡献：**`@JimiZhou`** · [PR #2](https://github.com/wlxz-v/latent-venus/pull/2)，由 **`@scope-mobile`** 合并） | [sd_playback_fix/README.md](sd_playback_fix/README.md) |
+| `gyro_ibis_logger` | DC-S9 FW 0210 | `S9AUTO.BIN` (1384 B) + `S9GYRO.DAT` (33280 B) + `S9GYRO.CFG` | 开机从 SD 卡安装陀螺仪 + IBIS 记录器，每条视频旁生成一个 Gyroflow 用的 `.JSONL`（写不出时改为 `.GCSV` + `.IBS`）；默认 `MODE=CHECK` 只做内存检查。**已上机：内存检查与 `6K30`（1.3 版，2026-12-22）、`6KOG` 6K 全开门 29.97p / 23.98p（1.5 版）与 `6K65` 6K 全高 6:5 29.97p（当前 1.7 版，2026-12-23）；`4K24` / `GCSV` / `AUTO` / `4KOG60` 仅离线测试**。若需与扩展 OSD 共用，请直接使用 [`03_osd_firmware_pack`](../03_osd_firmware_pack/README.md) 中的 `B_RC37` / `B_RC37_EN`（已做内存隔离且默认 `MODE=OFF`）（贡献：**`@yshui1`** · [PR #5](https://github.com/wlxz-v/latent-venus/pull/5)，MIT） | [gyro_ibis_logger/README.md](gyro_ibis_logger/README.md) |
+
+> **致谢**：`sd_playback_fix` 冷启全系统 4 核仿真验证引用开源模拟器 [`hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator)（`GPL-3.0-or-later`）。
 
 ## 新增三级功能包规范
 

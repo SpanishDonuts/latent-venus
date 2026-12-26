@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Google Material 3 Blue squircle backdrop -->
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#1B6EF3"
+        android:pathData="M14,26 C14,19.4 19.4,14 26,14 L82,14 C88.6,14 94,19.4 94,26 L94,82 C94,88.6 88.6,94 82,94 L26,94 C19.4,94 14,88.6 14,82 Z" />
+    <!-- Camera body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,34 L41,28 L57,28 L62,34 L72,34 C76.4,34 80,37.6 80,42 L80,68 C80,72.4 76.4,76 72,76 L36,76 C31.6,76 28,72.4 28,68 L28,42 C28,37.6 31.6,34 36,34 Z" />
+    <!-- Lens outer ring -->
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M54,41 C61.7,41 68,47.3 68,55 C68,62.7 61.7,69 54,69 C46.3,69 40,62.7 40,55 C40,47.3 46.3,41 54,41 Z" />
+    <!-- Silicon chip / Venus core inside lens -->
+    <path
+        android:fillColor="#D3E3FD"
+        android:pathData="M48,49 L60,49 C60.6,49 61,49.4 61,50 L61,60 C61,60.6 60.6,61 60,61 L48,61 C47.4,61 47,60.6 47,60 L47,50 C47,49.4 47.4,49 48,49 Z" />
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M51,52 L57,52 L57,58 L51,58 Z" />
+    <!-- Status dot -->
+    <path
+        android:fillColor="#6DD58C"
+        android:pathData="M71,40 C72.7,40 74,41.3 74,43 C74,44.7 72.7,46 71,46 C69.3,46 68,44.7 68,43 C68,41.3 69.3,40 71,40 Z" />
+</vector>
